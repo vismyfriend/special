@@ -8,6 +8,7 @@ const shortWordsData = {
     { id: 3, eng: "Capital'?!.,;", ru: "Столица", hint: "/ кЭпитал /" },
     { id: 4, ru: "Special", eng: "Особенный", hint: "/ спЭшл /" },
   ],
+
   catAndAndDogCharacters: [
     { id: 1,  eng: "Reliable",         ru: "Надёжный",          hint: "/релА эбл/" },
     { id: 2,  eng: "Calm",             ru: "Спокойный",         hint: "/кам/" },
@@ -1344,7 +1345,7 @@ const shortWordsData = {
     { id: 3, eng: "seat", ru: "сидение, сидячее место", hint: "/ сииит /" },
     { id: 4, eng: "ticket", ru: "билет", hint: "/ тИкет /" },
     { id: 5, eng: "famous person", ru: "известный человек", hint: "/ фЭймос пЁсн /" },
-    { id: 7, eng: "The Queen", ru: "королева Англии" },
+    { id: 7, eng: "Queen", ru: "королева" },
     { id: 8, eng: "too expensive", ru: "слишком дорого", hint: "/ тууу икспЭнсив /" },
     { id: 9, eng: "travel", ru: "путешествовать" },
     { id: 10, eng: "sell", ru: "продавать", hint: "/ сэл /" },

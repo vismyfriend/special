@@ -26,24 +26,74 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { whatGameDataToUse } from '../../composables/whatGameDataToUse';
 import GameMiniPreview from './GameMiniPreview.vue';
-import { buildPreviews } from './previewModel.mjs';
+import { buildPreviews, buildSentencePreviews, buildSpellingPreviews, gameRouteSlugs } from './previewModel.mjs';
 
 const props = defineProps({
   missionName: { type: String, default: undefined },
   title: { type: String, default: '' },
   words: { type: Array, default: undefined },
   loadSet: { type: Function, default: undefined },
+  // 🆕 источник предложений (SentenceOrder word-order-sortable и подобные игры)
+  sentenceWords: { type: Array, default: undefined },
+  loadSentenceSet: { type: Function, default: undefined },
   availableGames: { type: Array, default: undefined },
 });
+
 const route = useRoute();
 const router = useRouter();
 const mission = computed(() => props.missionName ?? route.params.missionName ?? '');
+
+// --- слова (как было) ---
 const rows = shallowRef([]);
-const status = ref('loading');
-const error = ref('');
-const cards = computed(() => mission.value ? buildPreviews(rows.value, props.availableGames) : []);
+const wordsStatus = ref('loading');
+const wordsError = ref('');
+
+// --- предложения (новое) ---
+const sentenceRows = shallowRef([]);
+const sentencesStatus = ref('loading');
+const sentencesError = ref('');
+
 let revision = 0;
 let pending;
+
+async function loadWordsSource(key, signal, current) {
+  let result = props.words;
+  if (result === undefined && key) {
+    if (props.loadSet) {
+      result = await props.loadSet(key, { signal });
+    } else {
+      const loader = whatGameDataToUse();
+      result = await loader.loadWords(key);
+      if (current !== revision) return null;
+      if (!result?.length && loader.error.value) throw new Error(loader.error.value);
+    }
+  }
+  if (current !== revision) return null;
+  if (result != null && !Array.isArray(result)) {
+    throw new Error('Источник набора слов должен вернуть список слов.');
+  }
+  return result ?? [];
+}
+
+async function loadSentencesSource(key, signal, current) {
+  let result = props.sentenceWords;
+  if (result === undefined && key) {
+    if (props.loadSentenceSet) {
+      result = await props.loadSentenceSet(key, { signal });
+    } else {
+      // fallback: тот же композабл, но отдельный метод
+      const loader = whatGameDataToUse();
+      result = await loader.loadSentences(key);
+      if (current !== revision) return null;
+      if (!result?.length && loader.error.value) throw new Error(loader.error.value);
+    }
+  }
+  if (current !== revision) return null;
+  if (result != null && !Array.isArray(result)) {
+    throw new Error('Источник набора предложений должен вернуть список предложений.');
+  }
+  return result ?? [];
+}
 
 async function refresh() {
   const current = ++revision;
@@ -51,36 +101,67 @@ async function refresh() {
   pending = new AbortController();
   const signal = pending.signal;
   const key = mission.value;
-  rows.value = [];
-  error.value = '';
-  status.value = 'loading';
 
-  try {
-    let result = props.words;
-    if (result === undefined && key) {
-      if (props.loadSet) {
-        result = await props.loadSet(key, { signal });
-      } else {
-        const loader = whatGameDataToUse();
-        result = await loader.loadWords(key);
-        if (current !== revision) return;
-        // The legacy loader returns [] on errors.
-        if (!result?.length && loader.error.value) throw new Error(loader.error.value);
-      }
-    }
-    if (current !== revision) return;
-    if (result != null && !Array.isArray(result)) throw new Error('Источник набора должен вернуть список слов.');
-    rows.value = result ?? [];
-    status.value = 'ready';
-  } catch (problem) {
-    if (current !== revision) return;
-    error.value = problem instanceof Error ? problem.message : 'Не удалось загрузить набор.';
-    status.value = 'error';
+  rows.value = [];
+  sentenceRows.value = [];
+  wordsError.value = '';
+  sentencesError.value = '';
+  wordsStatus.value = 'loading';
+  sentencesStatus.value = 'loading';
+
+  // грузим параллельно; каждый источник падает независимо
+  const [wordsRes, sentencesRes] = await Promise.allSettled([
+    loadWordsSource(key, signal, current),
+    loadSentencesSource(key, signal, current),
+  ]);
+
+  if (current !== revision) return;
+
+  if (wordsRes.status === 'fulfilled' && wordsRes.value != null) {
+    rows.value = wordsRes.value;
+    wordsStatus.value = 'ready';
+  } else {
+    wordsError.value =
+      wordsRes.reason instanceof Error ? wordsRes.reason.message : 'Не удалось загрузить набор слов.';
+    wordsStatus.value = 'error';
+  }
+
+  if (sentencesRes.status === 'fulfilled' && sentencesRes.value != null) {
+    sentenceRows.value = sentencesRes.value;
+    sentencesStatus.value = 'ready';
+  } else {
+    sentencesError.value =
+      sentencesRes.reason instanceof Error
+        ? sentencesRes.reason.message
+        : 'Не удалось загрузить набор предложений.';
+    sentencesStatus.value = 'error';
   }
 }
 
+const cards = computed(() => {
+  if (!mission.value) return [];
+  const wordCards = buildPreviews(rows.value, props.availableGames);
+  const sentenceCards = buildSentencePreviews(sentenceRows.value, props.availableGames);
+  const spellingCards = buildSpellingPreviews(rows.value, props.availableGames);
+  return [...wordCards, ...spellingCards, ...sentenceCards];
+});
+
+// агрегированный статус для шаблона
+const status = computed(() => {
+  const statuses = [wordsStatus.value, sentencesStatus.value];
+  if (statuses.every(s => s === 'error')) return 'error';
+  if (statuses.includes('loading')) return 'loading';
+  return 'ready';
+});
+
+const error = computed(() => {
+  if (status.value !== 'error') return '';
+  return [wordsError.value, sentencesError.value].filter(Boolean).join(' ');
+});
+
 function gameHref(id) {
-  const path = `/see-all-sets-of-words/${encodeURIComponent(mission.value)}/${id}`;
+  const slug = gameRouteSlugs[id] ?? id;
+  const path = `/see-all-sets-of-words/${encodeURIComponent(mission.value)}/${slug}`;
   return router.resolve(path).href;
 }
 
@@ -90,9 +171,17 @@ function dragLink(event) {
   event.dataTransfer?.setData('text/plain', url);
 }
 
-watch([mission, () => props.words, () => props.loadSet], refresh, { immediate: true });
+watch(
+  [mission, () => props.words, () => props.loadSet, () => props.sentenceWords, () => props.loadSentenceSet],
+  refresh,
+  { immediate: true },
+);
+
 defineExpose({ refresh });
-onBeforeUnmount(() => { revision++; pending?.abort(); });
+onBeforeUnmount(() => {
+  revision++;
+  pending?.abort();
+});
 </script>
 
 <style scoped>

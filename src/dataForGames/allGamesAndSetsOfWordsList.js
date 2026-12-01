@@ -12,6 +12,14 @@ export const allGamesAndSetsOfWordsList =
       stars: '2'
     },
     {
+      type: "hardcodedLink",
+      path: "/MixOfLayouts/specialHeader/tablet/specialAirplane",
+      missionVisibleName: "Nfs",
+      missionDescription: "Need For Speed",
+      id: 1001,
+      active: true,
+    },
+    {
       missionVisibleName: "Dictionary of Dev",
       missionDescription: "Dev's dictionary",
       missionName: 'gsheet:1DfstM9cBffsyCKmE2RxzWRq5rENDWhRd1aWAoB5O6XA',

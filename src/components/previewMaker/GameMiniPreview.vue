@@ -27,6 +27,39 @@
       </div>
     </div>
   </div>
+
+  <div v-else-if="type === 'sentenceOrder'" class="sample sentence-order">
+    <div class="sentence-translation">{{ preview.translation }}</div>
+    <div class="sentence-words">
+    <span
+      v-for="(item, index) in preview.words"
+      :key="item.id"
+      class="sentence-word"
+      :class="{ 'is-first': index === 0 }"
+    >{{ item.word }}</span>
+    </div>
+    <span class="sentence-hint">Перетяни слова →</span>
+  </div>
+
+  <div v-else-if="type === 'spellingAgent'" class="sample spelling">
+    <div class="spelling-translation">
+      <img v-if="preview.image" :src="preview.image" alt="" draggable="false">
+      <span>{{ preview.translation }}</span>
+    </div>
+    <div v-if="preview.hint" class="spelling-hint">{{ preview.hint }}</div>
+    <div class="spelling-slots" lang="en">
+  <span
+    v-for="(slot, index) in preview.slots"
+    :key="index"
+    class="spelling-slot"
+    :class="{ 'is-space': slot.isSpace, 'is-empty': !slot.isSpace }"
+  >{{ slot.char }}</span>
+    </div>
+    <div class="spelling-tiles" lang="en">
+      <span v-for="tile in preview.tiles" :key="tile.id" class="spelling-tile">{{ tile.value }}</span>
+    </div>
+  </div>
+
   <div v-else class="sample ruins">
     <div class="ruins-clues">
       <span v-for="word in preview.words" :key="word.letters">

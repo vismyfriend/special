@@ -27,6 +27,152 @@
 .letter-grid { width: min(58%, 175px); display: grid; grid-template-columns: repeat(8,1fr); padding: 3px; font: 800 11px system-ui, sans-serif; }
 .letter-grid span { display: grid; place-items: center; aspect-ratio: 1; }
 .letter-grid .found { background: #b3d484; }
+
+.sample.sentence-order {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 18px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 18px;
+  color: #fff;
+}
+
+.sentence-translation {
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0.92;
+  line-height: 1.35;
+}
+
+.sentence-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.sentence-word {
+  background: #fff;
+  color: #1f2937;
+  border: 2px solid #4ade80;
+  border-radius: 10px;
+  padding: 6px 11px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+}
+
+.sentence-word.is-first {
+  border-color: #fbbf24;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.sentence-hint {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+  text-align: center;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.sample.spelling {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 30%, #eaf3ff, #c9d9ee 75%);
+  color: #1f2937;
+}
+
+.spelling-translation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  max-width: 100%;
+}
+
+.spelling-translation img {
+  max-width: 34px;
+  max-height: 34px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #fff;
+  padding: 2px;
+  border: 1px solid #cbd5e1;
+}
+
+.spelling-hint {
+  font-size: 14px;
+  font-family: monospace;
+  color: #2563eb;
+  background: #e0ecff;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.spelling-slots {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.spelling-slot {
+  width: 20px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(74, 185, 226, 0.73);
+  border-radius: 5px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  color: #2c3e50;
+}
+
+/* 🆕 пустой слот с «?» */
+.spelling-slot.is-empty {
+  color: #94a3b8;
+  font-weight: 600;
+  font-style: italic;
+  background: #f8fafc;
+}
+
+.spelling-slot.is-space {
+  border-style: dashed;
+  border-color: #cbd5e1;
+  background: transparent;
+}
+
+.spelling-tiles {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.spelling-tile {
+  width: 20px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  background: #f0f4fa;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #334155;
+}
+
 @media (max-width: 420px) { .sample { height: 214px; } }
 .dial-word,.wire-prompt,.wire-answer,.ruins-clues span { overflow-wrap: anywhere; }
 .dial-word { max-width: 55px; text-align: center; }

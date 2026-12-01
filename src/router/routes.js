@@ -9,9 +9,24 @@ const routes = [
     component: () => import('src/components/TestPageDev.vue')
   },
   {
-    // это сама дэка, а чтобы ее использовать есть виджет компонент
+    path: '/previews',
+    component: () => import('components/previewMaker/SeeAllPreviews.vue')
+  },
+  {
+    path: '/previews1/:missionName?',
+    component: () => import('components/previewMaker/SeeAllPreviews.vue'),
+    props: true,
+  },
+  // это старый менеджер звуков
+  {
     path: '/SoundManagerKeyboard',
     component: () => import('src/components/KeyboardSoundManager.vue'),
+  },
+  // это сама дэка, а чтобы ее использовать есть виджет компонент
+
+  {
+    path: '/soundManagerPage',
+    component: () => import('src/components/KeyboardSoundManager/SoundManagerPage.vue'),
   },
   {
     path: '/SoundManagerWidget',
@@ -36,10 +51,6 @@ const routes = [
   {
     path: '/whackAnEmoji',
     component: () => import('src/pages/whackAnEmoji.vue')
-  },
-  {
-    path: '/sound-manager',
-    component: () => import('src/components/KeyboardSoundManager/SoundManagerPage.vue'),
   },
   {
     path: '/pixelArt',
@@ -315,6 +326,13 @@ const routes = [
               showDevPanel: false
             },
             children: [
+              {
+                path: ':missionName',
+                component: () => import('src/layouts/GameLayout.vue'),
+                children: [
+                  {path: '', component: () => import('src/pages/ChooseGame.vue')},
+                ]
+              },
               // Редактор — БЕЗ планшета (на всю ширину)
               {
                 path: 'connectLine-editor',
@@ -328,6 +346,10 @@ const routes = [
                   cursor: 'ring',
                 },
                 children: [
+                  {
+                    path: 'specialAirPlane',
+                    component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
+                  },
                   {
                     path: 'connectLine',
                     component: () => import('src/components/connectLine/ConnectLineGame.vue'),

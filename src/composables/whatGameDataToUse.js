@@ -3,6 +3,8 @@ import { ref } from 'vue';
 import PublicGoogleSheetsParser from 'public-google-sheets-parser';
 import shortWordsData from '../dataForGames/short-words-data';
 import { allGamesAndSetsOfWordsList } from '../dataForGames/allGamesAndSetsOfWordsList';
+import shortSentencesWordOrderData from '../dataForGames/short-sentences-word-order';
+
 // ============================================================
 // КЕШ (чтобы не грузить одну и ту же таблицу дважды)
 // ============================================================
@@ -76,7 +78,7 @@ export function missionToAllSetsRoute(missionName, basePath = '/see-all-sets-of-
 }
 
 // ============================================================
-// ЗАГРУЗКА ИЗ ФАЙЛА
+// ЗАГРУЗКА ИЗ ФАЙЛА (слова)
 // ============================================================
 const loadFromFile = (missionName) => {
   if (!missionName) return [];
@@ -86,7 +88,7 @@ const loadFromFile = (missionName) => {
     return shortWordsData[missionName];
   }
 
-  // Поиск по уровням (как было раньше)
+  // Поиск по уровням
   for (const level in shortWordsData) {
     if (shortWordsData[level] && shortWordsData[level][missionName]) {
       return shortWordsData[level][missionName];
@@ -97,10 +99,28 @@ const loadFromFile = (missionName) => {
 };
 
 // ============================================================
+// ЗАГРУЗКА ИЗ ФАЙЛА (предложения)
+// ============================================================
+const loadSentencesFromFile = (missionName) => {
+  if (!missionName) return [];
+
+  if (shortSentencesWordOrderData[missionName]) {
+    return shortSentencesWordOrderData[missionName];
+  }
+
+  for (const level in shortSentencesWordOrderData) {
+    if (shortSentencesWordOrderData[level]?.[missionName]) {
+      return shortSentencesWordOrderData[level][missionName];
+    }
+  }
+
+  return [];
+};
+
+// ============================================================
 // ЗАГРУЗКА ИЗ GOOGLE ТАБЛИЦЫ
 // ============================================================
 const loadFromGSheet = async (sheetId, studentFilter) => {
-  // Проверяем кеш
   const cacheKey = `gsheet:${sheetId}:${studentFilter || 'all'}`;
   if (cache.has(cacheKey)) {
     console.log('[whatGameDataToUse] Из кеша:', cacheKey);
@@ -110,7 +130,6 @@ const loadFromGSheet = async (sheetId, studentFilter) => {
   const parser = new PublicGoogleSheetsParser(sheetId);
   const data = await parser.parse();
 
-  // Фильтр по студенту
   let filtered = data;
   if (studentFilter) {
     filtered = data.filter(row => {
@@ -119,7 +138,6 @@ const loadFromGSheet = async (sheetId, studentFilter) => {
     });
   }
 
-  // Приводим к единому формату
   const words = filtered.map((row, index) => ({
     id: index + 1,
     ru: row.translation || row['russian word'] || row.ru || row['перевод'] || '',
@@ -131,7 +149,6 @@ const loadFromGSheet = async (sheetId, studentFilter) => {
       row.transcription || '',
   }));
 
-  // Сохраняем в кеш
   cache.set(cacheKey, words);
   console.log('[whatGameDataToUse] Загружено из gsheet:', words.length, 'слов');
 
@@ -168,7 +185,6 @@ export function whatGameDataToUse() {
       }
 
       // 2️⃣ Fallback: ищем в списке миссий по missionVisibleName
-      //    (это нужно, когда в URL пришло короткое имя gsheet-миссии)
       const missionEntry = allGamesAndSetsOfWordsList.find(
         m => m.missionVisibleName === parsed.missionName
       );
@@ -183,7 +199,7 @@ export function whatGameDataToUse() {
 
       return [];
     } catch (e) {
-      console.error('[whatGameDataToUse] Ошибка загрузки:', e);
+      console.error('[whatGameDataToUse] Ошибка загрузки слов:', e);
       error.value = e.message || 'Не удалось загрузить данные';
       return [];
     } finally {
@@ -192,7 +208,51 @@ export function whatGameDataToUse() {
   };
 
   /**
-   * Сбросить кеш (полезно, если данные в таблице изменились).
+   * Загрузка предложений (SentenceOrder и подобные игры).
+   * @param {string} missionName
+   * @returns {Promise<Array>} — массив { eng, ru }
+   */
+  const loadSentences = async (missionName) => {
+    loading.value = true;
+    error.value = null;
+
+    try {
+      const parsed = parseMissionName(missionName);
+
+      // Для предложений gsheet пока не поддерживаем
+      if (parsed.type === 'gsheet') return [];
+
+      // 1️⃣ Прямое совпадение по ключу
+      const fromFile = loadSentencesFromFile(parsed.missionName);
+      if (fromFile && fromFile.length > 0) {
+        return fromFile;
+      }
+
+      // 2️⃣ Fallback: ищем в списке миссий по missionVisibleName
+      const missionEntry = allGamesAndSetsOfWordsList.find(
+        m => m.missionVisibleName === parsed.missionName
+      );
+
+      if (missionEntry?.missionName) {
+        const fromEntry = loadSentencesFromFile(missionEntry.missionName);
+        if (fromEntry && fromEntry.length > 0) {
+          console.log('[whatGameDataToUse] Fallback предложений по missionVisibleName:', missionEntry.missionName);
+          return fromEntry;
+        }
+      }
+
+      return [];
+    } catch (e) {
+      console.error('[whatGameDataToUse] Ошибка загрузки предложений:', e);
+      error.value = e.message || 'Не удалось загрузить предложения';
+      return [];
+    } finally {
+      loading.value = false;
+    }
+  };
+
+  /**
+   * Сбросить кеш.
    */
   const clearCache = () => {
     cache.clear();
@@ -203,6 +263,7 @@ export function whatGameDataToUse() {
     loading,
     error,
     loadWords,
+    loadSentences,
     clearCache,
   };
 }
