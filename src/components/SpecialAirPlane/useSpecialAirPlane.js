@@ -65,7 +65,7 @@ export function useSpecialAirPlane(engine, options = {}) {
   }
 
   function nextQuestion() {
-    // Чистим ВСЕ старые ответы
+    // Убираем все старые ответы
     for (const a of answerObjects) engine.remove(a)
     answerObjects = []
 
@@ -89,11 +89,10 @@ export function useSpecialAirPlane(engine, options = {}) {
 
     template?.update?.(dt, speed.value)
 
-    // ─── Ввод: ↑ ↓ по Y ───
+    // ─── Ввод: ↑↓ по Y ───
     let dir = engine.keyboard.axis('arrowup', 'arrowdown')
       || engine.keyboard.axis('w', 's')
 
-    // pointer: если палец на экране и левее половины — управляем Y
     if (engine.pointer.down) {
       const dy = engine.pointer.y - player.y
       dir = Math.sign(dy) * Math.min(1, Math.abs(dy) / 40)
@@ -102,16 +101,15 @@ export function useSpecialAirPlane(engine, options = {}) {
     player.y += dir * 400 * (speed.value / 5) * dt
     const b = template.getPlayerBounds()
     player.y = Math.max(b.minY, Math.min(b.maxY, player.y))
-    // x фиксирован в полосе (не двигаем)
-    player.x = Math.max(b.minX, Math.min(b.maxX, player.x))
 
     // ─── Коллизии ───
     const r = template.getHitRadius()
-    for (const a of answerObjects) {
+    for (let i = answerObjects.length - 1; i >= 0; i--) {
+      const a = answerObjects[i]
       if (a.hit) continue
       if (Math.hypot(player.x - a.x, player.y - a.y) < r) {
         a.hit = true
-        handleHit(a)
+        handleHit(a, i)
         return
       }
     }
@@ -125,6 +123,12 @@ export function useSpecialAirPlane(engine, options = {}) {
       }
     }
 
+    // ─── Если все ответы улетели → следующий вопрос без штрафа ───
+    if (answerObjects.length === 0 && currentQuestion.value && !gameOver.value) {
+      nextQuestion()
+      return
+    }
+
     // ─── Мёртвые частицы ───
     const g = engine.layers.game
     for (let i = g.length - 1; i >= 0; i--) {
@@ -132,29 +136,30 @@ export function useSpecialAirPlane(engine, options = {}) {
     }
   }
 
-  function handleHit(a) {
-    // ⚠️ Убираем объект СРАЗУ, вне зависимости от правильности
+  function handleHit(a, index) {
+    // Убираем ответ из движка и массива
     engine.remove(a)
-    const idx = answerObjects.indexOf(a)
-    if (idx >= 0) answerObjects.splice(idx, 1)
+    answerObjects.splice(index, 1)
 
     if (a.correct) {
+      // 🟢 Правильный — зелёные частицы, новый вопрос
       score.value++
       finishedQuestions.value++
-      spawnBurst(a.x, a.y, '#4ade80')
+      spawnBurst(a.x, a.y, '#4ade80', 24)
       engine.shakeScreen(3, 120)
-      nextQuestion()          // ← новый вопрос, всё старое чистится
+      nextQuestion()
     } else {
+      // 🟠 Неправильный — оранжевые частицы, жизнь минус
+      // но вопрос НЕ меняем — остальные (и правильный) продолжают лететь
       lives.value--
-      spawnBurst(a.x, a.y, '#ef4444')
+      spawnBurst(a.x, a.y, '#fb923c', 20)
       engine.shakeScreen(12, 350)
-      // ❗ НЕ вызываем nextQuestion — игрок продолжает тот же вопрос
       if (lives.value <= 0) end()
     }
   }
 
-  function spawnBurst(x, y, color) {
-    for (let i = 0; i < 20; i++) {
+  function spawnBurst(x, y, color, count = 20) {
+    for (let i = 0; i < count; i++) {
       engine.add(new Particle({ x, y, color }), 'game')
     }
   }
@@ -206,8 +211,8 @@ export function useSpecialAirPlane(engine, options = {}) {
   }
 
   function drawHUD(ctx, time) {
+    // Вопрос сверху
     if (currentQuestion.value) {
-      // Вопрос — сверху по центру
       ctx.fillStyle = 'rgba(0,0,0,0.55)'
       ctx.fillRect(engine.width / 2 - 200, 10, 400, 60)
       ctx.fillStyle = '#fff'
@@ -217,11 +222,12 @@ export function useSpecialAirPlane(engine, options = {}) {
       ctx.fillText(currentQuestion.value.prompt, engine.width / 2, 40)
     }
 
+    // Жизни / очки
     ctx.fillStyle = '#fff'
     ctx.font = 'bold 20px system-ui'
     ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
-    ctx.fillText(`♥ ${lives.value}`, 220, 30)
+    ctx.fillText(`♥ ${lives.value}`, 20, 30)
     ctx.textAlign = 'right'
     ctx.fillText(`✓ ${score.value}`, engine.width - 20, 30)
   }
