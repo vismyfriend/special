@@ -13,12 +13,22 @@
         <span class="tpl-name">{{ t.name }}</span>
       </button>
       <span class="source-badge" :title="`Источник: ${wordSource}`">
-        📚 {{ wordSource }} ({{ verbsCount }})
+        📚 {{ wordSource }} ({{ wordsCount }})
       </span>
     </div>
 
     <div class="canvas-wrap">
       <canvas ref="canvasRef" class="game-canvas"></canvas>
+
+      <div v-if="loadingWords" class="overlay-loading">
+        <p>Загружаем слова…</p>
+      </div>
+
+      <div v-if="!loadingWords && wordsCount === 0" class="overlay-error">
+        <p>Не удалось загрузить слова</p>
+        <p class="hint">Проверь missionName в URL или настройки набора</p>
+        <button @click="restart">Попробовать снова</button>
+      </div>
 
       <div v-if="gameOver" class="game-over">
         <h2>Игра окончена</h2>
@@ -37,44 +47,88 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { CanvasEngine } from '../specialEngine/CanvasEngine'
 import { useSpecialAirPlane, TEMPLATE_LIST } from './useSpecialAirPlane'
-import { useWordSource } from './useWordSource'
-import { parseWordsFromUrl } from './airplaneData'
+import { whatGameDataToUse } from 'src/composables/whatGameDataToUse'
 
 const props = defineProps({
-  words:   { type: Array,  default: null },
-  sheetId: { type: String, default: null },
-  url:     { type: String, default: null },
+  missionName: { type: String, default: null },
+  askLang:     { type: String, default: 'eng' },
+  answerLang:  { type: String, default: 'ru'  },
 })
 
 const route = useRoute()
 
-// ─── Instructions (фикс warning) ───
 const instructions = computed(() => {
-  return 'Выбери правильную форму глагола и веди машинку/самолёт в нужное облако'
+  return `Найди перевод: ${props.askLang === 'eng' ? 'английское → русский' : 'русский → английский'}`
 })
 
-// ─── Слова ───
-const wordOptions = computed(() => {
-  const fromQuery = parseWordsFromUrl(route.query.words)
-  return {
-    words:   props.words   || fromQuery,
-    sheetId: props.sheetId || route.query.sheetId,
-    url:     props.url     || route.query.url,
+// ─── missionName из всех источников ───
+const resolvedMissionName = computed(() => {
+  return (
+    props.missionName ||
+    route.params.missionName ||
+    route.query.missionName ||
+    route.params.level ||
+    null
+  )
+})
+
+// ─── ЕДИНЫЙ ИСТОЧНИК ДАННЫХ ───
+// Метод в whatGameDataToUse называется loadWords (не getWordsByMission!)
+const { loadWords } = whatGameDataToUse()
+
+const words = ref([])
+const wordSource = ref('')
+const wordsCount = computed(() => words.value.length)
+const loadingWords = ref(true)
+
+async function fetchWords() {
+  loadingWords.value = true
+  const name = resolvedMissionName.value
+  console.log('[airplane] resolvedMissionName =', name)
+
+  try {
+    let data = null
+
+    if (name) {
+      data = await loadWords(name)
+      console.log('[airplane] loadWords("' + name + '") →', data)
+    }
+
+    if (data && data.length > 0) {
+      words.value = data
+      wordSource.value = `mission:${name}`
+    } else {
+      // Fallback — свой дефолтный набор
+      console.warn('[airplane] Empty for mission:', name, '— using fallback')
+      const fallback = await loadWords('testQuicklyData')
+      console.log('[airplane] fallback →', fallback)
+      words.value = fallback || []
+      wordSource.value = 'fallback'
+    }
+  } catch (e) {
+    console.error('[airplane] loadWords failed:', e)
+    try {
+      const fallback = await loadWords('testQuicklyData')
+      words.value = fallback || []
+      wordSource.value = 'fallback'
+    } catch (e2) {
+      console.error('[airplane] fallback failed too:', e2)
+      words.value = []
+    }
   }
-})
 
-const { verbs, source, loading } = useWordSource(wordOptions.value)
-const wordSource = computed(() => source.value)
-const verbsCount = computed(() => verbs.value?.length || 0)
+  console.log('[airplane] final words count:', words.value.length)
+  loadingWords.value = false
+}
 
 // ─── Игра ───
 const canvasRef = ref(null)
 const templates = TEMPLATE_LIST
-const currentTemplate = ref('car')
+const currentTemplate = ref('road')
 
 const score = ref(0)
 const lives = ref(10)
@@ -85,41 +139,37 @@ let engine = null
 let logic = null
 let hudSyncTimer = null
 
-function startGame(templateId = 'car') {
-  if (!canvasRef.value) return
-  if (engine) return   // защита от двойного запуска
+async function startGame(templateId = 'road') {
+  if (!canvasRef.value || engine) return
+
+  await fetchWords()
+  if (!words.value.length) {
+    console.error('[airplane] No words to play with — aborting')
+    return
+  }
 
   engine = new CanvasEngine(canvasRef.value)
   logic = useSpecialAirPlane(engine, {
-    verbs,
+    words,
     templateId,
     speed: 5,
     lives: 10,
+    askLang: props.askLang,
+    answerLang: props.answerLang,
   })
   logic.setup()
 
-  engine.add({
-    zIndex: 0,
-    draw: (ctx, time) => logic.drawBackgroundLayer(ctx, time),
-  }, 'background')
-
-  engine.add({
-    zIndex: 50,
-    draw: (ctx, time) => logic.drawPlayerLayer(ctx, time),
-  }, 'game')
-
-  engine.add({
-    zIndex: 100,
-    draw: (ctx, time) => logic.drawHUD(ctx, time),
-  }, 'ui')
+  engine.add({ zIndex: 0,   draw: (ctx, t) => logic.drawBackgroundLayer(ctx, t) }, 'background')
+  engine.add({ zIndex: 50,  draw: (ctx, t) => logic.drawPlayerLayer(ctx, t) }, 'game')
+  engine.add({ zIndex: 100, draw: (ctx, t) => logic.drawHUD(ctx, t) }, 'ui')
 
   engine.start()
 
   hudSyncTimer = setInterval(() => {
     if (!logic) return
-    score.value = logic.score.value
-    lives.value = logic.lives.value
-    gameOver.value = logic.gameOver.value
+    score.value          = logic.score.value
+    lives.value          = logic.lives.value
+    gameOver.value       = logic.gameOver.value
     totalQuestions.value = logic.totalQuestions.value
   }, 100)
 }
@@ -130,12 +180,13 @@ function switchTemplate(id) {
   currentTemplate.value = id
 }
 
-function restart() {
+async function restart() {
   stopGame()
   gameOver.value = false
   score.value = 0
   lives.value = 10
-  startGame(currentTemplate.value)
+  words.value = []
+  await startGame(currentTemplate.value)
 }
 
 function stopGame() {
@@ -148,14 +199,8 @@ function stopGame() {
   logic = null
 }
 
-onMounted(() => {
-  // Просто стартуем: useWordSource уже заполнил verbs (fallback сразу)
-  startGame(currentTemplate.value)
-})
-
-onBeforeUnmount(() => {
-  stopGame()
-})
+onMounted(() => { startGame(currentTemplate.value) })
+onBeforeUnmount(() => { stopGame() })
 </script>
 
 <style scoped>
@@ -168,10 +213,7 @@ onBeforeUnmount(() => {
   border-radius: 25px;
 }
 
-.instructions {
-  color: #555;
-  margin: 0 0 12px;
-}
+.instructions { color: #555; margin: 0 0 12px; }
 
 .template-bar {
   display: flex;
@@ -223,6 +265,8 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
+.overlay-loading,
+.overlay-error,
 .game-over {
   position: absolute;
   inset: 0;
@@ -233,10 +277,13 @@ onBeforeUnmount(() => {
   background: rgba(0, 0, 0, 0.7);
   color: white;
   border-radius: 16px;
+  text-align: center;
+  padding: 20px;
 }
-.game-over h2 { margin: 0 0 8px; }
-.game-over p { margin: 0 0 16px; }
+.overlay-error .hint { color: #94a3b8; font-size: 13px; }
+.overlay-error button,
 .game-over button {
+  margin-top: 12px;
   padding: 10px 24px;
   border: none;
   border-radius: 10px;
@@ -245,7 +292,11 @@ onBeforeUnmount(() => {
   font-weight: 600;
   cursor: pointer;
 }
-.game-over button:hover { background: #2563eb; }
+.game-over button:hover,
+.overlay-error button:hover { background: #2563eb; }
+
+.game-over h2 { margin: 0 0 8px; }
+.game-over p  { margin: 0 0 16px; }
 
 .control-panel {
   display: flex;

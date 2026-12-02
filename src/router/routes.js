@@ -347,7 +347,7 @@ const routes = [
                 },
                 children: [
                   {
-                    path: 'specialAirPlane',
+                    path: 'specialAirplane',
                     component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
                   },
                   {
@@ -800,6 +800,10 @@ const routes = [
           {
             path: '/see-all-sets-of-words/:missionName/darts',
             component: () => import('src/components/GameDarts.vue')
+          },
+          {
+            path: '/see-all-sets-of-words/:missionName/SpecialAirplane',
+            component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
           },
           {
             path: '/see-all-sets-of-words/:missionName/flipCards/:cover?',  // :cover? - необязательный параметр

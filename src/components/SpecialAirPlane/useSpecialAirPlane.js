@@ -2,25 +2,49 @@
 import { ref, shallowRef } from 'vue'
 import { AnswerMarker } from './objects/AnswerMarker'
 import { Particle } from './objects/Particle'
-import { buildQuestion, shuffle } from './airplaneData'
 import { AirplaneTemplate } from './templates/AirplaneTemplate'
 import { CarTemplate } from './templates/CarTemplate'
+import { RoadTemplate } from './templates/RoadTemplate'
+
+// ─── shuffle (единственная утилита, оставляем здесь) ───
+function shuffle(arr) {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
 
 const TEMPLATES = {
   airplane: AirplaneTemplate,
   car: CarTemplate,
+  road: RoadTemplate,
 }
 
 export const TEMPLATE_LIST = [
+  { id: 'road',     name: 'Дорога',  icon: '🛣️' },
   { id: 'car',      name: 'Машинка', icon: '🚗' },
   { id: 'airplane', name: 'Самолёт', icon: '✈️' },
 ]
 
+/**
+ * @param {CanvasEngine} engine
+ * @param {Object} options
+ * @param {Ref<Array<{id, eng, ru, hint, taskPicture}>>} options.words
+ * @param {'road'|'car'|'airplane'} options.templateId
+ * @param {number} options.speed
+ * @param {number} options.lives
+ * @param {'eng'|'ru'} options.askLang      — что показываем как вопрос
+ * @param {'eng'|'ru'} options.answerLang   — что ищем среди вариантов
+ */
 export function useSpecialAirPlane(engine, options = {}) {
-  const verbsRef = options.verbs
-  const initialTemplateId = options.templateId || 'car'
+  const wordsRef = options.words
+  const initialTemplateId = options.templateId || 'road'
   const initialSpeed = options.speed ?? 5
   const initialLives = options.lives ?? 10
+  const askLang = options.askLang ?? 'eng'
+  const answerLang = options.answerLang ?? 'ru'
 
   const templateId = ref(initialTemplateId)
   const score = ref(0)
@@ -35,17 +59,42 @@ export function useSpecialAirPlane(engine, options = {}) {
   let template = null
   let answerObjects = []
   let questionQueue = []
-  let gameVerbs = []
+  let gameWords = []
+
+  // ─── Универсальный buildQuestion ───
+  function buildQuestion(correct, all) {
+    const prompt = correct[askLang]
+    const answer = correct[answerLang]
+    if (!prompt || !answer) return null
+
+    const wrongPool = all
+      .filter(w => w.id !== correct.id)
+      .map(w => w[answerLang])
+      .filter(v => v && v !== answer)
+
+    const wrong = shuffle(wrongPool).slice(0, 3)
+    let n = 1
+    while (wrong.length < 3) {
+      const fake = `${answer}${'•'.repeat(n++)}`
+      if (!wrong.includes(fake)) wrong.push(fake)
+    }
+
+    return {
+      prompt,
+      answer,
+      options: shuffle([answer, ...wrong]),
+    }
+  }
 
   function setup() {
-    gameVerbs = verbsRef?.value || []
-    if (!gameVerbs.length) {
-      console.warn('[airplane] No verbs provided')
+    gameWords = wordsRef?.value || []
+    if (!gameWords.length) {
+      console.warn('[airplane] No words provided')
       return
     }
-    totalQuestions.value = gameVerbs.length
+    totalQuestions.value = gameWords.length
     finishedQuestions.value = 0
-    questionQueue = shuffle(gameVerbs)
+    questionQueue = shuffle(gameWords)
 
     template = new TEMPLATES[templateId.value]({
       width: engine.width,
@@ -65,14 +114,20 @@ export function useSpecialAirPlane(engine, options = {}) {
   }
 
   function nextQuestion() {
-    // Убираем все старые ответы
     for (const a of answerObjects) engine.remove(a)
     answerObjects = []
 
     if (questionQueue.length === 0) return end()
 
-    const verb = questionQueue.shift()
-    const q = buildQuestion(verb, gameVerbs)
+    let word = null
+    let q = null
+    while (questionQueue.length > 0 && !q) {
+      word = questionQueue.shift()
+      q = buildQuestion(word, gameWords)
+      if (!q) console.warn('[airplane] Skipping word (no fields):', word)
+    }
+    if (!q) return end()
+
     currentQuestion.value = q
 
     const descriptors = template.createAnswers(q.options, q.answer)
@@ -86,10 +141,8 @@ export function useSpecialAirPlane(engine, options = {}) {
 
   function onUpdate(dt, time) {
     if (gameOver.value) return
-
     template?.update?.(dt, speed.value)
 
-    // ─── Ввод: ↑↓ по Y ───
     let dir = engine.keyboard.axis('arrowup', 'arrowdown')
       || engine.keyboard.axis('w', 's')
 
@@ -102,7 +155,6 @@ export function useSpecialAirPlane(engine, options = {}) {
     const b = template.getPlayerBounds()
     player.y = Math.max(b.minY, Math.min(b.maxY, player.y))
 
-    // ─── Коллизии ───
     const r = template.getHitRadius()
     for (let i = answerObjects.length - 1; i >= 0; i--) {
       const a = answerObjects[i]
@@ -114,7 +166,6 @@ export function useSpecialAirPlane(engine, options = {}) {
       }
     }
 
-    // ─── Улетевшие за левый край ───
     for (let i = answerObjects.length - 1; i >= 0; i--) {
       const a = answerObjects[i]
       if (a.x < -200 || a.y > engine.height + 100 || a.y < -100) {
@@ -123,13 +174,11 @@ export function useSpecialAirPlane(engine, options = {}) {
       }
     }
 
-    // ─── Если все ответы улетели → следующий вопрос без штрафа ───
     if (answerObjects.length === 0 && currentQuestion.value && !gameOver.value) {
       nextQuestion()
       return
     }
 
-    // ─── Мёртвые частицы ───
     const g = engine.layers.game
     for (let i = g.length - 1; i >= 0; i--) {
       if (g[i] instanceof Particle && g[i].life <= 0) g.splice(i, 1)
@@ -137,20 +186,16 @@ export function useSpecialAirPlane(engine, options = {}) {
   }
 
   function handleHit(a, index) {
-    // Убираем ответ из движка и массива
     engine.remove(a)
     answerObjects.splice(index, 1)
 
     if (a.correct) {
-      // 🟢 Правильный — зелёные частицы, новый вопрос
       score.value++
       finishedQuestions.value++
       spawnBurst(a.x, a.y, '#4ade80', 24)
       engine.shakeScreen(3, 120)
       nextQuestion()
     } else {
-      // 🟠 Неправильный — оранжевые частицы, жизнь минус
-      // но вопрос НЕ меняем — остальные (и правильный) продолжают лететь
       lives.value--
       spawnBurst(a.x, a.y, '#fb923c', 20)
       engine.shakeScreen(12, 350)
@@ -211,7 +256,31 @@ export function useSpecialAirPlane(engine, options = {}) {
   }
 
   function drawHUD(ctx, time) {
-    // Вопрос сверху
+    const bannerH = template?.layout?.().bannerH
+
+    if (bannerH) {
+      const cy = bannerH * 0.52
+      if (currentQuestion.value) {
+        ctx.save()
+        ctx.fillStyle = '#ffffff'
+        ctx.font = `700 ${Math.round(bannerH * 0.52)}px "Helvetica Neue", system-ui, sans-serif`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(currentQuestion.value.prompt, engine.width / 2, cy)
+        ctx.restore()
+      }
+      ctx.save()
+      ctx.fillStyle = 'rgba(255,255,255,0.92)'
+      ctx.font = '600 18px "Helvetica Neue", system-ui, sans-serif'
+      ctx.textBaseline = 'middle'
+      ctx.textAlign = 'left'
+      ctx.fillText(`♥ ${lives.value}`, 22, cy)
+      ctx.textAlign = 'right'
+      ctx.fillText(`✓ ${score.value}`, engine.width - 22, cy)
+      ctx.restore()
+      return
+    }
+
     if (currentQuestion.value) {
       ctx.fillStyle = 'rgba(0,0,0,0.55)'
       ctx.fillRect(engine.width / 2 - 200, 10, 400, 60)
@@ -222,7 +291,6 @@ export function useSpecialAirPlane(engine, options = {}) {
       ctx.fillText(currentQuestion.value.prompt, engine.width / 2, 40)
     }
 
-    // Жизни / очки
     ctx.fillStyle = '#fff'
     ctx.font = 'bold 20px system-ui'
     ctx.textAlign = 'left'
