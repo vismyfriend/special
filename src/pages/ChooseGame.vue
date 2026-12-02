@@ -365,6 +365,14 @@ const AllGames = ref([
     cardIcon: '💣',
     active: true,
   },
+  {
+    id: 606,
+    name: "Круговой кроссворд",
+    path: "world-circle",
+    gameData: shortWordsData,
+    cardIcon: '⭕',
+    active: true,
+  },
 
   // ========== 900–999: СЛУЖЕБНОЕ ==========
   {
@@ -394,6 +402,7 @@ const GSHEET_GAME_PATHS = [
   'print-all-words2',
   'spelling',
   'scrambled',
+  'world-circle',
 ];
 
 const filteredGames = computed(() => {

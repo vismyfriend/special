@@ -112,66 +112,170 @@ export class CarTemplate extends BaseTemplate {
     }
   }
 
+  // drawPlayer(ctx, player, t) {
+  //   // Машинка ВИД СБОКУ, кабина смотрит ВПРАВО, едет вверх
+  //   // (на самом деле — «вперёд» = вправо, но игрок двигается по Y)
+  //   const w = 70, h = 36
+  //
+  //   // Тень под машинкой
+  //   ctx.fillStyle = 'rgba(0,0,0,0.25)'
+  //   ctx.beginPath()
+  //   ctx.ellipse(0, h / 2 + 6, w / 2 + 6, 6, 0, 0, Math.PI * 2)
+  //   ctx.fill()
+  //
+  //   // Кузов
+  //   ctx.fillStyle = '#e74c3c'
+  //   ctx.beginPath()
+  //   ctx.roundRect(-w / 2, -h / 2, w, h, 8)
+  //   ctx.fill()
+  //
+  //   // Кабина (стекло) — сзади (слева)
+  //   ctx.fillStyle = '#87CEEB'
+  //   ctx.beginPath()
+  //   ctx.roundRect(-w / 2 + 12, -h / 2 + 4, 24, h - 12, 4)
+  //   ctx.fill()
+  //
+  //   // Крыша
+  //   ctx.fillStyle = '#c0392b'
+  //   ctx.beginPath()
+  //   ctx.roundRect(-w / 2 + 10, -h / 2 - 2, 28, 8, 4)
+  //   ctx.fill()
+  //
+  //   // Лобовое стекло (спереди, справа)
+  //   ctx.fillStyle = '#87CEEB'
+  //   ctx.beginPath()
+  //   ctx.roundRect(w / 2 - 22, -h / 2 + 4, 16, h - 12, 4)
+  //   ctx.fill()
+  //
+  //   // Колёса
+  //   ctx.fillStyle = '#1a1a1a'
+  //   ctx.beginPath()
+  //   ctx.arc(-w / 2 + 16, h / 2 - 2, 9, 0, Math.PI * 2)
+  //   ctx.fill()
+  //   ctx.beginPath()
+  //   ctx.arc(w / 2 - 16, h / 2 - 2, 9, 0, Math.PI * 2)
+  //   ctx.fill()
+  //   // Диски
+  //   ctx.fillStyle = '#bbb'
+  //   ctx.beginPath()
+  //   ctx.arc(-w / 2 + 16, h / 2 - 2, 4, 0, Math.PI * 2)
+  //   ctx.fill()
+  //   ctx.beginPath()
+  //   ctx.arc(w / 2 - 16, h / 2 - 2, 4, 0, Math.PI * 2)
+  //   ctx.fill()
+  //
+  //   // Фары (спереди, справа)
+  //   ctx.fillStyle = '#fef3c7'
+  //   ctx.beginPath()
+  //   ctx.arc(w / 2 - 2, -h / 2 + 8, 4, 0, Math.PI * 2)
+  //   ctx.fill()
+  //   ctx.beginPath()
+  //   ctx.arc(w / 2 - 2, h / 2 - 8, 4, 0, Math.PI * 2)
+  //   ctx.fill()
+  // }
+
   drawPlayer(ctx, player, t) {
-    // Машинка ВИД СБОКУ, кабина смотрит ВПРАВО, едет вверх
-    // (на самом деле — «вперёд» = вправо, но игрок двигается по Y)
-    const w = 70, h = 36
+    // Болид Ф-1, ВИД СВЕРХУ, смотрит ВПРАВО (носом вправо, хвостом влево)
+    const w = 86 // длиннее обычной машинки
+    const h = 42 // ширина по колёсам
 
-    // Тень под машинкой
-    ctx.fillStyle = 'rgba(0,0,0,0.25)'
+    // 1. Тень под болидом
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'
     ctx.beginPath()
-    ctx.ellipse(0, h / 2 + 6, w / 2 + 6, 6, 0, 0, Math.PI * 2)
-    ctx.fill()
-
-    // Кузов
-    ctx.fillStyle = '#e74c3c'
-    ctx.beginPath()
-    ctx.roundRect(-w / 2, -h / 2, w, h, 8)
+    ctx.ellipse(-2, 4, w / 2 + 2, h / 2 - 2, 0, 0, Math.PI * 2)
     ctx.fill()
 
-    // Кабина (стекло) — сзади (слева)
-    ctx.fillStyle = '#87CEEB'
+    // 2. Подвеска (рычаги к колёсам)
+    ctx.strokeStyle = '#222'
+    ctx.lineWidth = 3
     ctx.beginPath()
-    ctx.roundRect(-w / 2 + 12, -h / 2 + 4, 24, h - 12, 4)
+    // Задняя ось
+    ctx.moveTo(-w / 2 + 16, -h / 2 + 4)
+    ctx.lineTo(-w / 2 + 16, h / 2 - 4)
+    // Передняя ось
+    ctx.moveTo(w / 2 - 22, -h / 2 + 5)
+    ctx.lineTo(w / 2 - 22, h / 2 - 5)
+    ctx.stroke()
+
+    // 3. Колёса (4 штуки, открытые, задние чуть шире)
+    ctx.fillStyle = '#181818'
+    // Заднее левое и правое
+    ctx.beginPath()
+    ctx.roundRect(-w / 2 + 8, -h / 2, 16, 9, 3)
+    ctx.roundRect(-w / 2 + 8, h / 2 - 9, 16, 9, 3)
+    // Переднее левое и правое
+    ctx.roundRect(w / 2 - 29, -h / 2 + 2, 14, 8, 3)
+    ctx.roundRect(w / 2 - 29, h / 2 - 10, 14, 8, 3)
     ctx.fill()
 
-    // Крыша
-    ctx.fillStyle = '#c0392b'
+    // 4. Заднее антикрыло (слева)
+    ctx.fillStyle = '#1e1e1e'
     ctx.beginPath()
-    ctx.roundRect(-w / 2 + 10, -h / 2 - 2, 28, 8, 4)
+    ctx.roundRect(-w / 2, -h / 2 + 4, 10, h - 8, 2)
+    ctx.fill()
+    // Торцевые пластины заднего крыла (красные)
+    ctx.fillStyle = '#e10600'
+    ctx.fillRect(-w / 2, -h / 2 + 3, 11, 2)
+    ctx.fillRect(-w / 2, h / 2 - 5, 11, 2)
+
+    // 5. Основной корпус (монокок + понтоны + узкий нос)
+    ctx.fillStyle = '#e10600' // фирменный красный F1
+    ctx.beginPath()
+    ctx.moveTo(-w / 2 + 10, -7)              // хвост верх
+    ctx.lineTo(-8, -13)                      // расширение понтона
+    ctx.lineTo(12, -11)                      // начало сужения
+    ctx.lineTo(w / 2 - 4, -3)                // кончик носа верх
+    ctx.lineTo(w / 2 - 4, 3)                 // кончик носа низ
+    ctx.lineTo(12, 11)
+    ctx.lineTo(-8, 13)
+    ctx.lineTo(-w / 2 + 10, 7)               // хвост низ
+    ctx.closePath()
     ctx.fill()
 
-    // Лобовое стекло (спереди, справа)
-    ctx.fillStyle = '#87CEEB'
+    // Белая полоса/ливрея на корпусе
+    ctx.fillStyle = '#ffffff'
     ctx.beginPath()
-    ctx.roundRect(w / 2 - 22, -h / 2 + 4, 16, h - 12, 4)
+    ctx.moveTo(-4, -9)
+    ctx.lineTo(8, -8)
+    ctx.lineTo(8, 8)
+    ctx.lineTo(-4, 9)
+    ctx.closePath()
     ctx.fill()
 
-    // Колёса
-    ctx.fillStyle = '#1a1a1a'
+    // 6. Переднее антикрыло (справа)
+    ctx.fillStyle = '#1e1e1e'
     ctx.beginPath()
-    ctx.arc(-w / 2 + 16, h / 2 - 2, 9, 0, Math.PI * 2)
+    ctx.roundRect(w / 2 - 11, -h / 2 + 3, 11, h - 6, 2)
     ctx.fill()
+    // Красные кончики переднего крыла
+    ctx.fillStyle = '#e10600'
+    ctx.fillRect(w / 2 - 11, -h / 2 + 2, 10, 2)
+    ctx.fillRect(w / 2 - 11, h / 2 - 4, 10, 2)
+
+    // 7. Кокпит и шлем пилота
+    ctx.fillStyle = '#111'
     ctx.beginPath()
-    ctx.arc(w / 2 - 16, h / 2 - 2, 9, 0, Math.PI * 2)
-    ctx.fill()
-    // Диски
-    ctx.fillStyle = '#bbb'
-    ctx.beginPath()
-    ctx.arc(-w / 2 + 16, h / 2 - 2, 4, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.beginPath()
-    ctx.arc(w / 2 - 16, h / 2 - 2, 4, 0, Math.PI * 2)
+    ctx.ellipse(-2, 0, 9, 5, 0, 0, Math.PI * 2)
     ctx.fill()
 
-    // Фары (спереди, справа)
-    ctx.fillStyle = '#fef3c7'
+    // Шлем пилота (жёлтый, как у Сенны/Шумахера)
+    ctx.fillStyle = '#facc15'
     ctx.beginPath()
-    ctx.arc(w / 2 - 2, -h / 2 + 8, 4, 0, Math.PI * 2)
+    ctx.arc(0, 0, 4, 0, Math.PI * 2)
     ctx.fill()
+
+    // Визор шлема
+    ctx.fillStyle = '#0ea5e9'
     ctx.beginPath()
-    ctx.arc(w / 2 - 2, h / 2 - 8, 4, 0, Math.PI * 2)
+    ctx.arc(1.5, 0, 2.5, -0.8, 0.8)
     ctx.fill()
+
+    // Дуга безопасности (Halo)
+    ctx.strokeStyle = '#222'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.arc(-1, 0, 6, -1.2, 1.2)
+    ctx.stroke()
   }
 
   drawAnswer(ctx, a, t) {

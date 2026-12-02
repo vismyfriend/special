@@ -331,6 +331,7 @@ const routes = [
                 component: () => import('src/layouts/GameLayout.vue'),
                 children: [
                   {path: '', component: () => import('src/pages/ChooseGame.vue')},
+
                 ]
               },
               // Редактор — БЕЗ планшета (на всю ширину)
@@ -611,6 +612,11 @@ const routes = [
                 path: 'gameDresser',
                 component: () => import('src/components/GameDresser.vue')
               },
+              // 🆕 круговой кроссворд (барабан букв + кроссворд)
+              // {
+              //   path: 'world-circle',
+              //   component: () => import('src/components/GameWorldCircle/GameWorldCircle.vue')
+              // },
 
 
             ]
@@ -777,6 +783,10 @@ const routes = [
             component: () => import('src/pages/whackAnEmoji.vue')
           },
           {
+            path: '/see-all-sets-of-words/:missionName/circle',
+            component: () => import('src/components/GameWorldCircle/GameWorldCircle.vue')
+          },
+          {
             path: '/see-all-sets-of-words/:missionName/dialSafe',
             component: () => import('src/components/GameDialSafe.vue'),
           },
@@ -802,7 +812,7 @@ const routes = [
             component: () => import('src/components/GameDarts.vue')
           },
           {
-            path: '/see-all-sets-of-words/:missionName/SpecialAirplane',
+            path: '/see-all-sets-of-words/:missionName/nfs',
             component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
           },
           {
