@@ -99,9 +99,14 @@ async function runChecks() {
   addressError.value = ''
   const run = new AbortController()
   const target = address.value
+
   let diagnostics
+  let trustedOrigin = null
+  try { trustedOrigin = new URL(httpClient.defaults.baseURL).origin } catch {}
+
+
   try {
-    diagnostics = createBackendDiagnostics(target, run.signal)
+    diagnostics = createBackendDiagnostics(target, run.signal, trustedOrigin)
   } catch {
     addressError.value = 'Введи полный адрес API, например https://api.example.com.'
     return

@@ -1,6 +1,15 @@
 // GameWorldCircle: отрисовка сцены на canvas.
 // Никакой логики игры — только чтение состояния и рисование.
 
+// ─── Настройки вида, которые удобно крутить руками ───
+export const VIEW = {
+  cellMax: 49,        // Максимальный размер клетки кроссворда, px (было 54)
+  cellMin: 16,        // Минимальный размер клетки на маленьких экранах
+  cellMaxNarrow: 40,   // потолок, когда canvas уже 420px
+  narrowWidth: 420,
+  drumBottomGap: 15,  // Отступ барабана от нижнего края, px
+}
+
 const PALETTE = {
   bgTop: '#0b1d3a',
   bgBottom: '#070d1a',
@@ -46,41 +55,56 @@ export function computeLayout(width, height, level, letters = []) {
   const h = Math.max(1, height)
   const pad = 12
 
-  const crossH = h * 0.56
-  // полоска под подсказку-перевод между сеткой и барабаном
-  const hintH = Math.min(46, Math.max(30, (h - crossH) * 0.18))
-  const drumTop = crossH + hintH
-  const drumH = h - drumTop
-  const hintY = crossH + hintH / 2
-
   const rows = level?.crossword?.rows || 1
   const cols = level?.crossword?.cols || 1
 
-  const cell = Math.floor(
-    Math.min((w - pad * 2) / cols, (crossH - pad * 2) / rows, 54)
+  const cellCap = w < VIEW.narrowWidth ? VIEW.cellMaxNarrow : VIEW.cellMax
+
+
+  // Верхняя зона под кроссворд: не больше 56% высоты, но и ровно столько,
+  // сколько нужно сетке — остальное отдаём барабану.
+  const crossMax = h * 0.56
+  const cell = Math.max(
+    VIEW.cellMin,
+    Math.floor(
+      Math.min((w - pad * 2) / cols, (crossMax - pad * 2 - 10) / rows, cellCap)
+    )
   )
-  const cellSize = Math.max(18, cell)
-  const gridW = cols * cellSize
-  const gridH = rows * cellSize
+  const gridW = cols * cell
+  const gridH = rows * cell
+
+  const crossH = Math.min(crossMax, gridH + pad * 2 + 16)
+
+  // полоска под подсказку-перевод между сеткой и барабаном
+  const hintH = Math.min(46, Math.max(30, (h - crossH) * 0.18))
+  const drumTop = crossH + hintH
+  // небольшой зазор, чтобы круг не наезжал на слово-подсказку
+  const drumStart = drumTop + 12
+  const drumH = h - drumTop
+  const hintY = crossH + hintH / 2
 
   const offsetX = Math.round((w - gridW) / 2)
   const offsetY = Math.round(pad + (crossH - pad * 2 - gridH) / 2)
 
   // ─── барабан ───
+  // низ круга не прилипает к краю: VIEW.drumBottomGap
+  const drumSpace = Math.max(60, h - VIEW.drumBottomGap - drumStart)
   const cx = w / 2
-  const cy = drumTop + drumH / 2
+  const cy = drumStart + drumSpace / 2
 
   const n = Math.max(1, letters.length)
   const step = (Math.PI * 2) / n
 
-  // Сначала прикидываем радиус колечка, потом ужимаем его так,
-  // чтобы вместе с кружками букв всё влезло в нижнюю половину canvas.
-  let ringR = Math.min(w * 0.36, drumH * 0.44)
-  let letterR = clamp((ringR * step) / 2 - 3, 12, 26)
+  // Круг с буквами обязан целиком влезть в canvas: и по высоте, и по ширине.
+  // Иначе на телефоне барабан уезжает за нижний край.
+  const half = Math.max(22, Math.min(drumSpace / 2, w / 2 - 6))
 
-  const maxRing = Math.min(w / 2 - letterR - 10, drumH / 2 - letterR - 12)
-  ringR = Math.max(40, Math.min(ringR, maxRing))
-  letterR = clamp((ringR * step) / 2 - 3, 11, 26)
+  let ringR = Math.max(16, Math.min(w * 0.36, half * 0.82))
+  let letterR = clamp(Math.min((ringR * step) / 2 - 3, half - ringR), 8, 26)
+
+  // если буквы заняли всё место — поджимаем само кольцо
+  ringR = Math.max(14, Math.min(ringR, half - letterR))
+  letterR = clamp(Math.min((ringR * step) / 2 - 3, half - ringR), 6, 26)
 
   const centers = letters.map((_, i) => {
     const angle = -Math.PI / 2 + step * i
@@ -98,7 +122,7 @@ export function computeLayout(width, height, level, letters = []) {
     hintH,
     drumTop,
     drumH,
-    cell: cellSize,
+    cell,
     gridW,
     gridH,
     offsetX,
@@ -106,6 +130,7 @@ export function computeLayout(width, height, level, letters = []) {
     rows,
     cols,
     drum: { cx, cy, ringR, letterR, centers },
+    hintButtons: null, // заполняет drawHint, читает обработчик ввода
     drumDiameter: (ringR + letterR + 10) * 2,
     letterR,
     centers,
@@ -144,6 +169,55 @@ function drawBackground(ctx, layout, time) {
   glow.addColorStop(1, 'rgba(56,189,248,0)')
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, width, height)
+}
+
+/**
+ * «Полупрозрачные» буквы: пока игрок ведёт линию и его набор совпадает
+ * с началом слова-подсказки, показываем эти буквы в клетках.
+ */
+export function ghostFor(state, level) {
+  if (!state.hintsOn) return null
+  if (!level || !state.selection?.length) return null
+  const idx = state.hintIndex
+  if (idx == null || idx < 0 || level.solved.has(idx)) return null
+
+  const p = level.crossword.placements[idx]
+  if (!p) return null
+
+  const word = state.selection.map((i) => state.letters[i] || '').join('')
+  if (!word || word[0] !== p.upper[0]) return null
+
+  // дальше буквы могут быть любыми — призрак не сбрасываем,
+  // он исчезнет только когда игрок отпустит палец
+  return { placement: p, word: word.slice(0, p.upper.length) }
+}
+
+function drawGhost(ctx, layout, ghost) {
+  if (!ghost) return
+  const { cell, offsetX, offsetY } = layout
+  const radius = Math.max(4, Math.round(cell * 0.16))
+  const { placement, word } = ghost
+
+  for (let i = 0; i < word.length; i++) {
+    const row = placement.row + (placement.dir === 'V' ? i : 0)
+    const col = placement.col + (placement.dir === 'H' ? i : 0)
+    const x = offsetX + col * cell
+    const y = offsetY + row * cell
+
+    ctx.save()
+    ctx.fillStyle = 'rgba(34,197,94,0.18)'
+    roundRect(ctx, x + 1, y + 1, cell - 2, cell - 2, radius)
+    ctx.fill()
+    ctx.restore()
+
+    ctx.save()
+    ctx.fillStyle = 'rgba(15,101,58,0.45)'
+    ctx.font = `800 ${Math.round(cell * 0.56)}px "Helvetica Neue", system-ui, sans-serif`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(word[i], x + cell / 2, y + cell / 2 + cell * 0.03)
+    ctx.restore()
+  }
 }
 
 function drawCrossword(ctx, layout, level, solved, time) {
@@ -290,10 +364,37 @@ function drawFlash(ctx, layout, state, time) {
   ctx.restore()
 }
 
+const ARROW_R = 15
+
+function drawArrowButton(ctx, btn, dir) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(btn.x, btn.y, btn.r, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(255,255,255,0.07)'
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)'
+  ctx.lineWidth = 1.5
+  ctx.stroke()
+
+  ctx.strokeStyle = '#e2e8f0'
+  ctx.lineWidth = 2.5
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  const k = dir < 0 ? -1 : 1
+  ctx.beginPath()
+  ctx.moveTo(btn.x - k * 3.5, btn.y - 5.5)
+  ctx.lineTo(btn.x + k * 3.5, btn.y)
+  ctx.lineTo(btn.x - k * 3.5, btn.y + 5.5)
+  ctx.stroke()
+  ctx.restore()
+}
+
 function drawHint(ctx, layout, state, level) {
+  layout.hintButtons = null
+
   const { width, hintY } = layout
 
-  // уровень пройден — подсказки больше нет, пишем об этом
+  // уровень пройден — подсказки больше нет
   if (!state.hint) {
     if (state.status === 'levelDone' || state.status === 'done') {
       ctx.save()
@@ -307,12 +408,16 @@ function drawHint(ctx, layout, state, level) {
     return
   }
 
+  const openCount = level ? level.crossword.placements.length - level.solved.size : 0
+  const showArrows = openCount > 1
+  const arrowSpace = showArrows ? 2 * (ARROW_R * 2 + 8) : 0
+
   const text = state.hint.prompt
-  const maxW = width - 48
+  const maxW = width - 36 - arrowSpace
   let fs = 17
   ctx.save()
   ctx.font = `700 ${fs}px "Helvetica Neue", system-ui, sans-serif`
-  while (ctx.measureText(text).width > maxW - 34 && fs > 11) {
+  while (ctx.measureText(text).width > maxW - 30 && fs > 10) {
     fs--
     ctx.font = `700 ${fs}px "Helvetica Neue", system-ui, sans-serif`
   }
@@ -335,6 +440,14 @@ function drawHint(ctx, layout, state, level) {
   ctx.textBaseline = 'middle'
   ctx.fillText(text, width / 2, hintY + 1)
   ctx.restore()
+
+  if (showArrows) {
+    const prev = { x: x - ARROW_R - 8, y: hintY, r: ARROW_R }
+    const next = { x: x + pillW + ARROW_R + 8, y: hintY, r: ARROW_R }
+    drawArrowButton(ctx, prev, -1)
+    drawArrowButton(ctx, next, 1)
+    layout.hintButtons = { prev, next }
+  }
 }
 
 /** Длительность анимации «мозг + прогресс» перед следующим уровнем. */
@@ -462,6 +575,8 @@ export function drawScene(ctx, scene) {
   ctx.clearRect(0, 0, layout.width, layout.height)
   drawBackground(ctx, layout, time)
 
+  const ghost = done ? null : ghostFor(state, level)
+
   if (done) {
     // сетка плавно уходит на второй план, освобождая место мозгу
     const fade = clamp(1 - elapsed / 420, 0.35, 1)
@@ -471,6 +586,7 @@ export function drawScene(ctx, scene) {
     ctx.restore()
   } else {
     drawCrossword(ctx, layout, level, solvedCells(level), time)
+    drawGhost(ctx, layout, ghost)
   }
 
   if (!done) {

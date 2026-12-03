@@ -368,7 +368,7 @@ const AllGames = ref([
   {
     id: 606,
     name: "Круговой кроссворд",
-    path: "world-circle",
+    path: "circle",
     gameData: shortWordsData,
     cardIcon: '⭕',
     active: true,

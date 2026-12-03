@@ -1,5 +1,16 @@
 import axios from 'axios'
 
+
+const TOKEN_KEY = 'token'
+
+function readToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
 /**
  * @param {string} address - адрес API
  * @param {AbortSignal} signal - сигнал отмены
@@ -9,18 +20,15 @@ import axios from 'axios'
  */
 // пока захардкодили токен (он в локал сторидж)
 
-export function createBackendDiagnostics(address, signal, authToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjM1NywidXNlcm5hbWUiOiJHR0dHI214NXlzOWFqa292OSIsImlhdCI6MTc5NjIwNjE4MywiZXhwIjo0OTUxOTY2MTgzfQ.J6tUfxEu_lRlXPvgl67Bppw7CZuye6H0glJvU9QVroQ', trustedOrigin = null) {
+export function createBackendDiagnostics(address, signal, trustedOrigin = null) {
   const url = new URL(address.trim())
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
     throw new Error('Укажи адрес API, начиная с https:// или http://, без логина и параметров.')
   }
 
   const targetOrigin = url.origin
-  // Токен отправляем только если:
-  // 1) он вообще передан
-  // 2) origin совпадает с доверенным (если доверенный задан) ИЛИ доверенный не задан
+  const authToken = readToken()
   const sendToken = Boolean(authToken) && (trustedOrigin == null || trustedOrigin === targetOrigin)
-
   const headers = sendToken ? { Authorization: `Bearer ${authToken}` } : {}
 
   const client = axios.create({

@@ -14,11 +14,39 @@ const DIRS = {
 
 const key = (r, c) => `${r}:${c}`
 
-/** ' right now ' → 'RIGHTNOW'; оставляем латиницу и кириллицу. */
-export function normalizeWord(word) {
-  return String(word || '')
+// Латиница и кириллица, которые в обычных шрифтах выглядят одинаково.
+// Нужны, чтобы «O» (латинская) и «О» (русская) не считались разными буквами.
+const CYR_TO_LAT = {
+  'А': 'A', 'В': 'B', 'С': 'C', 'Е': 'E', 'Н': 'H', 'К': 'K',
+  'М': 'M', 'О': 'O', 'Р': 'P', 'Т': 'T', 'Х': 'X',
+}
+const LAT_TO_CYR = {
+  A: 'А', B: 'В', C: 'С', E: 'Е', H: 'Н', K: 'К',
+  M: 'М', O: 'О', P: 'Р', T: 'Т', X: 'Х',
+}
+
+/**
+ * Приводит похожие буквы к одному алфавиту.
+ * @param {string} word — уже в верхнем регистре
+ * @param {'latin'|'cyrillic'|'any'} alphabet
+ */
+export function foldHomoglyphs(word, alphabet = 'any') {
+  const map = alphabet === 'latin' ? CYR_TO_LAT : alphabet === 'cyrillic' ? LAT_TO_CYR : null
+  if (!map) return word
+  let out = ''
+  for (const ch of word) out += map[ch] || ch
+  return out
+}
+
+/**
+ * ' right now ' → 'RIGHTNOW'; оставляем латиницу и кириллицу.
+ * alphabet — к какому алфавиту привести похожие буквы.
+ */
+export function normalizeWord(word, alphabet = 'any') {
+  const upper = String(word || '')
     .toUpperCase()
     .replace(/[^A-ZА-ЯЁ]/g, '')
+  return foldHomoglyphs(upper, alphabet)
 }
 
 function shuffle(arr, random = Math.random) {

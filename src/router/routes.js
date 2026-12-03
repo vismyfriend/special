@@ -1,4 +1,4 @@
-const routes = [
+const noLayoutRoutes = [
   {
     path: '/backendDashboard',
     component: () => import('src/pages/BackendDashboard.vue')
@@ -245,7 +245,9 @@ const routes = [
   },
   { path: '/sa', component: () => import('pages/SeeAllSetsOfWords.vue') },
 
+]
 
+const cursorStudioLayoutRoutes = [
   // Компоненты с лэйаутом только студии курсоров, сам лэйаут первый родитель
   {
     path: '/CursorStudio',
@@ -266,9 +268,12 @@ const routes = [
       },
     ],
   },
+]
+
+
+const differentRoutes = [
 
   // Компоненты с лэйаутом только фона разного по дням- он первый родитель
-
   {
     path: '/OnlyBackground',
     component: () => import('src/layouts/SpecialBackground.vue'),
@@ -352,6 +357,10 @@ const routes = [
                     component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
                   },
                   {
+                    path: 'circle',
+                    component: () => import('src/components/GameWorldCircle/GameWorldCircle.vue'),
+                  },
+                  {
                     path: 'connectLine',
                     component: () => import('src/components/connectLine/ConnectLineGame.vue'),
                   },
@@ -381,6 +390,8 @@ const routes = [
       { path: '',
         component: () => import('pages/rooms/room.vue')
       },
+
+
       // { path: '',
       //   component: () => import('src/pages/intros/specialDesk1.vue')
       // },
@@ -846,22 +857,17 @@ const routes = [
             path: '/see-all-sets-of-words/:missionName/books',
             component: () => import('components/engBooks.vue')
           },
-
         ]
       },
     ]
   },
-
-
-
-
+]
 
 
 // этот должен быть всегда вконце маршрут
-  {
-    path: '/:catchAll(.*)*',
-    component: () => import('pages/ErrorNotFound.vue')
-  }
-]
+const fallback = {
+  path: '/:catchAll(.*)*', component: () => import('pages/ErrorNotFound.vue')
+}
 
+const routes = [...noLayoutRoutes, ...cursorStudioLayoutRoutes, ...differentRoutes, fallback]
 export default routes

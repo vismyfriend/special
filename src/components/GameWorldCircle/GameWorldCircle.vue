@@ -13,8 +13,16 @@
     <header class="gwc__hud">
       <span class="chip">Уровень {{ hud.level + 1 }} / {{ hud.totalLevels || 1 }}</span>
       <span class="chip chip--star">★ {{ hud.stars }}</span>
-      <span class="chip chip--score">✓ {{ hud.score }}</span>
+      <span class="chip chip--score">
+        ✓ {{ hud.score }}<span v-if="hud.penalty" class="chip__penalty">−{{ hud.penalty }}</span>
+      </span>
       <span class="gwc__grow" />
+      <button
+        class="icon-btn"
+        :class="{ 'icon-btn--off': !hud.hintsOn }"
+        :title="hud.hintsOn ? 'Подсказки включены' : 'Подсказки выключены'"
+        @click="toggleHints"
+      >💡</button>
       <button
         class="icon-btn"
         title="Начать заново в обратную сторону"
@@ -89,6 +97,8 @@ const hud = reactive({
   solved: 0,
   totalWords: 0,
   mode: 'ru-en',
+  hintsOn: true,
+  penalty: 0,
   levelDone: false,
   finished: false,
 })
@@ -160,6 +170,10 @@ function play() {
   logic?.start()
 }
 
+function toggleHints() {
+  logic?.toggleHints()
+}
+
 function switchDirection() {
   logic?.switchDirection()
 }
@@ -189,7 +203,10 @@ onBeforeUnmount(stopAll)
   flex-direction: column;
   width: 100%;
   height: 100%;
-  min-height: 420px;
+  min-height: 0;
+  /* на телефоне игра не должна вылезать за экран */
+  max-height: 100vh;
+  max-height: 100dvh;
   background: #071021;
   color: #e2e8f0;
   font-family: 'Helvetica Neue', system-ui, -apple-system, sans-serif;
@@ -215,6 +232,12 @@ onBeforeUnmount(stopAll)
 
 .chip--star { color: #facc15; }
 .chip--score { color: #4ade80; }
+
+.chip__penalty {
+  margin-left: 6px;
+  color: #f87171;
+  font-weight: 700;
+}
 
 .gwc__grow { flex: 1; }
 
@@ -297,4 +320,9 @@ onBeforeUnmount(stopAll)
 }
 
 .icon-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+.icon-btn--off {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
 </style>

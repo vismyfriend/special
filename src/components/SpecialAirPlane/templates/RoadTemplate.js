@@ -302,528 +302,528 @@ export class RoadTemplate extends BaseTemplate {
   }
 
   // ─── Болид Ф-1 McLaren (Ландо Норрис, шлем Испания / Мадрид 2026) ───
+  // drawPlayer(ctx, player, t) {
+  //   const s = clamp(this.h / 560, 0.9, 1.5)
+  //   const bob = Math.sin((this.time || t) * 35) * 0.45 * s
+  //
+  //   ctx.save()
+  //   ctx.translate(0, bob)
+  //
+  //   const W = 176 * s
+  //   const H = 32 * s
+  //   const bx = -W / 2
+  //   const by = 0
+  //
+  //   // 1. Плотная тень под днищем
+  //   ctx.fillStyle = 'rgba(15, 18, 15, 0.38)'
+  //   ctx.beginPath()
+  //   ctx.ellipse(2 * s, by + H * 0.46, W * 0.5, 4.5 * s, 0, 0, Math.PI * 2)
+  //   ctx.fill()
+  //
+  //   // 2. Дальние колёса (для 3D-объёма)
+  //   const wheelY = by + H * 0.14
+  //   const rearX = bx + W * 0.17
+  //   const frontX = bx + W * 0.77
+  //   const wheelR = 11.5 * s
+  //
+  //   ctx.fillStyle = '#0c0e0d'
+  //   ctx.beginPath()
+  //   ctx.arc(rearX - 3.5 * s, wheelY - 2.5 * s, wheelR, 0, Math.PI * 2)
+  //   ctx.arc(frontX - 3.5 * s, wheelY - 2 * s, wheelR * 0.95, 0, Math.PI * 2)
+  //   ctx.fill()
+  //
+  //   // 3. Многорычажная карбоновая подвеска
+  //   ctx.strokeStyle = '#252827'
+  //   ctx.lineWidth = 1.6 * s
+  //   ctx.beginPath()
+  //   ctx.moveTo(bx + W * 0.23, by + H * 0.05)
+  //   ctx.lineTo(rearX, wheelY)
+  //   ctx.moveTo(bx + W * 0.24, by + H * 0.22)
+  //   ctx.lineTo(rearX, wheelY)
+  //   ctx.moveTo(bx + W * 0.71, by + H * 0.02)
+  //   ctx.lineTo(frontX, wheelY)
+  //   ctx.moveTo(bx + W * 0.73, by + H * 0.2)
+  //   ctx.lineTo(frontX, wheelY)
+  //   ctx.stroke()
+  //
+  //   // 4. Заднее антикрыло (фирменная папайя + карбон McLaren)
+  //   ctx.fillStyle = '#1b1d1c'
+  //   ctx.fillRect(bx + W * 0.09, by - H * 0.42, 3 * s, H * 0.5)
+  //
+  //   const rWingGrad = ctx.createLinearGradient(0, by - H * 0.68, 0, by - H * 0.1)
+  //   rWingGrad.addColorStop(0, '#ff8700')
+  //   rWingGrad.addColorStop(0.55, '#1b1d1c')
+  //   rWingGrad.addColorStop(1, '#121413')
+  //   ctx.fillStyle = rWingGrad
+  //   ctx.beginPath()
+  //   ctx.moveTo(bx + W * 0.02, by - H * 0.68)
+  //   ctx.lineTo(bx + W * 0.12, by - H * 0.64)
+  //   ctx.lineTo(bx + W * 0.11, by - H * 0.15)
+  //   ctx.lineTo(bx + W * 0.04, by - H * 0.15)
+  //   ctx.closePath()
+  //   ctx.fill()
+  //   // Голубой акцент на торцевой пластине крыла
+  //   ctx.fillStyle = '#00a8e8'
+  //   ctx.fillRect(bx + W * 0.025, by - H * 0.66, 9 * s, 2 * s)
+  //
+  //   // 5. Основной монокок и нос в раскраске McLaren (Papaya Orange + Carbon)
+  //   const bodyGrad = ctx.createLinearGradient(0, by - H * 0.5, 0, by + H * 0.35)
+  //   bodyGrad.addColorStop(0, '#ffa333')
+  //   bodyGrad.addColorStop(0.45, '#ff8000') // фирменный Papaya Orange
+  //   bodyGrad.addColorStop(1, '#b85400')
+  //
+  //   ctx.fillStyle = bodyGrad
+  //   ctx.beginPath()
+  //   ctx.moveTo(bx + W * 0.11, by + H * 0.15)
+  //   ctx.lineTo(bx + W * 0.13, by - H * 0.22)
+  //   ctx.lineTo(bx + W * 0.36, by - H * 0.46)
+  //   ctx.lineTo(bx + W * 0.44, by - H * 0.46)
+  //   ctx.lineTo(bx + W * 0.47, by - H * 0.16)
+  //   ctx.lineTo(bx + W * 0.60, by - H * 0.16)
+  //   ctx.lineTo(bx + W * 0.96, by + H * 0.18)
+  //   ctx.lineTo(bx + W * 0.98, by + H * 0.28)
+  //   ctx.lineTo(bx + W * 0.72, by + H * 0.30)
+  //   ctx.lineTo(bx + W * 0.15, by + H * 0.30)
+  //   ctx.closePath()
+  //   ctx.fill()
+  //
+  //   // Массивная чёрная карбоновая секция на кожухе двигателя (стиль McLaren)
+  //   ctx.fillStyle = '#161817'
+  //   ctx.beginPath()
+  //   ctx.moveTo(bx + W * 0.12, by - H * 0.18)
+  //   ctx.lineTo(bx + W * 0.35, by - H * 0.44)
+  //   ctx.lineTo(bx + W * 0.41, by - H * 0.12)
+  //   ctx.lineTo(bx + W * 0.12, by + H * 0.12)
+  //   ctx.closePath()
+  //   ctx.fill()
+  //
+  //   // Фирменная радужная вставка на верхнем воздухозаборнике (Android / McLaren)
+  //   const rainbow = ctx.createLinearGradient(bx + W * 0.36, by - H * 0.44, bx + W * 0.44, by - H * 0.26)
+  //   rainbow.addColorStop(0, '#ef4444')
+  //   rainbow.addColorStop(0.33, '#facc15')
+  //   rainbow.addColorStop(0.66, '#22c55e')
+  //   rainbow.addColorStop(1, '#3b82f6')
+  //   ctx.fillStyle = rainbow
+  //   ctx.fillRect(bx + W * 0.365, by - H * 0.43, 6 * s, 4.5 * s)
+  //
+  //   // Неоново-жёлтая Т-камера Ландо Норриса
+  //   ctx.fillStyle = '#d9f99d'
+  //   ctx.fillRect(bx + W * 0.38, by - H * 0.56, 6 * s, 3.5 * s)
+  //
+  //   // 6. Боковой понтон (Papaya Orange с чёрным карбоновым вырезом и голубой полосой)
+  //   const podGrad = ctx.createLinearGradient(0, by - H * 0.12, 0, by + H * 0.28)
+  //   podGrad.addColorStop(0, '#ff9924')
+  //   podGrad.addColorStop(0.6, '#ff7300')
+  //   podGrad.addColorStop(1, '#9e4200')
+  //
+  //   ctx.fillStyle = podGrad
+  //   ctx.beginPath()
+  //   ctx.moveTo(bx + W * 0.24, by + H * 0.24)
+  //   ctx.quadraticCurveTo(bx + W * 0.42, by - H * 0.14, bx + W * 0.57, by - H * 0.10)
+  //   ctx.lineTo(bx + W * 0.58, by + H * 0.24)
+  //   ctx.closePath()
+  //   ctx.fill()
+  //
+  //   // Фирменный голубой акцент на борту понтона и номер 4
+  //   ctx.fillStyle = '#00a8e8'
+  //   ctx.beginPath()
+  //   ctx.moveTo(bx + W * 0.36, by + H * 0.04)
+  //   ctx.lineTo(bx + W * 0.55, by - H * 0.02)
+  //   ctx.lineTo(bx + W * 0.55, by + H * 0.06)
+  //   ctx.lineTo(bx + W * 0.36, by + H * 0.12)
+  //   ctx.closePath()
+  //   ctx.fill()
+  //
+  //   // Воздухозаборник понтона
+  //   ctx.fillStyle = '#121413'
+  //   ctx.beginPath()
+  //   ctx.ellipse(bx + W * 0.565, by + H * 0.05, 2.5 * s, 6.5 * s, 0.15, 0, Math.PI * 2)
+  //   ctx.fill()
+  //
+  //   // Карбоновое днище и диффузор
+  //   ctx.fillStyle = '#161817'
+  //   ctx.beginPath()
+  //   ctx.moveTo(bx + W * 0.11, by + H * 0.18)
+  //   ctx.lineTo(bx + W * 0.22, by + H * 0.29)
+  //   ctx.lineTo(bx + W * 0.66, by + H * 0.29)
+  //   ctx.lineTo(bx + W * 0.66, by + H * 0.34)
+  //   ctx.lineTo(bx + W * 0.20, by + H * 0.34)
+  //   ctx.lineTo(bx + W * 0.11, by + H * 0.24)
+  //   ctx.closePath()
+  //   ctx.fill()
+  //
+  //   // Зеркало заднего вида (оранжевое)
+  //   ctx.fillStyle = '#ff8000'
+  //   roundRect(ctx, bx + W * 0.59, by - H * 0.22, 5 * s, 2.8 * s, 1 * s)
+  //   ctx.fill()
+  //
+  //   // 7. Фирменный поп-арт шлем Ландо Норриса (Гран-при Испании / Мадрид) и Halo
+  //   const hx = bx + W * 0.50
+  //   const hy = by - H * 0.19
+  //   const hr = 5.2 * s
+  //
+  //   ctx.save()
+  //   // Обрезаем рисунок строго по контуру верхней полусферы шлема
+  //   ctx.beginPath()
+  //   ctx.arc(hx, hy, hr, Math.PI, 0)
+  //   ctx.closePath()
+  //   ctx.clip()
+  //
+  //   // Неоново-розовая макушка (как в мадридском поп-арт дизайне)
+  //   ctx.fillStyle = '#ff2a85'
+  //   ctx.fillRect(hx - hr, hy - hr, hr * 2, hr)
+  //
+  //   // Салатово-зелёный и синий поп-арт блоки сбоку
+  //   ctx.fillStyle = '#39ff14'
+  //   ctx.beginPath()
+  //   ctx.arc(hx - hr * 0.35, hy - hr * 0.15, hr * 0.55, 0, Math.PI * 2)
+  //   ctx.fill()
+  //
+  //   ctx.fillStyle = '#00a8e8'
+  //   ctx.beginPath()
+  //   ctx.arc(hx - hr * 0.7, hy - hr * 0.1, hr * 0.35, 0, Math.PI * 2)
+  //   ctx.fill()
+  //
+  //   // Жёлтая комикс-вспышка в центре
+  //   ctx.fillStyle = '#ffe600'
+  //   ctx.beginPath()
+  //   ctx.arc(hx - hr * 0.15, hy - hr * 0.35, hr * 0.32, 0, Math.PI * 2)
+  //   ctx.fill()
+  //
+  //   ctx.restore()
+  //
+  //   // Тонкая чёрная комикс-обводка шлема
+  //   ctx.strokeStyle = '#111'
+  //   ctx.lineWidth = 0.9 * s
+  //   ctx.beginPath()
+  //   ctx.arc(hx, hy, hr, Math.PI, 0)
+  //   ctx.stroke()
+  //
+  //   // Золотисто-радужный зеркальный визор (фишка шлема Норриса)
+  //   const visorGrad = ctx.createLinearGradient(hx, hy - hr * 0.55, hx + hr, hy - hr * 0.15)
+  //   visorGrad.addColorStop(0, '#facc15')
+  //   visorGrad.addColorStop(0.5, '#fb923c')
+  //   visorGrad.addColorStop(1, '#ec4899')
+  //   ctx.fillStyle = visorGrad
+  //   ctx.fillRect(hx + 0.3 * s, hy - hr * 0.55, hr * 0.92, 2.6 * s)
+  //
+  //   // Карбоновая дуга безопасности Halo с оранжевым акцентом
+  //   ctx.strokeStyle = '#1a1c1b'
+  //   ctx.lineWidth = 2.1 * s
+  //   ctx.beginPath()
+  //   ctx.moveTo(bx + W * 0.45, by - H * 0.15)
+  //   ctx.quadraticCurveTo(bx + W * 0.53, by - H * 0.35, bx + W * 0.61, by - H * 0.13)
+  //   ctx.stroke()
+  //
+  //   // 8. Переднее антикрыло (карбон + оранжевая кромка + голубой кончик)
+  //   ctx.fillStyle = '#181a19'
+  //   ctx.beginPath()
+  //   ctx.moveTo(bx + W * 0.85, by + H * 0.32)
+  //   ctx.lineTo(bx + W * 0.99, by + H * 0.32)
+  //   ctx.lineTo(bx + W * 0.96, by + H * 0.18)
+  //   ctx.lineTo(bx + W * 0.87, by + H * 0.22)
+  //   ctx.closePath()
+  //   ctx.fill()
+  //   ctx.fillStyle = '#ff8000'
+  //   ctx.fillRect(bx + W * 0.87, by + H * 0.29, 13 * s, 2 * s)
+  //
+  //   // 9. Задний мигающий фонарь ERS
+  //   const blink = Math.sin((this.time || t) * 16) > 0
+  //   ctx.fillStyle = blink ? '#ff2a1f' : '#6e0d08'
+  //   ctx.fillRect(bx + W * 0.095, by + H * 0.14, 2.5 * s, 5 * s)
+  //
+  //   // 10. Колёса с фирменными радужными колпаками McLaren (Google Chrome)
+  //   const wheels = [
+  //     { x: rearX, r: wheelR },
+  //     { x: frontX, r: wheelR * 0.96 },
+  //   ]
+  //
+  //   for (const wObj of wheels) {
+  //     ctx.save()
+  //     ctx.translate(wObj.x, wheelY)
+  //
+  //     // Шина
+  //     ctx.fillStyle = '#161817'
+  //     ctx.beginPath()
+  //     ctx.arc(0, 0, wObj.r, 0, Math.PI * 2)
+  //     ctx.fill()
+  //
+  //     // Красная полоса Pirelli Soft
+  //     ctx.strokeStyle = '#e10600'
+  //     ctx.lineWidth = 1.2 * s
+  //     ctx.beginPath()
+  //     ctx.arc(0, 0, wObj.r * 0.82, 0, Math.PI * 2)
+  //     ctx.stroke()
+  //
+  //     // Фирменный четырёхцветный колпак McLaren (вращается!)
+  //     ctx.rotate(this.wheelSpin || 0)
+  //     const capR = wObj.r * 0.58
+  //     const chromeColors = ['#ef4444', '#facc15', '#22c55e', '#3b82f6']
+  //     for (let i = 0; i < 4; i++) {
+  //       ctx.fillStyle = chromeColors[i]
+  //       ctx.beginPath()
+  //       ctx.moveTo(0, 0)
+  //       ctx.arc(0, 0, capR, (Math.PI / 2) * i, (Math.PI / 2) * (i + 1))
+  //       ctx.closePath()
+  //       ctx.fill()
+  //     }
+  //
+  //     // Тёмный ободок поверх цветных секторов, чтобы выглядело аккуратно и технологично
+  //     ctx.strokeStyle = '#181a19'
+  //     ctx.lineWidth = 1.5 * s
+  //     ctx.beginPath()
+  //     ctx.arc(0, 0, capR * 0.72, 0, Math.PI * 2)
+  //     ctx.stroke()
+  //
+  //     // Оранжевая центральная гайка
+  //     ctx.fillStyle = '#ff8000'
+  //     ctx.beginPath()
+  //     ctx.arc(0, 0, wObj.r * 0.22, 0, Math.PI * 2)
+  //     ctx.fill()
+  //
+  //     ctx.restore()
+  //   }
+  //
+  //   ctx.restore()
+  // }
+
+
+  // ─── Бигфут / Monster Truck (вид сбоку) ───
   drawPlayer(ctx, player, t) {
     const s = clamp(this.h / 560, 0.9, 1.5)
-    const bob = Math.sin((this.time || t) * 35) * 0.45 * s
+    // Мягкое, амплитудное покачивание на длинноходной подвеске
+    const bob = Math.sin((this.time || t) * 9) * 2.2 * s
 
+    const W = 136 * s
+    const H = 64 * s
+    const bx = -W / 2
+    const by = -H * 0.12
+
+    const rearX = bx + W * 0.23
+    const frontX = bx + W * 0.77
+    const wheelY = by + H * 0.44
+    const wheelR = 21 * s // огромные колёса!
+
+    // 1. Тень под бигфутом (не прыгает вместе с кузовом, остаётся на асфальте)
+    ctx.fillStyle = 'rgba(18, 22, 18, 0.34)'
+    ctx.beginPath()
+    ctx.ellipse(0, wheelY + wheelR + 1 * s, W * 0.48, 7 * s, 0, 0, Math.PI * 2)
+    ctx.fill()
+
+    // 2. Дальние колёса (слегка выглядывают с той стороны для 3D-объёма)
+    ctx.fillStyle = '#0e100f'
+    ctx.beginPath()
+    ctx.arc(rearX - 5 * s, wheelY - 3 * s, wheelR * 0.96, 0, Math.PI * 2)
+    ctx.arc(frontX - 5 * s, wheelY - 3 * s, wheelR * 0.96, 0, Math.PI * 2)
+    ctx.fill()
+// 3. Подрамник, трубчатая рама, мосты и амортизаторы (шасси)
+    const frameY = by + H * 0.14 + bob // нижняя точка рамы (двигается вместе с кузовом)
+
+    // Мощный центральный подрамник (соединяет раму с кузовом)
+    ctx.fillStyle = '#181a19'
+    roundRect(ctx, bx + W * 0.34, by + H * 0.05 + bob, W * 0.32, H * 0.14, 4 * s)
+    ctx.fill()
+
+    // Нижние продольные рычаги подвески (4-link) — идут от центров колёс прямо в подрамник
+    ctx.strokeStyle = '#2d3130'
+    ctx.lineWidth = 4 * s
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    // Задний нижний рычаг
+    ctx.moveTo(rearX, wheelY)
+    ctx.lineTo(bx + W * 0.38, frameY)
+    // Задний верхний рычаг (для реализма 4-рычажной подвески)
+    ctx.moveTo(rearX, wheelY - 4 * s)
+    ctx.lineTo(bx + W * 0.36, frameY - 5 * s)
+
+    // Передний нижний рычаг
+    ctx.moveTo(frontX, wheelY)
+    ctx.lineTo(bx + W * 0.62, frameY)
+    // Передний верхний рычаг
+    ctx.moveTo(frontX, wheelY - 4 * s)
+    ctx.lineTo(bx + W * 0.64, frameY - 5 * s)
+    ctx.stroke()
+
+    // Телескопические амортизаторы (стойки) — упираются прямо в арки/кузов
+    // Внешняя чёрная труба (крепится к кузову)
+    ctx.strokeStyle = '#181a19'
+    ctx.lineWidth = 4.5 * s
+    ctx.beginPath()
+    ctx.moveTo(bx + W * 0.25, by + H * 0.04 + bob)
+    ctx.lineTo(rearX + 2 * s, wheelY - 9 * s)
+    ctx.moveTo(bx + W * 0.75, by + H * 0.04 + bob)
+    ctx.lineTo(frontX - 2 * s, wheelY - 9 * s)
+    ctx.stroke()
+
+    // Ярко-красная пружина / шток амортизатора (идёт до центра моста)
+    ctx.strokeStyle = '#ef4444'
+    ctx.lineWidth = 2.8 * s
+    ctx.beginPath()
+    ctx.moveTo(rearX + 1 * s, wheelY - 2 * s)
+    ctx.lineTo(bx + W * 0.25, by + H * 0.06 + bob)
+    ctx.moveTo(frontX - 1 * s, wheelY - 2 * s)
+    ctx.lineTo(bx + W * 0.75, by + H * 0.06 + bob)
+    ctx.stroke()
+
+    // 4. Кузов пикапа (начинаем блок с покачиванием на подвеске)
     ctx.save()
     ctx.translate(0, bob)
 
-    const W = 176 * s
-    const H = 32 * s
-    const bx = -W / 2
-    const by = 0
-
-    // 1. Плотная тень под днищем
-    ctx.fillStyle = 'rgba(15, 18, 15, 0.38)'
+    // Мощный передний кенгурятник (бампер)
+    ctx.strokeStyle = '#333836'
+    ctx.lineWidth = 3.5 * s
     ctx.beginPath()
-    ctx.ellipse(2 * s, by + H * 0.46, W * 0.5, 4.5 * s, 0, 0, Math.PI * 2)
-    ctx.fill()
-
-    // 2. Дальние колёса (для 3D-объёма)
-    const wheelY = by + H * 0.14
-    const rearX = bx + W * 0.17
-    const frontX = bx + W * 0.77
-    const wheelR = 11.5 * s
-
-    ctx.fillStyle = '#0c0e0d'
-    ctx.beginPath()
-    ctx.arc(rearX - 3.5 * s, wheelY - 2.5 * s, wheelR, 0, Math.PI * 2)
-    ctx.arc(frontX - 3.5 * s, wheelY - 2 * s, wheelR * 0.95, 0, Math.PI * 2)
-    ctx.fill()
-
-    // 3. Многорычажная карбоновая подвеска
-    ctx.strokeStyle = '#252827'
-    ctx.lineWidth = 1.6 * s
-    ctx.beginPath()
-    ctx.moveTo(bx + W * 0.23, by + H * 0.05)
-    ctx.lineTo(rearX, wheelY)
-    ctx.moveTo(bx + W * 0.24, by + H * 0.22)
-    ctx.lineTo(rearX, wheelY)
-    ctx.moveTo(bx + W * 0.71, by + H * 0.02)
-    ctx.lineTo(frontX, wheelY)
-    ctx.moveTo(bx + W * 0.73, by + H * 0.2)
-    ctx.lineTo(frontX, wheelY)
+    ctx.moveTo(bx + W * 0.90, by + H * 0.12)
+    ctx.lineTo(bx + W * 0.99, by + H * 0.12)
+    ctx.lineTo(bx + W * 0.97, by - H * 0.06)
+    ctx.lineTo(bx + W * 0.91, by - H * 0.06)
     ctx.stroke()
 
-    // 4. Заднее антикрыло (фирменная папайя + карбон McLaren)
-    ctx.fillStyle = '#1b1d1c'
-    ctx.fillRect(bx + W * 0.09, by - H * 0.42, 3 * s, H * 0.5)
-
-    const rWingGrad = ctx.createLinearGradient(0, by - H * 0.68, 0, by - H * 0.1)
-    rWingGrad.addColorStop(0, '#ff8700')
-    rWingGrad.addColorStop(0.55, '#1b1d1c')
-    rWingGrad.addColorStop(1, '#121413')
-    ctx.fillStyle = rWingGrad
-    ctx.beginPath()
-    ctx.moveTo(bx + W * 0.02, by - H * 0.68)
-    ctx.lineTo(bx + W * 0.12, by - H * 0.64)
-    ctx.lineTo(bx + W * 0.11, by - H * 0.15)
-    ctx.lineTo(bx + W * 0.04, by - H * 0.15)
-    ctx.closePath()
+    // Задний силовой бампер
+    ctx.fillStyle = '#222524'
+    roundRect(ctx, bx + W * 0.02, by + H * 0.04, 8 * s, 9 * s, 2 * s)
     ctx.fill()
-    // Голубой акцент на торцевой пластине крыла
-    ctx.fillStyle = '#00a8e8'
-    ctx.fillRect(bx + W * 0.025, by - H * 0.66, 9 * s, 2 * s)
 
-    // 5. Основной монокок и нос в раскраске McLaren (Papaya Orange + Carbon)
-    const bodyGrad = ctx.createLinearGradient(0, by - H * 0.5, 0, by + H * 0.35)
-    bodyGrad.addColorStop(0, '#ffa333')
-    bodyGrad.addColorStop(0.45, '#ff8000') // фирменный Papaya Orange
-    bodyGrad.addColorStop(1, '#b85400')
+    // Дуга безопасности в кузове (Roll bar) и «люстра» прожекторов на крыше
+    ctx.strokeStyle = '#1f2321'
+    ctx.lineWidth = 3 * s
+    ctx.beginPath()
+    // Дуга в кузове пикапа
+    ctx.moveTo(bx + W * 0.14, by - H * 0.12)
+    ctx.lineTo(bx + W * 0.34, by - H * 0.46)
+    ctx.lineTo(bx + W * 0.40, by - H * 0.46)
+    ctx.lineTo(bx + W * 0.40, by - H * 0.12)
+    ctx.stroke()
+
+    // Прожекторы на крыше (4 фары)
+    ctx.fillStyle = '#181a19'
+    roundRect(ctx, bx + W * 0.54, by - H * 0.57, 10 * s, 6 * s, 2 * s)
+    ctx.fill()
+    ctx.fillStyle = '#fef08a'
+    ctx.beginPath()
+    ctx.arc(bx + W * 0.63, by - H * 0.54, 2.5 * s, 0, Math.PI * 2)
+    ctx.fill()
+
+    // Основной кузов пикапа (синий металлик с градиентом)
+    const bodyGrad = ctx.createLinearGradient(0, by - H * 0.5, 0, by + H * 0.15)
+    bodyGrad.addColorStop(0, '#38bdf8')
+    bodyGrad.addColorStop(0.45, '#0284c7')
+    bodyGrad.addColorStop(1, '#0c4a6e')
 
     ctx.fillStyle = bodyGrad
     ctx.beginPath()
-    ctx.moveTo(bx + W * 0.11, by + H * 0.15)
-    ctx.lineTo(bx + W * 0.13, by - H * 0.22)
-    ctx.lineTo(bx + W * 0.36, by - H * 0.46)
-    ctx.lineTo(bx + W * 0.44, by - H * 0.46)
-    ctx.lineTo(bx + W * 0.47, by - H * 0.16)
-    ctx.lineTo(bx + W * 0.60, by - H * 0.16)
-    ctx.lineTo(bx + W * 0.96, by + H * 0.18)
-    ctx.lineTo(bx + W * 0.98, by + H * 0.28)
-    ctx.lineTo(bx + W * 0.72, by + H * 0.30)
-    ctx.lineTo(bx + W * 0.15, by + H * 0.30)
+    ctx.moveTo(bx + W * 0.05, by + H * 0.10)          // задний борт низ
+    ctx.lineTo(bx + W * 0.06, by - H * 0.16)          // верх борта кузова
+    ctx.lineTo(bx + W * 0.39, by - H * 0.16)          // стык кузова и кабины
+    ctx.lineTo(bx + W * 0.43, by - H * 0.49)          // задняя стойка крыши
+    ctx.lineTo(bx + W * 0.65, by - H * 0.49)          // крыша кабины
+    ctx.lineTo(bx + W * 0.74, by - H * 0.18)          // лобовое стекло
+    ctx.lineTo(bx + W * 0.94, by - H * 0.12)          // длинный мощный капот
+    ctx.lineTo(bx + W * 0.95, by + H * 0.10)          // передняя решётка радиатора
     ctx.closePath()
     ctx.fill()
 
-    // Массивная чёрная карбоновая секция на кожухе двигателя (стиль McLaren)
-    ctx.fillStyle = '#161817'
-    ctx.beginPath()
-    ctx.moveTo(bx + W * 0.12, by - H * 0.18)
-    ctx.lineTo(bx + W * 0.35, by - H * 0.44)
-    ctx.lineTo(bx + W * 0.41, by - H * 0.12)
-    ctx.lineTo(bx + W * 0.12, by + H * 0.12)
-    ctx.closePath()
+    // Воздухозаборник на капоте (Supercharger / Blower)
+    ctx.fillStyle = '#cbd5e1'
+    roundRect(ctx, bx + W * 0.78, by - H * 0.23, 10 * s, 5 * s, 1.5 * s)
     ctx.fill()
+    ctx.fillStyle = '#ef4444'
+    ctx.fillRect(bx + W * 0.86, by - H * 0.22, 2.5 * s, 3.5 * s)
 
-    // Фирменная радужная вставка на верхнем воздухозаборнике (Android / McLaren)
-    const rainbow = ctx.createLinearGradient(bx + W * 0.36, by - H * 0.44, bx + W * 0.44, by - H * 0.26)
-    rainbow.addColorStop(0, '#ef4444')
-    rainbow.addColorStop(0.33, '#facc15')
-    rainbow.addColorStop(0.66, '#22c55e')
-    rainbow.addColorStop(1, '#3b82f6')
-    ctx.fillStyle = rainbow
-    ctx.fillRect(bx + W * 0.365, by - H * 0.43, 6 * s, 4.5 * s)
-
-    // Неоново-жёлтая Т-камера Ландо Норриса
-    ctx.fillStyle = '#d9f99d'
-    ctx.fillRect(bx + W * 0.38, by - H * 0.56, 6 * s, 3.5 * s)
-
-    // 6. Боковой понтон (Papaya Orange с чёрным карбоновым вырезом и голубой полосой)
-    const podGrad = ctx.createLinearGradient(0, by - H * 0.12, 0, by + H * 0.28)
-    podGrad.addColorStop(0, '#ff9924')
-    podGrad.addColorStop(0.6, '#ff7300')
-    podGrad.addColorStop(1, '#9e4200')
-
-    ctx.fillStyle = podGrad
-    ctx.beginPath()
-    ctx.moveTo(bx + W * 0.24, by + H * 0.24)
-    ctx.quadraticCurveTo(bx + W * 0.42, by - H * 0.14, bx + W * 0.57, by - H * 0.10)
-    ctx.lineTo(bx + W * 0.58, by + H * 0.24)
-    ctx.closePath()
-    ctx.fill()
-
-    // Фирменный голубой акцент на борту понтона и номер 4
-    ctx.fillStyle = '#00a8e8'
-    ctx.beginPath()
-    ctx.moveTo(bx + W * 0.36, by + H * 0.04)
-    ctx.lineTo(bx + W * 0.55, by - H * 0.02)
-    ctx.lineTo(bx + W * 0.55, by + H * 0.06)
-    ctx.lineTo(bx + W * 0.36, by + H * 0.12)
-    ctx.closePath()
-    ctx.fill()
-
-    // Воздухозаборник понтона
-    ctx.fillStyle = '#121413'
-    ctx.beginPath()
-    ctx.ellipse(bx + W * 0.565, by + H * 0.05, 2.5 * s, 6.5 * s, 0.15, 0, Math.PI * 2)
-    ctx.fill()
-
-    // Карбоновое днище и диффузор
-    ctx.fillStyle = '#161817'
-    ctx.beginPath()
-    ctx.moveTo(bx + W * 0.11, by + H * 0.18)
-    ctx.lineTo(bx + W * 0.22, by + H * 0.29)
-    ctx.lineTo(bx + W * 0.66, by + H * 0.29)
-    ctx.lineTo(bx + W * 0.66, by + H * 0.34)
-    ctx.lineTo(bx + W * 0.20, by + H * 0.34)
-    ctx.lineTo(bx + W * 0.11, by + H * 0.24)
-    ctx.closePath()
-    ctx.fill()
-
-    // Зеркало заднего вида (оранжевое)
-    ctx.fillStyle = '#ff8000'
-    roundRect(ctx, bx + W * 0.59, by - H * 0.22, 5 * s, 2.8 * s, 1 * s)
-    ctx.fill()
-
-    // 7. Фирменный поп-арт шлем Ландо Норриса (Гран-при Испании / Мадрид) и Halo
-    const hx = bx + W * 0.50
-    const hy = by - H * 0.19
-    const hr = 5.2 * s
-
-    ctx.save()
-    // Обрезаем рисунок строго по контуру верхней полусферы шлема
-    ctx.beginPath()
-    ctx.arc(hx, hy, hr, Math.PI, 0)
-    ctx.closePath()
-    ctx.clip()
-
-    // Неоново-розовая макушка (как в мадридском поп-арт дизайне)
-    ctx.fillStyle = '#ff2a85'
-    ctx.fillRect(hx - hr, hy - hr, hr * 2, hr)
-
-    // Салатово-зелёный и синий поп-арт блоки сбоку
-    ctx.fillStyle = '#39ff14'
-    ctx.beginPath()
-    ctx.arc(hx - hr * 0.35, hy - hr * 0.15, hr * 0.55, 0, Math.PI * 2)
-    ctx.fill()
-
-    ctx.fillStyle = '#00a8e8'
-    ctx.beginPath()
-    ctx.arc(hx - hr * 0.7, hy - hr * 0.1, hr * 0.35, 0, Math.PI * 2)
-    ctx.fill()
-
-    // Жёлтая комикс-вспышка в центре
-    ctx.fillStyle = '#ffe600'
-    ctx.beginPath()
-    ctx.arc(hx - hr * 0.15, hy - hr * 0.35, hr * 0.32, 0, Math.PI * 2)
-    ctx.fill()
-
-    ctx.restore()
-
-    // Тонкая чёрная комикс-обводка шлема
-    ctx.strokeStyle = '#111'
-    ctx.lineWidth = 0.9 * s
-    ctx.beginPath()
-    ctx.arc(hx, hy, hr, Math.PI, 0)
-    ctx.stroke()
-
-    // Золотисто-радужный зеркальный визор (фишка шлема Норриса)
-    const visorGrad = ctx.createLinearGradient(hx, hy - hr * 0.55, hx + hr, hy - hr * 0.15)
-    visorGrad.addColorStop(0, '#facc15')
-    visorGrad.addColorStop(0.5, '#fb923c')
-    visorGrad.addColorStop(1, '#ec4899')
-    ctx.fillStyle = visorGrad
-    ctx.fillRect(hx + 0.3 * s, hy - hr * 0.55, hr * 0.92, 2.6 * s)
-
-    // Карбоновая дуга безопасности Halo с оранжевым акцентом
-    ctx.strokeStyle = '#1a1c1b'
-    ctx.lineWidth = 2.1 * s
-    ctx.beginPath()
-    ctx.moveTo(bx + W * 0.45, by - H * 0.15)
-    ctx.quadraticCurveTo(bx + W * 0.53, by - H * 0.35, bx + W * 0.61, by - H * 0.13)
-    ctx.stroke()
-
-    // 8. Переднее антикрыло (карбон + оранжевая кромка + голубой кончик)
+    // Вырезанные колёсные арки с чёрными расширителями (фендерами)
     ctx.fillStyle = '#181a19'
     ctx.beginPath()
-    ctx.moveTo(bx + W * 0.85, by + H * 0.32)
-    ctx.lineTo(bx + W * 0.99, by + H * 0.32)
-    ctx.lineTo(bx + W * 0.96, by + H * 0.18)
-    ctx.lineTo(bx + W * 0.87, by + H * 0.22)
+    ctx.arc(rearX, by + H * 0.12, 18 * s, Math.PI, 0)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(frontX, by + H * 0.12, 18 * s, Math.PI, 0)
+    ctx.fill()
+
+    // Боковое стекло кабины (тонированное, с градиентом)
+    const glassGrad = ctx.createLinearGradient(0, by - H * 0.45, 0, by - H * 0.18)
+    glassGrad.addColorStop(0, '#bae6fd')
+    glassGrad.addColorStop(1, '#38bdf8')
+    ctx.fillStyle = glassGrad
+    ctx.beginPath()
+    ctx.moveTo(bx + W * 0.46, by - H * 0.44)
+    ctx.lineTo(bx + W * 0.63, by - H * 0.44)
+    ctx.lineTo(bx + W * 0.70, by - H * 0.20)
+    ctx.lineTo(bx + W * 0.45, by - H * 0.20)
     ctx.closePath()
     ctx.fill()
-    ctx.fillStyle = '#ff8000'
-    ctx.fillRect(bx + W * 0.87, by + H * 0.29, 13 * s, 2 * s)
 
-    // 9. Задний мигающий фонарь ERS
-    const blink = Math.sin((this.time || t) * 16) > 0
-    ctx.fillStyle = blink ? '#ff2a1f' : '#6e0d08'
-    ctx.fillRect(bx + W * 0.095, by + H * 0.14, 2.5 * s, 5 * s)
+    // Декоративная полоса / молния по борту пикапа
+    ctx.fillStyle = '#facc15'
+    ctx.beginPath()
+    ctx.moveTo(bx + W * 0.08, by - H * 0.05)
+    ctx.lineTo(bx + W * 0.91, by - H * 0.03)
+    ctx.lineTo(bx + W * 0.91, by + H * 0.01)
+    ctx.lineTo(bx + W * 0.08, by - H * 0.01)
+    ctx.closePath()
+    ctx.fill()
 
-    // 10. Колёса с фирменными радужными колпаками McLaren (Google Chrome)
-    const wheels = [
-      { x: rearX, r: wheelR },
-      { x: frontX, r: wheelR * 0.96 },
-    ]
+    // Передняя фара и задний фонарь
+    ctx.fillStyle = '#fef9c3'
+    roundRect(ctx, bx + W * 0.92, by - H * 0.10, 4 * s, 6 * s, 1.5 * s)
+    ctx.fill()
+    ctx.fillStyle = '#ef4444'
+    roundRect(ctx, bx + W * 0.05, by - H * 0.13, 3.5 * s, 7 * s, 1.5 * s)
+    ctx.fill()
 
-    for (const wObj of wheels) {
+    ctx.restore() // Заканчиваем покачивание кузова (колёса едут ровно по земле!)
+
+    // 5. Огромные тракторные колёса с грунтозацепами (вращаются)
+    for (const wx of [rearX, frontX]) {
       ctx.save()
-      ctx.translate(wObj.x, wheelY)
-
-      // Шина
-      ctx.fillStyle = '#161817'
-      ctx.beginPath()
-      ctx.arc(0, 0, wObj.r, 0, Math.PI * 2)
-      ctx.fill()
-
-      // Красная полоса Pirelli Soft
-      ctx.strokeStyle = '#e10600'
-      ctx.lineWidth = 1.2 * s
-      ctx.beginPath()
-      ctx.arc(0, 0, wObj.r * 0.82, 0, Math.PI * 2)
-      ctx.stroke()
-
-      // Фирменный четырёхцветный колпак McLaren (вращается!)
+      ctx.translate(wx, wheelY)
       ctx.rotate(this.wheelSpin || 0)
-      const capR = wObj.r * 0.58
-      const chromeColors = ['#ef4444', '#facc15', '#22c55e', '#3b82f6']
-      for (let i = 0; i < 4; i++) {
-        ctx.fillStyle = chromeColors[i]
-        ctx.beginPath()
-        ctx.moveTo(0, 0)
-        ctx.arc(0, 0, capR, (Math.PI / 2) * i, (Math.PI / 2) * (i + 1))
-        ctx.closePath()
+
+      // Грунтозацепы (зубцы протектора по внешнему радиусу)
+      ctx.fillStyle = '#141615'
+      const lugs = 14
+      for (let i = 0; i < lugs; i++) {
+        const angle = (Math.PI * 2 / lugs) * i
+        ctx.save()
+        ctx.rotate(angle)
+        roundRect(ctx, -2.2 * s, -wheelR - 2.2 * s, 4.4 * s, 4 * s, 1 * s)
         ctx.fill()
+        ctx.restore()
       }
 
-      // Тёмный ободок поверх цветных секторов, чтобы выглядело аккуратно и технологично
-      ctx.strokeStyle = '#181a19'
-      ctx.lineWidth = 1.5 * s
+      // Основная шина
+      ctx.fillStyle = '#1b1e1d'
       ctx.beginPath()
-      ctx.arc(0, 0, capR * 0.72, 0, Math.PI * 2)
+      ctx.arc(0, 0, wheelR, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Боковина шины (рельефное кольцо)
+      ctx.strokeStyle = '#2d3230'
+      ctx.lineWidth = 2.5 * s
+      ctx.beginPath()
+      ctx.arc(0, 0, wheelR * 0.72, 0, Math.PI * 2)
       ctx.stroke()
 
-      // Оранжевая центральная гайка
-      ctx.fillStyle = '#ff8000'
+      // Внедорожный диск с бедлоком (жёлтое кольцо по краю диска)
+      ctx.fillStyle = '#334155'
       ctx.beginPath()
-      ctx.arc(0, 0, wObj.r * 0.22, 0, Math.PI * 2)
+      ctx.arc(0, 0, wheelR * 0.45, 0, Math.PI * 2)
+      ctx.fill()
+
+      ctx.strokeStyle = '#facc15'
+      ctx.lineWidth = 2 * s
+      ctx.beginPath()
+      ctx.arc(0, 0, wheelR * 0.45, 0, Math.PI * 2)
+      ctx.stroke()
+
+      // Мощная ступица и болты
+      ctx.fillStyle = '#94a3b8'
+      ctx.beginPath()
+      ctx.arc(0, 0, wheelR * 0.18, 0, Math.PI * 2)
       ctx.fill()
 
       ctx.restore()
     }
-
-    ctx.restore()
   }
-
-
-//   // ─── Бигфут / Monster Truck (вид сбоку) ───
-//   drawPlayer(ctx, player, t) {
-//     const s = clamp(this.h / 560, 0.9, 1.5)
-//     // Мягкое, амплитудное покачивание на длинноходной подвеске
-//     const bob = Math.sin((this.time || t) * 9) * 2.2 * s
-//
-//     const W = 136 * s
-//     const H = 64 * s
-//     const bx = -W / 2
-//     const by = -H * 0.12
-//
-//     const rearX = bx + W * 0.23
-//     const frontX = bx + W * 0.77
-//     const wheelY = by + H * 0.44
-//     const wheelR = 21 * s // огромные колёса!
-//
-//     // 1. Тень под бигфутом (не прыгает вместе с кузовом, остаётся на асфальте)
-//     ctx.fillStyle = 'rgba(18, 22, 18, 0.34)'
-//     ctx.beginPath()
-//     ctx.ellipse(0, wheelY + wheelR + 1 * s, W * 0.48, 7 * s, 0, 0, Math.PI * 2)
-//     ctx.fill()
-//
-//     // 2. Дальние колёса (слегка выглядывают с той стороны для 3D-объёма)
-//     ctx.fillStyle = '#0e100f'
-//     ctx.beginPath()
-//     ctx.arc(rearX - 5 * s, wheelY - 3 * s, wheelR * 0.96, 0, Math.PI * 2)
-//     ctx.arc(frontX - 5 * s, wheelY - 3 * s, wheelR * 0.96, 0, Math.PI * 2)
-//     ctx.fill()
-// // 3. Подрамник, трубчатая рама, мосты и амортизаторы (шасси)
-//     const frameY = by + H * 0.14 + bob // нижняя точка рамы (двигается вместе с кузовом)
-//
-//     // Мощный центральный подрамник (соединяет раму с кузовом)
-//     ctx.fillStyle = '#181a19'
-//     roundRect(ctx, bx + W * 0.34, by + H * 0.05 + bob, W * 0.32, H * 0.14, 4 * s)
-//     ctx.fill()
-//
-//     // Нижние продольные рычаги подвески (4-link) — идут от центров колёс прямо в подрамник
-//     ctx.strokeStyle = '#2d3130'
-//     ctx.lineWidth = 4 * s
-//     ctx.lineCap = 'round'
-//     ctx.beginPath()
-//     // Задний нижний рычаг
-//     ctx.moveTo(rearX, wheelY)
-//     ctx.lineTo(bx + W * 0.38, frameY)
-//     // Задний верхний рычаг (для реализма 4-рычажной подвески)
-//     ctx.moveTo(rearX, wheelY - 4 * s)
-//     ctx.lineTo(bx + W * 0.36, frameY - 5 * s)
-//
-//     // Передний нижний рычаг
-//     ctx.moveTo(frontX, wheelY)
-//     ctx.lineTo(bx + W * 0.62, frameY)
-//     // Передний верхний рычаг
-//     ctx.moveTo(frontX, wheelY - 4 * s)
-//     ctx.lineTo(bx + W * 0.64, frameY - 5 * s)
-//     ctx.stroke()
-//
-//     // Телескопические амортизаторы (стойки) — упираются прямо в арки/кузов
-//     // Внешняя чёрная труба (крепится к кузову)
-//     ctx.strokeStyle = '#181a19'
-//     ctx.lineWidth = 4.5 * s
-//     ctx.beginPath()
-//     ctx.moveTo(bx + W * 0.25, by + H * 0.04 + bob)
-//     ctx.lineTo(rearX + 2 * s, wheelY - 9 * s)
-//     ctx.moveTo(bx + W * 0.75, by + H * 0.04 + bob)
-//     ctx.lineTo(frontX - 2 * s, wheelY - 9 * s)
-//     ctx.stroke()
-//
-//     // Ярко-красная пружина / шток амортизатора (идёт до центра моста)
-//     ctx.strokeStyle = '#ef4444'
-//     ctx.lineWidth = 2.8 * s
-//     ctx.beginPath()
-//     ctx.moveTo(rearX + 1 * s, wheelY - 2 * s)
-//     ctx.lineTo(bx + W * 0.25, by + H * 0.06 + bob)
-//     ctx.moveTo(frontX - 1 * s, wheelY - 2 * s)
-//     ctx.lineTo(bx + W * 0.75, by + H * 0.06 + bob)
-//     ctx.stroke()
-//
-//     // 4. Кузов пикапа (начинаем блок с покачиванием на подвеске)
-//     ctx.save()
-//     ctx.translate(0, bob)
-//
-//     // Мощный передний кенгурятник (бампер)
-//     ctx.strokeStyle = '#333836'
-//     ctx.lineWidth = 3.5 * s
-//     ctx.beginPath()
-//     ctx.moveTo(bx + W * 0.90, by + H * 0.12)
-//     ctx.lineTo(bx + W * 0.99, by + H * 0.12)
-//     ctx.lineTo(bx + W * 0.97, by - H * 0.06)
-//     ctx.lineTo(bx + W * 0.91, by - H * 0.06)
-//     ctx.stroke()
-//
-//     // Задний силовой бампер
-//     ctx.fillStyle = '#222524'
-//     roundRect(ctx, bx + W * 0.02, by + H * 0.04, 8 * s, 9 * s, 2 * s)
-//     ctx.fill()
-//
-//     // Дуга безопасности в кузове (Roll bar) и «люстра» прожекторов на крыше
-//     ctx.strokeStyle = '#1f2321'
-//     ctx.lineWidth = 3 * s
-//     ctx.beginPath()
-//     // Дуга в кузове пикапа
-//     ctx.moveTo(bx + W * 0.14, by - H * 0.12)
-//     ctx.lineTo(bx + W * 0.34, by - H * 0.46)
-//     ctx.lineTo(bx + W * 0.40, by - H * 0.46)
-//     ctx.lineTo(bx + W * 0.40, by - H * 0.12)
-//     ctx.stroke()
-//
-//     // Прожекторы на крыше (4 фары)
-//     ctx.fillStyle = '#181a19'
-//     roundRect(ctx, bx + W * 0.54, by - H * 0.57, 10 * s, 6 * s, 2 * s)
-//     ctx.fill()
-//     ctx.fillStyle = '#fef08a'
-//     ctx.beginPath()
-//     ctx.arc(bx + W * 0.63, by - H * 0.54, 2.5 * s, 0, Math.PI * 2)
-//     ctx.fill()
-//
-//     // Основной кузов пикапа (синий металлик с градиентом)
-//     const bodyGrad = ctx.createLinearGradient(0, by - H * 0.5, 0, by + H * 0.15)
-//     bodyGrad.addColorStop(0, '#38bdf8')
-//     bodyGrad.addColorStop(0.45, '#0284c7')
-//     bodyGrad.addColorStop(1, '#0c4a6e')
-//
-//     ctx.fillStyle = bodyGrad
-//     ctx.beginPath()
-//     ctx.moveTo(bx + W * 0.05, by + H * 0.10)          // задний борт низ
-//     ctx.lineTo(bx + W * 0.06, by - H * 0.16)          // верх борта кузова
-//     ctx.lineTo(bx + W * 0.39, by - H * 0.16)          // стык кузова и кабины
-//     ctx.lineTo(bx + W * 0.43, by - H * 0.49)          // задняя стойка крыши
-//     ctx.lineTo(bx + W * 0.65, by - H * 0.49)          // крыша кабины
-//     ctx.lineTo(bx + W * 0.74, by - H * 0.18)          // лобовое стекло
-//     ctx.lineTo(bx + W * 0.94, by - H * 0.12)          // длинный мощный капот
-//     ctx.lineTo(bx + W * 0.95, by + H * 0.10)          // передняя решётка радиатора
-//     ctx.closePath()
-//     ctx.fill()
-//
-//     // Воздухозаборник на капоте (Supercharger / Blower)
-//     ctx.fillStyle = '#cbd5e1'
-//     roundRect(ctx, bx + W * 0.78, by - H * 0.23, 10 * s, 5 * s, 1.5 * s)
-//     ctx.fill()
-//     ctx.fillStyle = '#ef4444'
-//     ctx.fillRect(bx + W * 0.86, by - H * 0.22, 2.5 * s, 3.5 * s)
-//
-//     // Вырезанные колёсные арки с чёрными расширителями (фендерами)
-//     ctx.fillStyle = '#181a19'
-//     ctx.beginPath()
-//     ctx.arc(rearX, by + H * 0.12, 18 * s, Math.PI, 0)
-//     ctx.fill()
-//     ctx.beginPath()
-//     ctx.arc(frontX, by + H * 0.12, 18 * s, Math.PI, 0)
-//     ctx.fill()
-//
-//     // Боковое стекло кабины (тонированное, с градиентом)
-//     const glassGrad = ctx.createLinearGradient(0, by - H * 0.45, 0, by - H * 0.18)
-//     glassGrad.addColorStop(0, '#bae6fd')
-//     glassGrad.addColorStop(1, '#38bdf8')
-//     ctx.fillStyle = glassGrad
-//     ctx.beginPath()
-//     ctx.moveTo(bx + W * 0.46, by - H * 0.44)
-//     ctx.lineTo(bx + W * 0.63, by - H * 0.44)
-//     ctx.lineTo(bx + W * 0.70, by - H * 0.20)
-//     ctx.lineTo(bx + W * 0.45, by - H * 0.20)
-//     ctx.closePath()
-//     ctx.fill()
-//
-//     // Декоративная полоса / молния по борту пикапа
-//     ctx.fillStyle = '#facc15'
-//     ctx.beginPath()
-//     ctx.moveTo(bx + W * 0.08, by - H * 0.05)
-//     ctx.lineTo(bx + W * 0.91, by - H * 0.03)
-//     ctx.lineTo(bx + W * 0.91, by + H * 0.01)
-//     ctx.lineTo(bx + W * 0.08, by - H * 0.01)
-//     ctx.closePath()
-//     ctx.fill()
-//
-//     // Передняя фара и задний фонарь
-//     ctx.fillStyle = '#fef9c3'
-//     roundRect(ctx, bx + W * 0.92, by - H * 0.10, 4 * s, 6 * s, 1.5 * s)
-//     ctx.fill()
-//     ctx.fillStyle = '#ef4444'
-//     roundRect(ctx, bx + W * 0.05, by - H * 0.13, 3.5 * s, 7 * s, 1.5 * s)
-//     ctx.fill()
-//
-//     ctx.restore() // Заканчиваем покачивание кузова (колёса едут ровно по земле!)
-//
-//     // 5. Огромные тракторные колёса с грунтозацепами (вращаются)
-//     for (const wx of [rearX, frontX]) {
-//       ctx.save()
-//       ctx.translate(wx, wheelY)
-//       ctx.rotate(this.wheelSpin || 0)
-//
-//       // Грунтозацепы (зубцы протектора по внешнему радиусу)
-//       ctx.fillStyle = '#141615'
-//       const lugs = 14
-//       for (let i = 0; i < lugs; i++) {
-//         const angle = (Math.PI * 2 / lugs) * i
-//         ctx.save()
-//         ctx.rotate(angle)
-//         roundRect(ctx, -2.2 * s, -wheelR - 2.2 * s, 4.4 * s, 4 * s, 1 * s)
-//         ctx.fill()
-//         ctx.restore()
-//       }
-//
-//       // Основная шина
-//       ctx.fillStyle = '#1b1e1d'
-//       ctx.beginPath()
-//       ctx.arc(0, 0, wheelR, 0, Math.PI * 2)
-//       ctx.fill()
-//
-//       // Боковина шины (рельефное кольцо)
-//       ctx.strokeStyle = '#2d3230'
-//       ctx.lineWidth = 2.5 * s
-//       ctx.beginPath()
-//       ctx.arc(0, 0, wheelR * 0.72, 0, Math.PI * 2)
-//       ctx.stroke()
-//
-//       // Внедорожный диск с бедлоком (жёлтое кольцо по краю диска)
-//       ctx.fillStyle = '#334155'
-//       ctx.beginPath()
-//       ctx.arc(0, 0, wheelR * 0.45, 0, Math.PI * 2)
-//       ctx.fill()
-//
-//       ctx.strokeStyle = '#facc15'
-//       ctx.lineWidth = 2 * s
-//       ctx.beginPath()
-//       ctx.arc(0, 0, wheelR * 0.45, 0, Math.PI * 2)
-//       ctx.stroke()
-//
-//       // Мощная ступица и болты
-//       ctx.fillStyle = '#94a3b8'
-//       ctx.beginPath()
-//       ctx.arc(0, 0, wheelR * 0.18, 0, Math.PI * 2)
-//       ctx.fill()
-//
-//       ctx.restore()
-//     }
-//   }
 
   // ─── Реалистичный болид Формулы-1 (вид сбоку) ───
   // drawPlayer(ctx, player, t) {

@@ -20,6 +20,14 @@ export const allGamesAndSetsOfWordsList =
       active: true,
     },
     {
+      type: "hardcodedLink",
+      path: "/MixOfLayouts/specialHeader/tablet/circle",
+      missionVisibleName: "circle",
+      missionDescription: "circle",
+      id: 1001,
+      active: true,
+    },
+    {
       missionVisibleName: "Dictionary of Dev",
       missionDescription: "Dev's dictionary",
       missionName: 'gsheet:1DfstM9cBffsyCKmE2RxzWRq5rENDWhRd1aWAoB5O6XA',

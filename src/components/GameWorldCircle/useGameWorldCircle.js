@@ -68,6 +68,8 @@ export function useGameWorldCircle(engine, {
     hud.stars = s.stars
     hud.score = s.score
     hud.mode = game.mode
+    hud.hintsOn = game.hintsOn
+    hud.penalty = game.pendingPenalty
     hud.solved = game.solvedWords
     hud.totalWords = game.totalWords
     hud.levelDone = s.status === 'levelDone'
@@ -149,7 +151,9 @@ export function useGameWorldCircle(engine, {
    */
   function switchDirection() {
     const next = game.mode === 'ru-en' ? 'en-ru' : 'ru-en'
+    const hintsWereOn = game.hintsOn
     game = createGameWorldGame({ words: sourceWords, mode: next })
+    if (!hintsWereOn) game.toggleHints()
     game.start()
     finishShown = false
     confetti.clear()
@@ -161,6 +165,11 @@ export function useGameWorldCircle(engine, {
     engine.resume()
   }
 
+  function toggleHints() {
+    game.toggleHints()
+    syncHud()
+  }
+
   function destroy() {
     stopMusic()
     confetti.clear()
@@ -169,6 +178,20 @@ export function useGameWorldCircle(engine, {
 
   // ─── ввод ───
   function onPointerDown(pt) {
+    // стрелки ‹ › рядом с подсказкой
+    const buttons = layout.hintButtons
+    if (buttons) {
+      for (const key of ['prev', 'next']) {
+        const b = buttons[key]
+        if (b && Math.hypot(pt.x - b.x, pt.y - b.y) <= b.r + 8) {
+          if (key === 'prev') game.prevHint()
+          else game.nextHint()
+          syncHud()
+          return
+        }
+      }
+    }
+
     const i = game.letterIndexAt(pt.x, pt.y, layout.drum)
     if (i < 0) return
     dragging = true
@@ -215,6 +238,10 @@ export function useGameWorldCircle(engine, {
     get game() {
       return game
     },
+    /** Текущая геометрия сцены (в т.ч. хитбоксы стрелок) — удобно для отладки. */
+    get layout() {
+      return layout
+    },
     hud,
     lastResult,
     // методы
@@ -222,6 +249,7 @@ export function useGameWorldCircle(engine, {
     restart,
     nextLevel,
     switchDirection,
+    toggleHints,
     destroy,
     draw,
     onResize,

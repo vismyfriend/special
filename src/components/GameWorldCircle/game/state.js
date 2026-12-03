@@ -12,8 +12,8 @@ import { isKnownWord } from './dictionary.js'
 export const DEFAULT_LEVEL_SIZES = [2, 3, 4, 4, 4]
 
 export const MODES = {
-  'ru-en': { prompt: 'ru', answer: 'eng', label: ' Переведи на английский' },
-  'en-ru': { prompt: 'eng', answer: 'ru', label: 'Переведи на русский' },
+  'ru-en': { prompt: 'ru', answer: 'eng', alphabet: 'latin', label: 'Переведи на английский' },
+  'en-ru': { prompt: 'eng', answer: 'ru', alphabet: 'cyrillic', label: 'Переведи на русский' },
 }
 
 function shuffle(arr, random = Math.random) {
@@ -73,14 +73,26 @@ export function pickWordsForLevel(pool, size, { attempts = 40, random = Math.ran
   return best
 }
 
-/** Одно слово в нужном языке: без пробелов, дефисов и цифр. */
-function cleanAnswer(raw) {
+/**
+ * Одно слово в нужном языке: без пробелов, дефисов и цифр.
+ * Похожие буквы другого алфавита (О/О, А/A, …) приводятся к алфавиту ответа,
+ * чтобы в барабане не было трёх «О» и чтобы кроссворд не ломался.
+ */
+function cleanAnswer(raw, alphabet = 'any') {
   const value = String(raw || '').trim()
   if (!value) return ''
-  if (!/^[a-zA-Zа-яА-ЯёЁ-]+$/.test(value)) return '' // фразы и пунктуацию не берём
-  if (!/^[a-zA-Zа-яА-ЯёЁ]+$/.test(value)) return '' // дефисы тоже мимо
-  const upper = normalizeWord(value)
+  if (!/^[a-zA-Zа-яА-ЯёЁ]+$/.test(value)) return '' // фразы, дефисы, цифры — мимо
+
+  const upper = normalizeWord(value, alphabet)
   if (upper.length < 3 || upper.length > 12) return ''
+
+  // после свёртки слово должно остаться в одном алфавите
+  const isLatin = /^[A-Z]+$/.test(upper)
+  const isCyrillic = /^[А-ЯЁ]+$/.test(upper)
+  if (!isLatin && !isCyrillic) return ''
+  if (alphabet === 'latin' && !isLatin) return ''
+  if (alphabet === 'cyrillic' && !isCyrillic) return ''
+
   return upper
 }
 
@@ -104,7 +116,7 @@ export function createGameWorldGame({
   const pool = []
 
   for (const w of words) {
-    const answer = cleanAnswer(w?.[config.answer])
+    const answer = cleanAnswer(w?.[config.answer], config.alphabet)
     if (!answer) continue
     if (seen.has(answer)) continue
 
@@ -133,7 +145,10 @@ export function createGameWorldGame({
     score: 0,
     selection: [],
     letters: [],
-    hint: null, // { prompt, answer, length }
+    hint: null, // { prompt, answer, length, index }
+    hintIndex: -1,
+    hintsOn: true, // подсказки (полупрозрачные буквы) включены
+    flips: 0, // сколько раз игрок листал подсказку на этом уровне
     status: 'idle', // idle | playing | levelDone | done
     lastResult: null,
     lastSolved: null, // { index, placement } — для конфетти в нужном месте
@@ -181,22 +196,58 @@ export function createGameWorldGame({
     refreshHint()
   }
 
+  const setHint = (index) => {
+    const lv = level()
+    if (!lv) return
+    const p = lv.crossword.placements[index]
+    if (!p) return
+    const item = byAnswer.get(p.upper)
+    state.hintIndex = index
+    state.hint = {
+      index,
+      prompt: item?.prompt || p.word || p.upper,
+      answer: p.upper,
+      length: p.upper.length,
+    }
+  }
+
   const refreshHint = () => {
     const lv = level()
     if (!lv) {
       state.hint = null
+      state.hintIndex = -1
       return
     }
     const open = unsolved(lv)
     if (!open.length) {
       state.hint = null
+      state.hintIndex = -1
       return
     }
-    // подсказка — первое неразгаданное слово
-    const item = byAnswer.get(open[0].placement.upper)
-    state.hint = item
-      ? { prompt: item.prompt, answer: item.answer, length: item.answer.length }
-      : { prompt: open[0].placement.word, answer: open[0].placement.upper, length: open[0].placement.upper.length }
+    // если выбранное слово ещё не разгадано — оставляем его на экране
+    if (
+      state.hintIndex >= 0 &&
+      !lv.solved.has(state.hintIndex) &&
+      lv.crossword.placements[state.hintIndex]
+    ) {
+      setHint(state.hintIndex)
+      return
+    }
+    setHint(open[0].index)
+  }
+
+  /** Карусель подсказок по неразгаданным словам уровня. */
+  const cycleHint = (dir) => {
+    const lv = level()
+    if (!lv) return
+    const open = unsolved(lv).map((o) => o.index)
+    if (open.length < 2) return
+    const pos = open.indexOf(state.hintIndex)
+    const next = open[(pos + dir + open.length) % open.length]
+    setHint(next)
+    // каждое листание — минус 2 к следующему отгаданному слову,
+    // но не больше, чем слов на уровне минус одно
+    state.flips++
   }
 
   const resetProgress = () => {
@@ -225,6 +276,28 @@ export function createGameWorldGame({
     },
     get hint() {
       return state.hint
+    },
+    get hintsOn() {
+      return state.hintsOn
+    },
+    /** Сколько очков снимется со следующего слова (для HUD). */
+    get pendingPenalty() {
+      const lv = level()
+      if (!lv) return 0
+      const cap = Math.max(0, lv.crossword.placements.length - 1)
+      return 2 * Math.min(state.flips, cap)
+    },
+
+    /** Стрелки ‹ › в подсказке. */
+    nextHint() {
+      cycleHint(1)
+    },
+    prevHint() {
+      cycleHint(-1)
+    },
+    toggleHints() {
+      state.hintsOn = !state.hintsOn
+      return state.hintsOn
     },
     get totalWords() {
       return state.levels.reduce((sum, lv) => sum + lv.crossword.placements.length, 0)
@@ -260,6 +333,7 @@ export function createGameWorldGame({
         return false
       }
       state.levelIndex++
+      state.flips = 0
       state.status = 'playing'
       state.lastResult = null
       state.lastSolved = null
@@ -319,9 +393,18 @@ export function createGameWorldGame({
 
       if (index >= 0) {
         lv.solved.add(index)
-        const points = 10 + word.length
+
+        const base = 10 + word.length
+        // бонус, если угадано не то слово, которое сейчас в подсказке
+        const bonus = index === state.hintIndex ? 0 : 5
+        // штраф за листание: −2 за каждый лист, не больше (слов − 1)
+        const cap = Math.max(0, lv.crossword.placements.length - 1)
+        const penalty = 2 * Math.min(state.flips, cap)
+        const points = Math.max(1, base + bonus - penalty)
+
+        state.flips = 0
         state.score += points
-        state.lastResult = { type: 'solved', word, points }
+        state.lastResult = { type: 'solved', word, points, base, bonus, penalty }
         state.lastSolved = { index, placement: lv.crossword.placements[index] }
         state.flash = { type: 'solved', until: now + 500 }
         refreshHint()

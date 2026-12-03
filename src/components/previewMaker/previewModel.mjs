@@ -185,9 +185,9 @@ function wordGrid(rows) {
 }
 
 export const gameRouteSlugs = {
-  dialSafe: 'dial-safe',
-  'find-pairs-easy': 'find-pairs',
-  wordSearch: 'word-search',
+  dialSafe: 'dialSafe',
+  findPairs: 'find-pairs-easy',
+  wordSearch: 'wordSearch',
   sentenceOrder: 'word-order-sortable',
   spellingAgent: 'spell-it',
 };
