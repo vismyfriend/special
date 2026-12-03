@@ -28,8 +28,8 @@ export const allGamesAndSetsOfWordsList =
       active: true,
     },
     {
-      missionVisibleName: "Dictionary of Dev",
-      missionDescription: "Dev's dictionary",
+      missionVisibleName: "Улитка",
+      missionDescription: "a snail",
       missionName: 'gsheet:1DfstM9cBffsyCKmE2RxzWRq5rENDWhRd1aWAoB5O6XA',
       active: true,
       lvl: 'lvlGsheets',

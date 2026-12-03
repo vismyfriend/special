@@ -57,6 +57,9 @@
         <button class="btn" @click="playAgain">Ещё раз</button>
       </div>
     </div>
+
+    <!-- индикатор производительности: маленькая кнопка, клик — подробности -->
+    <SpecialFPSMeter :target="canvasRef" :extra="fpsExtra" :offset-top="56" />
   </div>
 </template>
 
@@ -66,6 +69,7 @@ import { useRoute } from 'vue-router'
 import { CanvasEngine } from '../specialEngine/CanvasEngine'
 import { whatGameDataToUse } from 'src/composables/whatGameDataToUse'
 import { useGameWorldCircle } from './useGameWorldCircle'
+import SpecialFPSMeter from 'src/components/SpecialFPSMeter.vue'
 
 // ─── музыка ───
 // Положи mp3 в src/assets/audio/ и раскомментируй две строки ниже.
@@ -102,6 +106,12 @@ const hud = reactive({
   levelDone: false,
   finished: false,
 })
+
+const fpsExtra = computed(() => ({
+  'Уровень': `${hud.level + 1} / ${hud.totalLevels || 1}`,
+  'Слова': `${hud.solved} / ${hud.totalWords}`,
+  'Перевод': hud.mode === 'en-ru' ? 'англ → рус' : 'рус → англ',
+}))
 
 const modeLabel = computed(() =>
   hud.mode === 'en-ru' ? 'Английский → русский' : 'Русский → английский'
