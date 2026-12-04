@@ -35,8 +35,6 @@ export const allGamesAndSetsOfWordsList =
       lvl: 'lvlGsheets',
       type: 'gsheet',
     },
-
-
     {
       missionVisibleName: "Google Notebook",
       missionDescription: "Гугл тетрадь",
@@ -143,6 +141,14 @@ export const allGamesAndSetsOfWordsList =
       path: "/see-all-sets-of-words/AgentSMN/wordCloud2",
       missionVisibleName: "Agent SMN",
       missionDescription: "Катушка ПРО",
+      id: 1001,
+      active: true,
+    },
+    {
+      type: "hardcodedLink",
+      path: "/see-all-sets-of-words/tongueTwisters/wordCloud2",
+      missionVisibleName: "Tongue twisters",
+      missionDescription: "Скороговорки",
       id: 1001,
       active: true,
     },

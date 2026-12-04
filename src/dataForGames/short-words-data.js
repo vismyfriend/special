@@ -9,6 +9,86 @@ const shortWordsData = {
     { id: 4, ru: "Special", eng: "Особенный", hint: "/ спЭшл /" },
   ],
 
+  tongueTwisters: [
+    {
+      id: 1,
+      eng: "Round brown bread",
+      ru: "Круглый чёрный хлеб.",
+      hint: "/ раунд браун брэд /",
+    },
+    {
+      id: 2,
+      eng: "Rural ruler",
+      ru: "Сельский правитель.",
+      hint: "/ рУрэл рулэр /",
+    },
+    {
+      id: 3,
+      eng: "Roger is a robber!",
+      ru: "Роджер – грабитель!",
+      hint: "/ роджэр из э робэр /",
+    },
+    {
+      id: 4,
+      eng: "Really rare rubber",
+      ru: "Действительно редкая резина.",
+      hint: "/ рИли рЭа рабэр /",
+    },
+    {
+      id: 5,
+      eng: "Ralph wasn’t really rough",
+      ru: "Ральф не был слишком жестким",
+      hint: "/ рэАльф вознт рИли раф /",
+    },
+    {
+      id: 6,
+      eng: "Rock’n’roll & Rafaello aren’t real!",
+      ru: "Рокэнрол и Рафаэлло нереальны!",
+      hint: "/ рок эн ролл эн рафаэло арнт риэл /",
+    },
+    {
+      id: 7,
+      eng: "Fresh french fries for you",
+      ru: "Свеженький картофель фри для вас",
+      hint: "/ фрэш фрэнч фрайз фо ю /",
+    },
+    {
+      id: 8,
+      eng: "Four fine fresh fish for you",
+      ru: "4 прекрасные свежие рыбы для вас",
+      hint: "/ фор файн фрэш фиш фо ю /",
+    },
+    {
+      id: 9,
+      eng: "Flies fly, but a fly flies",
+      ru: "Мухи летают, а муха летает",
+      hint: "/ флайз флай бат э флай флайз /",
+    },
+    {
+      id: 10,
+      eng: "Freshly fried fresh flesh",
+      ru: "Свежеобжаренная свежая плоть",
+      hint: "/ фрэшли фрайд фрэш флэш /",
+    },
+    {
+      id: 11,
+      eng: "Is this fried fish fresh?",
+      ru: "Эта жареная рыба свежая?",
+      hint: "/ из зис фрайд фиш фрэш /",
+    },
+    {
+      id: 12,
+      eng: "4 friends fought for 4 phones",
+      ru: "4 друга подрались за 4 телефона",
+      hint: "/ фор фрэндз фот фор фор фоунз /",
+    },
+    {
+      id: 13,
+      eng: "Good blood, bad blood (3 times)",
+      ru: "Хорошая кровь, плохая кровь (3 раза)",
+      hint: "/ гуд блад бэд блад /",
+    },
+  ],
   catAndAndDogCharacters: [
     { id: 1,  eng: "Reliable",         ru: "Надёжный",          hint: "/релА эбл/" },
     { id: 2,  eng: "Calm",             ru: "Спокойный",         hint: "/кам/" },
