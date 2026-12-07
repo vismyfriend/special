@@ -17,7 +17,7 @@
           <button type="button" :aria-pressed="lockStyle === 'safe'" @click="changeStyle('safe')">Стальной сейф <span>до конца</span></button>
         </div>
         -->
-<!--        <button type="button" class="secondary-button" @click="loadGame">Начать заново</button>-->
+        <!--        <button type="button" class="secondary-button" @click="loadGame">Начать заново</button>-->
       </div>
 
       <div class="mission-progress" role="progressbar" :aria-valuenow="completedCount" :aria-valuemax="words.length" aria-valuemin="0" aria-label="Слов найдено">
@@ -458,52 +458,127 @@ onBeforeUnmount(() => { console.log('[onBeforeUnmount]'); loadVersion++; clearTi
 </script>
 
 <style scoped>
-.pick-lock { --ink: #ded9be; --muted: #8c9487; --gold: #cbb278; box-sizing: border-box; min-height: 780px; margin-top: 75px; padding: 46px 28px 28px; color: var(--ink); background: radial-gradient(ellipse at 50% 43%, #35423955, transparent 56%), linear-gradient(100deg, #101a19, #17221e 48%, #0b1414); font-family: 'Trebuchet MS', sans-serif; position: relative; isolation: isolate; overflow: hidden; border: 1px solid #89977c20; border-radius: 8px; }
+.pick-lock {
+  --ink: #ded9be; --muted: #8c9487; --gold: #cbb278;
+  box-sizing: border-box;
+  min-height: 780px;
+  margin-top: 75px;
+  padding: 46px 28px 28px;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 50% 43%, #35423955, transparent 56%), linear-gradient(100deg, #101a19, #17221e 48%, #0b1414);
+  font-family: 'Trebuchet MS', sans-serif;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #89977c20;
+  border-radius: 8px;
+}
 .pick-lock::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .22; background: repeating-linear-gradient(91deg, transparent 0 85px, #050b0b 86px 88px, transparent 89px 178px), radial-gradient(circle, #020807 0 3px, #8c987922 4px, transparent 6px) 0 0 / 89px 98px; box-shadow: inset 0 0 120px #020706; pointer-events: none; }
 .pick-lock * { box-sizing: border-box; }
 .lock-layout { max-width: 1000px; margin: 0 auto; }
 .eyebrow { font: 10px/1.5 monospace; letter-spacing: 3px; color: #a6ab8b; }
 .heading-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 12px; }
 h1 { font-family: Special_f1, serif; font-size: clamp(28px, 4vw, 42px); font-weight: 400; letter-spacing: .5px; margin: 0; }
-.mission-header p { margin: 10px 0 26px; font-size: 13px; color: var(--muted); }
+.mission-header p { font-size: 13px; color: var(--muted); }
 .mission-badge { border: 1px solid #b8ab7140; padding: 8px 12px; font: 10px monospace; letter-spacing: 2px; color: #b7b496; white-space: nowrap; }
-.mission-progress { display: flex; gap: 5px; height: 3px; margin-bottom: 25px; }
+.mission-progress { display: flex; gap: 5px; height: 3px; margin-bottom: 5px; }
 .mission-progress span { flex: 1; background: #c8c49b20; transition: background .4s, box-shadow .4s; }
 .mission-progress .done { background: var(--gold); box-shadow: 0 0 8px #cbb27855; }
 .instrument-topline { display: flex; justify-content: space-between; font: 9px monospace; letter-spacing: 2px; color: #9caa93; gap: 12px; }
 .status-light { display: inline-block; width: 5px; height: 5px; background: #c4a86c; border-radius: 50%; margin-right: 9px; box-shadow: 0 0 9px #d8b57466; }
-.lock-viewport { width: 100%; overflow-x: auto; scrollbar-color: #726b50 #131e19; }
-.lock-scene { position: relative; width: 100%; min-width: 840px; aspect-ratio: 1000 / 900; }
+.lock-viewport { width: 100%; overflow-x: hidden; scrollbar-color: #726b50 #131e19; }
+.lock-scene {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1000 / 900;
+  max-height: 82vh;
+  margin: 0 auto;
+}
 .lock-housing { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 22px 16px #0009); }
 .housing-shadow { filter: drop-shadow(0 2px 2px #000); }
 .sliding-bolt { transition: transform 1.1s cubic-bezier(.2,.7,.2,1); }
 .is-open .sliding-bolt { transform: translateX(570px); }
-.pin-bank { position: absolute; top: 30.8%; left: 32.2%; width: 35.6%; height: 27%; display: grid; grid-template-columns: repeat(var(--pin-count), minmax(0, 1fr)); gap: 9px; }
+
+/* ===== ПИНЫ (десктоп) ===== */
+.pin-bank {
+  position: absolute;
+  top: 22%;
+  left: 32.2%;
+  width: 35.6%;
+  height: 38%;
+  display: grid;
+  grid-template-columns: repeat(var(--pin-count), minmax(0, 1fr));
+  gap: 9px;
+}
 .pin-control { position: relative; border: 0; background: none; padding: 0; color: #d5c28b; cursor: none; min-width: 0; -webkit-tap-highlight-color: transparent; }
 .pin-control:focus-visible { outline: 2px solid #f1d490; outline-offset: 7px; border-radius: 3px; }
-.pin-number { position: absolute; top: -14%; left: 0; right: 0; font: 9px monospace; color: #ddd0a480; }
-.pin-channel { position: absolute; inset: 0 3%; background: linear-gradient(90deg, #080e0a, #30352b 50%, #080d0b); border: 1px solid #b6aa7d44; border-radius: 7px 7px 2px 2px; box-shadow: inset 3px 0 4px #000; overflow: hidden; }
-.pin-spring { position: absolute; top: 3%; left: 14%; width: 72%; height: 22%; background: repeating-linear-gradient(24deg, transparent 0 6px, #151b16 7px, #b8b29a 8px, #6e7160 10px, #151b16 12px, transparent 13px); transition: height .4s; filter: drop-shadow(1px 2px 1px #000); }
-.pin-shaft { position: absolute; top: 18%; left: 8%; width: 84%; height: 81%; border: 1px solid #d9bb72; border-radius: 4px 4px 1px 1px; background: linear-gradient(90deg, #5f421c, #c48a35 14%, #eed298 35%, #b98332 58%, #976726 80%, #e0b86c); box-shadow: 3px 2px 5px #0008, inset 0 2px 1px #fff7; transition: transform .4s, filter .25s; }
-.pin-word { position: absolute; inset: 7px 0 8px; writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: center; color: #2b210f; font-size: 14px; font-weight: 700; letter-spacing: .4px; text-shadow: 0 1px #ffedb877; overflow: hidden; }
-.pin-collar { position: absolute; bottom: 5%; left: -9%; width: 118%; height: 6%; background: linear-gradient(#edcf90, #87612c, #ddb36b); border: 1px solid #5a4625; }
-.pin-indicator { position: absolute; bottom: -15%; left: 0; right: 0; font-size: 13px; color: #a69a7055; transition: color .4s; }
+.pin-number { position: absolute; top: -8%; left: 0; right: 0; font: 9px monospace; color: #ddd0a480; }
+.pin-channel { position: absolute; inset: 0 3%; background: linear-gradient(90deg, #080e0a, #30352b 50%, #080d0b); border: 1px solid #b6aa7d44; border-radius: 8px 8px 3px 3px; box-shadow: inset 3px 0 4px #000; overflow: hidden; }
+.pin-spring { position: absolute; top: 3%; left: 14%; width: 72%; height: 16%; background: repeating-linear-gradient(24deg, transparent 0 6px, #151b16 7px, #b8b29a 8px, #6e7160 10px, #151b16 12px, transparent 13px); transition: height .4s; filter: drop-shadow(1px 2px 1px #000); }
+.pin-shaft {
+  position: absolute;
+  top: 13%;
+  left: 8%;
+  width: 84%;
+  height: 87%;
+  border: 1px solid #d9bb72;
+  border-radius: 5px 5px 1px 1px;
+  background: linear-gradient(90deg, #5f421c, #c48a35 14%, #eed298 35%, #b98332 58%, #976726 80%, #e0b86c);
+  box-shadow: 3px 2px 5px #0008, inset 0 2px 1px #fff7;
+  transition: transform .4s, filter .25s;
+}
+.pin-word {
+  position: absolute;
+  inset: 5px 0 6px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2b210f;
+  font-size: clamp(10px, 1.4vw, 14px);
+  font-weight: 700;
+  letter-spacing: .4px;
+  text-shadow: 0 1px #ffedb877;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding: 4px 2px;
+  line-height: 1.25;
+}
+.pin-collar { position: absolute; bottom: 5%; left: -9%; width: 118%; height: 5%; background: linear-gradient(#edcf90, #87612c, #ddb36b); border: 1px solid #5a4625; }
+.pin-indicator { position: absolute; bottom: -8%; left: 0; right: 0; font-size: 13px; color: #a69a7055; transition: color .4s; }
 .pin-control:hover:not(:disabled) .pin-shaft { transform: translateY(-5px); filter: brightness(1.2); }
 .pin-control.is-set .pin-shaft { transform: translateY(-18%); filter: saturate(.65) brightness(1.25); }
-.pin-control.is-set .pin-spring { height: 5%; }
+.pin-control.is-set .pin-spring { height: 4%; }
 .pin-control.is-set .pin-indicator { color: #dbc282; text-shadow: 0 0 10px #d6b46388; }
 .pin-control.is-wrong { animation: pl-rattle .35s; }
 .pin-control.is-wrong .pin-shaft { filter: sepia(1) saturate(3) hue-rotate(320deg); }
-.lockpick { position: absolute; left: 1%; top: 63.5%; width: 59%; height: 6.5%; display: flex; align-items: center; filter: drop-shadow(0 5px 3px #000a); transform: translate(var(--pick-x, 0px), var(--pick-y, 0px)); transition: transform .38s cubic-bezier(.3,.05,.25,1), opacity .6s; pointer-events: none; z-index: 3; }
+
+/* ===== ОТМЫЧКА (десктоп) ===== */
+.lockpick {
+  position: absolute;
+  left: 1%;
+  top: 66%;
+  width: 59%;
+  height: 6.5%;
+  display: flex;
+  align-items: center;
+  filter: drop-shadow(0 5px 3px #000a);
+  transform: translate(var(--pick-x, 0px), var(--pick-y, 0px));
+  transition: transform .38s cubic-bezier(.3,.05,.25,1), opacity .6s;
+  pointer-events: none;
+  z-index: 3;
+}
 .pick-handle { width: 75%; height: 100%; flex-shrink: 0; border-radius: 50% 9px 9px 50% / 50% 6px 6px 50%; border: 1px solid #a48c6b; background: linear-gradient(#604432, #382920 24%, #654332 45%, #3d2921 65%, #201c16); position: relative; box-shadow: inset 0 2px #c0a17b44, inset 0 -2px #110e0c; }
-.pick-word { position: absolute; inset: 4px 8% 4px 11%; display: flex; align-items: center; justify-content: center; font: italic clamp(15px, 2vw, 21px)/1.15 Georgia, serif; color: #f1d9a4; text-shadow: 0 2px 2px #000; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.pick-word { position: absolute; inset: 4px 8% 4px 11%; display: flex; align-items: center; justify-content: center; font: italic clamp(12px, 1.9vw, 21px)/1.15 Georgia, serif; color: #f1d9a4; text-shadow: 0 2px 2px #000; white-space: normal; overflow-wrap: anywhere; text-align: center; }
 .pick-rivet { position: absolute; top: 40%; left: 6%; width: 5px; height: 5px; background: #b2a07c; border-radius: 50%; box-shadow: 0 1px 2px #000; }
 .pick-grip { position: absolute; right: 3%; top: 12%; height: 76%; width: 9%; background: repeating-linear-gradient(90deg, #201c16 0 2px, #a48c6b66 3px, transparent 4px); }
 .pick-stem { flex: 1; height: 5px; margin-right: 60px; background: linear-gradient(#d4c1a0, #776652 40%, #2b2721 70%, #ad9a7d); }
 .pick-hook { position: absolute; right: 0; top: calc(50% - 30px); width: 64px; height: 36px; overflow: visible; transform-origin: center 30px; }
 .is-open .lockpick { opacity: .35; }
 .engraving { position: absolute; bottom: 3%; left: 0; right: 0; text-align: center; font: 9px Georgia, serif; letter-spacing: 4px; color: #b6ad7a55; }
-.feedback { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 42px; text-align: center; color: #c1ba98; font-size: 13px; }
+.feedback { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 42px; text-align: center; color: #c1ba98; font-size: 13px; padding: 0 12px; }
 .feedback-symbol { color: var(--gold); font-size: 19px; }
 .mission-footer { border-top: 1px solid #a2ac8230; padding-top: 23px; margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .instruction { color: #929c8c; font-size: 11px; }
@@ -516,8 +591,6 @@ h1 { font-family: Special_f1, serif; font-size: clamp(28px, 4vw, 42px); font-wei
 .demo-note { text-align: center; color: #7e8a7a; font-size: 10px; margin-top: 24px; }
 .demo-note button { border: 0; background: none; color: #bbac7f; font: inherit; text-decoration: underline; cursor: none; }
 @keyframes pl-rattle { 25%,75% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
-@media (max-width: 700px) { .pick-lock { padding: 28px 14px 22px; min-height: 650px; } .eyebrow { font-size: 8px; letter-spacing: 1.6px; } .mission-badge { font-size: 8px; padding: 7px; letter-spacing: 1px; } .instrument-topline { font-size: 8px; letter-spacing: .6px; } .lock-scene { min-width: 840px; } .lock-viewport { margin-top: 12px; } .pin-word { font-size: 13px; } .mission-footer { flex-wrap: wrap; } .instruction { font-size: 10px; } .feedback { font-size: 12px; } }
-@media (prefers-reduced-motion: reduce) { .pick-lock *, .pick-lock *::before { animation: none !important; transition: none !important; } }
 
 .lock-toolbar { display: flex; justify-content: space-between; gap: 14px; margin: 0 0 24px; flex-wrap: wrap; }
 .style-toggle { display: flex; border: 1px solid #b7a47444; padding: 4px; border-radius: 5px; gap: 4px; }
@@ -525,11 +598,12 @@ h1 { font-family: Special_f1, serif; font-size: clamp(28px, 4vw, 42px); font-wei
 .style-toggle button span { display: block; font: 9px monospace; margin-top: 5px; opacity: .65; letter-spacing: 1px; }
 .style-toggle button[aria-pressed="true"] { background: #bfab7520; color: #e3d3a8; border-color: #c4ac6b55; }
 .style-toggle button:focus-visible { outline: 2px solid var(--gold); }
-.pin-word { overflow-wrap: anywhere; padding: 2px; padding-top: 12px; line-height: 1.25; }
+
+/* ===== SAFE (десктоп) ===== */
 .is-safe { --gold: #acd5e7; background: radial-gradient(ellipse at 50% 43%, #3c596855, transparent 60%), linear-gradient(110deg, #0e1821, #1d2b36 48%, #0b141b); }
 .is-safe h1 { font-family: 'Trebuchet MS', sans-serif; font-weight: 300; }
-.is-safe .pin-bank { left: 29.5%; width: 41%; top: 12%; height: 32%; }
-.is-safe .pin-bank-bottom { top: 56%; }
+.is-safe .pin-bank { left: 29.5%; width: 41%; top: 8%; height: 42%; }
+.is-safe .pin-bank-bottom { top: 52%; }
 .is-safe .pin-shaft { background: linear-gradient(90deg, #425763, #aebfc6 18%, #e5eef1 35%, #8eabb9 58%, #607c8a 80%, #b5cbd5); border-color: #c5dbe5; }
 .is-safe .pin-collar { background: linear-gradient(#d7e8ef, #5a737f, #aec7d3); border-color: #435763; }
 .is-safe .pin-word { color: #152b36; text-shadow: 0 1px #ffffff77; }
@@ -538,16 +612,16 @@ h1 { font-family: Special_f1, serif; font-size: clamp(28px, 4vw, 42px); font-wei
 .is-safe .pin-bank-bottom .pin-collar { bottom: auto; top: 5%; }
 .is-safe .pin-bank-bottom .is-set .pin-shaft { transform: translateY(18%); }
 .is-safe .pin-bank-bottom .pin-control:hover:not(:disabled) .pin-shaft { transform: translateY(5px); }
-.is-safe .pin-bank-bottom .pin-number { top: auto; bottom: -14%; }
-.is-safe .pin-bank-bottom .pin-indicator { bottom: auto; top: -14%; }
-.is-safe .lockpick { top: 47.2%; width: 74%; height: 5.8%; }
+.is-safe .pin-bank-bottom .pin-number { top: auto; bottom: -8%; }
+.is-safe .pin-bank-bottom .pin-indicator { bottom: auto; top: -8%; }
+.is-safe .lockpick { top: 50%; width: 74%; height: 5.8%; }
 .is-safe .pick-handle { width: 60%; background: linear-gradient(#465965, #1c2c36 30%, #334954 50%, #172731); border-color: #8babbc; }
 .is-safe .pick-word { color: #d4e9f2; }
 .is-safe .is-set .pin-indicator { color: #b5e2f3; text-shadow: 0 0 10px #79d0ed88; }
 .is-safe .sliding-bolt { transition-duration: 1.4s; }
 .is-safe.is-open .sliding-bolt { transform: translateX(640px); }
 
-.pick-durability { display: flex; align-items: center; justify-content: center; gap: 8px; color: #aaa78e; font: 10px monospace; letter-spacing: 1px; padding: 12px 0 5px; }
+.pick-durability { display: flex; align-items: center; justify-content: center; gap: 8px; color: #aaa78e; font: 10px monospace; letter-spacing: 1px; padding: 12px 0 5px; flex-wrap: wrap; }
 .pick-durability span:first-child { margin-right: 8px; }
 .pick-durability span:last-child { margin-left: 8px; }
 .pick-durability i { width: 18px; height: 4px; background: var(--gold); border-radius: 2px; transition: background .2s; }
@@ -562,4 +636,105 @@ h1 { font-family: Special_f1, serif; font-size: clamp(28px, 4vw, 42px); font-wei
 .continue-button:disabled { opacity: .5; cursor: none; }
 @keyframes pl-snap-stem { to { transform: translate(16px, 90px) rotate(32deg); opacity: 0; } }
 @keyframes pl-snap-tip { to { transform: translate(35px, 140px) rotate(100deg); opacity: 0; } }
+
+/* ==================== */
+/* МОБИЛЬНЫЕ / ПЛАНШЕТЫ */
+/* ==================== */
+
+/* Планшет и мобильный в портрете — пины длиннее, safe разведён, нижние блоки скрыты */
+@media (max-width: 1024px) and (orientation: portrait) {
+  .pick-lock { padding: 32px 18px 18px; min-height: 0; margin-top: 58px; }
+  .lock-scene { max-height: 78vh; }
+
+  /* medieval: умеренно длиннее, основание не уезжает */
+  .pin-bank { top: 19%; height: 42%; }
+  .pin-shaft { top: 11%; height: 89%; }
+  .pin-word { font-size: clamp(9px, 1.5vw, 13px); padding: 5px 2px; }
+
+  /* safe: верхний и нижний ряд разведены, без наезда */
+  .is-safe .pin-bank { top: 3%; height: 40%; }
+  .is-safe .pin-bank-bottom { top: 57%; height: 40%; }
+
+  /* отмычка — возвращаем к десктопным значениям, чтобы попадать в основание */
+  .lockpick { top: 65%; }
+  .is-safe .lockpick { top: 49%; }
+
+  /* скрываем всё, что ниже замка */
+  .pick-durability,
+  .feedback,
+  .mission-footer,
+  .demo-note { display: none; }
+}
+
+/* Телефон портрет ≤ 700px */
+@media (max-width: 700px) and (orientation: portrait) {
+  .pick-lock { margin-top: 52px; padding: 20px 10px 14px; border-radius: 6px; }
+  .heading-row { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 6px; }
+  h1 { font-size: clamp(20px, 6vw, 28px); line-height: 1.15; }
+  .mission-header p { font-size: 12px; margin: 6px 0 14px; }
+  .mission-badge { font-size: 9px; padding: 5px 8px; letter-spacing: 1px; }
+  .mission-progress { margin-bottom: 14px; }
+  .instrument-topline { font-size: 8px; letter-spacing: .8px; flex-wrap: wrap; gap: 6px; }
+
+  .lock-scene { aspect-ratio: 1000 / 900; max-height: 74vh; width: 100%; min-width: 0; }
+
+  .pin-bank { top: 17%; height: 46%; gap: 6px; }
+  .pin-shaft { top: 9%; height: 91%; }
+  .pin-word { font-size: clamp(8px, 2.2vw, 12px); padding: 5px 1px; }
+
+  .is-safe .pin-bank { top: 2%; height: 42%; }
+  .is-safe .pin-bank-bottom { top: 56%; height: 42%; }
+
+  .lockpick { top: 66%; }
+  .is-safe .lockpick { top: 49%; }
+
+  .pick-word { font-size: clamp(10px, 2.6vw, 14px); inset: 3px 6% 3px 10%; }
+  .pick-hook { width: 44px; height: 26px; }
+  .pick-stem { margin-right: 42px; }
+  .pin-number { font-size: 7px; }
+  .pin-indicator { font-size: 10px; }
+  .engraving { font-size: 7px; letter-spacing: 2px; }
+
+  .pick-durability,
+  .feedback,
+  .mission-footer,
+  .demo-note { display: none; }
+}
+
+/* Узкий телефон портрет ≤ 420px */
+@media (max-width: 420px) and (orientation: portrait) {
+  .pick-lock { margin-top: 48px; padding: 16px 6px 10px; }
+  h1 { font-size: clamp(18px, 7vw, 24px); }
+  .lock-scene { max-height: 72vh; }
+
+  .pin-bank { top: 15%; height: 50%; gap: 4px; }
+  .pin-shaft { top: 7%; height: 93%; }
+  .pin-word { font-size: clamp(7px, 2.4vw, 10px); padding: 4px 1px; }
+
+  .is-safe .pin-bank { top: 1%; height: 44%; }
+  .is-safe .pin-bank-bottom { top: 55%; height: 44%; }
+
+  .lockpick { top: 66%; }
+  .is-safe .lockpick { top: 50%; }
+
+  .pick-hook { width: 36px; height: 22px; }
+  .pick-stem { margin-right: 34px; }
+
+
+}
+
+/* Планшет/телефон горизонтально — компактно, блоки оставляем */
+@media (orientation: landscape) and (max-height: 600px) {
+  .pick-lock { margin-top: 50px; padding: 16px 16px 12px; min-height: 0; }
+  .lock-scene { max-height: 64vh; }
+  .mission-header p { margin: 4px 0 10px; }
+  .mission-progress { margin-bottom: 10px; }
+  .pick-durability { padding: 6px 0 2px; }
+  .feedback { min-height: 30px; }
+  .mission-footer { padding-top: 10px; margin-top: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick-lock *, .pick-lock *::before { animation: none !important; transition: none !important; }
+}
 </style>

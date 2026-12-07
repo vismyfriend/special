@@ -351,6 +351,10 @@ const differentRoutes = [
                     path: 'nfs',
                     component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
                   },
+                  {
+                    path: 'lockPicking1',
+                    component: () => import('src/components/GamePickLock.vue'),
+                  },
                 ]
               },
               // Редактор — БЕЗ планшета (на всю ширину)
@@ -392,6 +396,10 @@ const differentRoutes = [
                       {
                         path: 'find-pairs-hard',
                         component: () => import('src/components/GameFindPairsHard.vue')
+                      },
+                      {
+                        path: 'lockPicking2',
+                        component: () => import('src/components/GamePickLock.vue'),
                       },
                       {
                         path: 'wordSearch',
@@ -440,8 +448,8 @@ const differentRoutes = [
           { path: '', component: () => import('pages/SeeAllSetsOfWords.vue') },
           // ←  редактор набора не зависит от missionName
           {
-            path: '/test-special-header',
-            component: () => import('src/components/TestSpecialHeader.vue'),
+            path: 'test-special-header',
+            component: () => import('src/components/TestPageDev.vue'),
           },
           {
             path: '/create-special-set',
@@ -534,6 +542,10 @@ const differentRoutes = [
               {
                 path: 'darts2',
                 component: () => import('src/components/GameDarts.vue')
+              },
+              {
+                path: 'lockPicking3',
+                component: () => import('src/components/GamePickLock.vue'),
               },
               {
                 path: 'find-pairs-easy',
@@ -662,10 +674,6 @@ const differentRoutes = [
             ]
 
           },
-          // {
-          //   path: '/see-all-sets-of-words/:missionName/lockPicking',
-          //   component: () => import('src/components/GamePickLock.vue'),
-          // }
         ]
       },
       {
@@ -810,14 +818,10 @@ const differentRoutes = [
         component: () => import('layouts/specialHeaderLayout.vue'),
         children: [
           {
-            path: '/test-special-header-2',
-            component: () => import('src/components/TestSpecialHeader.vue'),
+            path: 'test-special-header',
+            component: () => import('src/components/TestPageDev.vue'),
           },
           // 🆕 canvas-игры под планшетом
-          {
-            path: '/see-all-sets-of-words/:missionName/lockPicking',
-            component: () => import('src/components/GamePickLock.vue'),
-          },
           {
             path: '/see-all-sets-of-words/:missionName/whack',
             component: () => import('src/pages/whackAnEmoji.vue')
@@ -850,6 +854,10 @@ const differentRoutes = [
           {
             path: '/see-all-sets-of-words/:missionName/nfs',
             component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
+          },
+          {
+            path: '/see-all-sets-of-words/:missionName/lockPicking4',
+            component: () => import('src/components/GamePickLock.vue'),
           },
           {
             path: '/see-all-sets-of-words/:missionName/flipCards/:cover?',  // :cover? - необязательный параметр
