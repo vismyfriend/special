@@ -22,7 +22,6 @@
     </div>
 
     <div class="test-header">
-<!--      <h1 class="test-title">Exam</h1>-->
       <p class="test-subtitle">Нажми на верный перевод </p>
     </div>
 
@@ -31,7 +30,7 @@
 
       <div class="game-container">
         <div class="wordCard main-word" ref="leftWord" @click="speakQuestion">
-          {{ currentWord.ru }}
+          {{ direction === 'ru-en' ? currentWord.ru : currentWord.eng }}
         </div>
         <div class="answers-container">
           <div
@@ -41,17 +40,17 @@
           >
             <div
               class="wordCard answer-card"
-              @click="checkAnswer(answer.eng, index)"
+              @click="checkAnswer(answer[answerKey], index)"
               :ref="el => answerRefs[index] = el"
               :class="{
-                active: selectedAnswer === answer.eng && !isCorrect,
-                correct: isCorrect && selectedAnswer === answer.eng,
+                active: selectedAnswer === answer[answerKey] && !isCorrect,
+                correct: isCorrect && selectedAnswer === answer[answerKey],
                 fade: isFading[index]
               }"
               :style="{ opacity: isFading[index] ? 0 : 1 }"
             >
               <div>
-                <div class="textOnCard">{{ answer.eng }}</div>
+                <div class="textOnCard">{{ answer[answerKey] }}</div>
                 <div v-if="answer.hint" class="hint">{{ answer.hint }}</div>
               </div>
             </div>
@@ -68,22 +67,23 @@
         </div>
       </div>
     </div>
-
-    <!-- НИЖНЯЯ ПАНЕЛЬ -->
-<!--    <div class="test-footer">-->
-<!--      <div class="test-status">-->
-<!--        Question {{ currentQuestionIndex + 1 }} of {{ allQuestions.length }}-->
-<!--      </div>-->
-<!--    </div>-->
-    <!-- Кнопка mute -->
-    <button
-      class="sound-toggle"
-      @click="toggleSound"
-      :title="isSoundMuted ? 'Включить звук' : 'Выключить звук'"
-    >
-      <span v-if="isSoundMuted">🔇</span>
-      <span v-else>🔊</span>
-    </button>
+    <div class="controls-row">
+      <button
+        class="sound-toggle"
+        @click="toggleSound"
+        :title="isSoundMuted ? 'Включить звук' : 'Выключить звук'"
+      >
+        <span v-if="isSoundMuted">🔇</span>
+        <span v-else>🔊</span>
+      </button>
+      <button
+        class="sound-toggle direction-toggle"
+        @click="toggleDirection"
+        :title="direction === 'ru-en' ? 'Сейчас: RU → ENG' : 'Сейчас: ENG → RU'"
+      >
+        {{ direction === 'ru-en' ? 'Ru' : 'Eng' }}
+      </button>
+    </div>
 
   </div>
 </template>
@@ -101,27 +101,68 @@ const { loadWords, error } = whatGameDataToUse();
 // Русский — рандом ТОЛЬКО среди русских голосов
 const questionSpeech = useSpeech({
   defaultVoice: 'ru-google',
-  randomByDefault: true,   // ← включаем рандом по умолчанию
-  filterLang: 'ru',        // ← только русские
+  randomByDefault: true,
+  filterLang: 'ru',
   rate: 0.9,
 })
 
 // Английский — только английские, фиксированный
 const answerSpeech = useSpeech({
   defaultVoice: 'alex',
-  filterLang: 'en',        // ← только английские
+  filterLang: 'en',
   rate: 0.9,
 })
 
+const direction = ref('ru-en'); // 'ru-en' | 'en-ru'
 
+// Ключ поля, которое показываем/сравниваем в зависимости от направления
+const answerKey = computed(() => direction.value === 'ru-en' ? 'eng' : 'ru');
 
+const toggleDirection = () => {
+  direction.value = direction.value === 'ru-en' ? 'en-ru' : 'ru-en';
+  restartGame();
+};
+
+const restartGame = () => {
+  mistakes = 0;
+  failedWords.value = [];
+  matchedPairs.value = 0;
+  progressPercentage.value = 0;
+  selectedAnswer.value = null;
+  isCorrect.value = false;
+  errorTexts.value = [];
+  positiveTexts.value = [];
+  currentQuestionIndex.value = 0;
+
+  shuffledData = shuffle([...currentGameData.value]).slice(0, 12);
+  initialTotalQuestions.value = shuffledData.length;
+  totalQuestions.value = initialTotalQuestions.value;
+  allQuestions.value = [...shuffledData];
+  firstTryCorrect.value = Array(allQuestions.value.length).fill(null);
+  startTime = Date.now();
+
+  loadQuestion();
+};
+
+// Озвучка исходного слова (вопрос)
 const speakQuestion = () => {
-  if (!currentWord.value?.ru) return
-  questionSpeech.speak(currentWord.value.ru, {
-    random: true,          // ← случайный русский голос
-    lang: 'ru-RU',
-  })
-}
+  const text = direction.value === 'ru-en' ? currentWord.value?.ru : currentWord.value?.eng;
+  if (!text) return;
+  if (direction.value === 'ru-en') {
+    questionSpeech.speak(text, { random: true, lang: 'ru-RU' });
+  } else {
+    answerSpeech.speak(text, { random: true, lang: 'en-US' });
+  }
+};
+
+// Озвучка ответа — на языке перевода
+const speakAnswer = (text) => {
+  if (direction.value === 'ru-en') {
+    answerSpeech.speak(text, { random: true, lang: 'en-US' });
+  } else {
+    questionSpeech.speak(text, { random: true, lang: 'ru-RU' });
+  }
+};
 
 // Синхронизация mute между двумя composable
 const isSoundMuted = ref(false)
@@ -255,11 +296,11 @@ const shuffle = (array) => array.sort(() => Math.random() - 0.5);
 
 const generateAnswers = (correctAnswer) => {
   const allItems = currentGameData.value;
-  const correctItem = allItems.find(item => item.eng === correctAnswer);
+  const key = answerKey.value; // 'eng' | 'ru'
 
-  const otherItems = allItems.filter(item => item.eng !== correctAnswer);
+  const correctItem = allItems.find(item => item[key] === correctAnswer);
+  const otherItems = allItems.filter(item => item[key] !== correctAnswer);
   const shuffledOthers = shuffle([...otherItems]);
-
   const randomIncorrect = shuffledOthers.slice(0, 3);
 
   return shuffle([...randomIncorrect, correctItem]);
@@ -279,7 +320,8 @@ const loadQuestion = async () => {
   const wordData = allQuestions.value[currentQuestionIndex.value];
   currentWord.value = wordData;
 
-  const correctAnswer = wordData.eng;
+  // Правильный ответ — eng или ru в зависимости от направления
+  const correctAnswer = wordData[answerKey.value];
   answers.value = generateAnswers(correctAnswer);
   selectedAnswer.value = null;
   isCorrect.value = false;
@@ -293,20 +335,11 @@ let shuffledData = [];
 let mistakes = 0;
 
 const checkAnswer = (answer, index) => {
-
-  // Озвучка английского варианта — всегда одним голосом
-  // answerSpeech.speak(answer, { voice: 'alex' })
-  answerSpeech.speak(answer, { random: true })
-
+  speakAnswer(answer);
 
   selectedAnswer.value = answer;
-  const correctAnswer = currentWord.value.eng;
-
+  const correctAnswer = currentWord.value[answerKey.value];
   isCorrect.value = (answer === correctAnswer);
-
-
-
-
 
   const isFirstAnswer = !firstTryCorrect.value[currentQuestionIndex.value] &&
     firstTryCorrect.value[currentQuestionIndex.value] !== false;
@@ -408,18 +441,21 @@ const checkAnswer = (answer, index) => {
 };
 
 const finishGame = () => {
-  const duration = Date.now() - startTime;
-  gameStore.setLastGameResults(duration, mistakes);
-  gameStore.setGameName("FindPairsWhite");
-  gameStore.setWordSet(currentMission.value);
+  // даём последней озвучке договорить
+  setTimeout(() => {
+    const duration = Date.now() - startTime;
+    gameStore.setLastGameResults(duration, mistakes);
+    gameStore.setGameName("FindPairsWhite");
+    gameStore.setWordSet(currentMission.value);
 
-  router.push({
-    path: "/leader-board/",
-    query: {
-      missionName: currentMission.value,
-      from: "find-pairs-white",
-    }
-  });
+    router.push({
+      path: "/leader-board/",
+      query: {
+        missionName: currentMission.value,
+        from: "find-pairs-white",
+      }
+    });
+  }, 1200); // задержка для произношения фразы
 };
 
 let startTime = null;
@@ -428,22 +464,11 @@ onMounted(async () => {
   await questionSpeech.loadVoices();
   await answerSpeech.loadVoices();
   currentMission.value = route.params.missionName;
-
-  // 🔥 Загружаем слова через composable (поддерживает и файлы, и gsheet)
   currentGameData.value = await loadWords(currentMission.value);
-
   if (!currentGameData.value?.length) {
     console.warn('Слова не загрузились:', currentMission.value, error.value);
   }
-
-  console.log(currentMission.value);
-  shuffledData = shuffle([...currentGameData.value]).slice(0, 12);
-  initialTotalQuestions.value = shuffledData.length;
-  totalQuestions.value = initialTotalQuestions.value;
-  allQuestions.value = [...shuffledData];
-  startTime = Date.now();
-  loadQuestion();
-  firstTryCorrect.value = Array(allQuestions.value.length).fill(null);
+  restartGame();
 });
 
 </script>
@@ -695,7 +720,7 @@ onMounted(async () => {
   }
 }
 
-/* ==================== АНИМАЦИИ ОШИБКИ (ОСТАВЛЕНЫ) ==================== */
+/* ==================== АНИМАЦИИ ОШИБКИ ==================== */
 @keyframes shake-slight {
   0% { transform: rotate(0deg); }
   25% { transform: rotate(1.5deg); }
@@ -783,12 +808,19 @@ onMounted(async () => {
   letter-spacing: 1px;
   text-transform: uppercase;
 }
+
+.controls-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 30px;
+}
 /* ==================== КНОПКА MUTE ==================== */
 .sound-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 30px auto 0;
   width: 56px;
   height: 56px;
   border-radius: 50%;
@@ -812,8 +844,13 @@ onMounted(async () => {
   transform: scale(0.98);
 }
 
-
-
+/* ==================== КНОПКА НАПРАВЛЕНИЯ ==================== */
+.direction-toggle {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  font-family: 'Georgia', serif;
+}
 
 /* ==================== АДАПТИВ ==================== */
 @media (max-width: 600px) {
@@ -827,6 +864,14 @@ onMounted(async () => {
     height: 48px;
     font-size: 20px;
     margin-top: 20px;
+  }
+  .direction-toggle {
+    width: 48px;
+    height: 48px;
+    font-size: 12px;
+    top: 12px;
+    right: 12px;
+    margin-top: 0;
   }
   .test-title {
     font-size: 22px;

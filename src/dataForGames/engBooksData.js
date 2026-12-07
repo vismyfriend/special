@@ -103,6 +103,135 @@ How This Changed Brian Tracy's Life((Как это изменило жизнь �
     ]
   },
 
+  devSet: {
+    mainTitleOfTheText: "THE LEARNING REVOLUTION 1",
+    author: "(это не ИИ) -> this is one of Vincent's favorite books. Часть первая.",
+    chapters: [
+
+      {
+        title: null,
+        content: `Welcome to the revolution.((Добро пожаловать в революцию.)) We entered into the most <em>turbulent /\u00A0тёр\u00A0бу\u00A0лент\u00A0/</em> time in all of human history. ((Мы вступили в самое неспокойное время во всей истории человечества)) Now, the changes happen more often, more <em><b>rapidly</b> /\u00A0рэ\u00A0пид\u00A0ли\u00A0/</em>, and more <em><b>unpredictably</b> /\u00A0ан\u00A0пре\u00A0дик\u00A0та\u00A0бли\u00A0/</em> than ever before. ((Сейчас перемены происходят чаще, быстрее и непредсказуемее, чем когда-либо прежде.))
+
+And the only thing we know about the future is that it will be faster, more changing, and more unpredictable than the present.((И единственное, что мы знаем о будущем — оно будет быстрее, изменчивее и непредсказуемее, чем настоящее.)) Your job is to learn how to <em>survive</em> and <em><b>thrive</b></em> in the months and years ahead. ((Ваша задача — научиться выживать и процветать в предстоящие месяцы и годы))
+
+And this Special book is designed to help you do exactly that.((И эта особенная программа создана, чтобы помочь вам именно в этом.))`
+      },
+      {
+        title: null,
+        content: `The Key Principle is : ((Ключевой момент, принцип :))
+
+<strong>The great breakthrough in your life</strong> ((Самый великий прорыв в вашей жизни)) <strong>comes when you realize</strong> ((наступает, когда вы осознаёте)) <strong> - you can learn anything you need to learn</strong>((вы можете выучить все что требуется выучить))<strong>, to accomplish any goal that you can set for yourself.((вы можете научиться всему, чему вам нужно научиться, чтобы достичь любой цели, которую вы перед собой ставите.))</strong>`
+      },
+      {
+        title: "This is the story of Brian Tracy ((Это история Брайана Трэйси))",
+
+        content: `I have studied, practiced, and taught / тот / in the <i> area of human potential development</i> for more than 30 years.((Я изучал, практиковал и преподавал в области развития человеческого потенциала более 30 лет.))
+
+I left high school without graduating and worked at laboring jobs, drifting from place to place.((Я бросил школу, не закончив её, и работал на работах требующих физической активности, скитаясь с места на место.)) The turning point came for me when I began to ask myself right questions.((Поворотный момент наступил, когда я начал задавать себе правильные вопросы.))
+
+"Why is it ?" ((почему так?))
+
+"Why are some people <b>more successful / сак сэс фул /</b> than others?"((«Почему так? Почему одни люди более успешны, чем другие?»))
+
+"Why is it that some people make more money?" ((Почему так - почему некоторые люди зарабатывают больше денег?))
+
+"Why is it that some people have nicer homes and cars?" ((Почему так - почему некотоые имеют более красивые дома и машины?))
+
+"Why do they enjoy better lives and relationships?" ((Почему они наслаждаются лучшей жизнью и отношениями?))
+
+And why do they have better health and seem to get far more satisfaction out of life? ((И почему они имеют лучшее здоровье и, кажется, получают гораздо больше удовлетворения от жизни?))
+
+And at the same time, why is it that the great majority are frustrated and unhappy with their current levels of achievement?((И в то же время, почему подавляющее большинство разочарованы и недовольны своим текущим уровнем достижений?)) Why is it that so few people realize their full potentials for living?((Почему так мало людей реализуют свой полный жизненный потенциал?))`
+      },
+      {
+        title: "The First Insight / инсайт / ((первое озарение))",
+
+        content: `If you look for something - you will find it. ((Если вы что-то ищите, то вы найдете это))
+
+Even The Bible says it:((Даже в Библии сказано про это:)) "Seek and you shall find, for all who seek find it."((«Ищите и найдете, ибо всякий ищущий находит.»))
+
+My searching for the answer to the question about <b>success / сак сэс /</b> led to my first <b>breakthrough.</b>((Поиски ответа на вопрос об успехе привели к моему первому прорыву.)) I learned that:((Я понял, что:))
+
+<b>If you could find out</b> ((если сможете выяснить)) <b>what the most successful people did in any area, and then you did the same thing over and over,</b> ((что делали самые успешные люди в любой области, и затем делали бы то же самое снова и снова, ))<b>you would </b> /вуд ивЭнчули/ <strong> eventually get the same results as they do.</strong>(( вы бы в итоге получили те же результаты, что и они.))
+
+This idea is so simple that most people have passed it over without noticing it.((Эта идея настолько проста, что большинство людей прошли мимо, не заметив её.)) Yet in every field, the people at the top were once at the bottom.((И всё же в каждой области люди на вершине когда-то были внизу.)) When they were at the bottom, they studied the people at the top and they did what they were doing.((Когда они были внизу, они изучали людей на вершине и делали то, что делали они.)) As a result, they moved ahead rapidly and eventually they were at the top themselves.((В результате они быстро продвигались вперед и в конце концов сами оказывались на вершине.))
+
+Their success had very little to do with luck or being at the right place at the right time.((Их успех имел очень мало общего с удачей или оказанием в нужном месте в нужное время.)) They are just people. ((Они всего лишь люди)) And you and I are people too. ((Вы и я - мы тоже люди)) We create our own success by learning what we need to learn. ((Мы создаем свой собственный успех, изучая то, что нам нужно изучить)) And then by practicing it until we become /про фИшэнт/ proficient at it.(( И затем практикуя это до тех пор, пока не станем в этом искусными.)) It's no miracle.((Это не чудо.))`
+      },
+      {
+        title: "How This Changed Brian's Life",
+        content: `--
+
+I used this strategy while being at a junior position in sales: ((Будучи на начальной позиции в продажах я использовал эту стратегию)) This discovery did change my life.((Это открытие действительно изменило мою жизнь.)) I was stuck in sales without progress for a year.((Я топтался на месте в продажах в течение года.)) When I looked and learned what top-managers were doing, I immediately began:((Когда я посмотрел и изучил, что топ-менеджеры делали, я немедленно начал:))
+
+• Interviewing the top salespeople((• Интервьюировать лучших продавцов))
+
+• Reading books written by the top salespeople((• Читать книги, написанные лучшими продавцами))
+
+• Listening to audio tapes produced by top salespeople((• Слушать аудиозаписи, созданные лучшими продавцами))
+
+• Attending seminars given by top salespeople((• Посещать семинары, проводимые лучшими продавцами))
+
+In one more year, I was at the top of my sales force and earning more money than I'd ever dreamed possible.((Ещё через год я был на вершине моего отдела продаж и зарабатывал больше денег, чем когда-либо мог мечтать.))
+
+---
+
+As a middle Sales Manager.((В качестве мидл-позиции менеджера по продажам:)) I applied the same principles:((Я применил те же принципы:))
+
+1. I talked to other successful sales managers((• Я разговаривал с другими успешными менеджерами по продажам))
+2. I read books on management((• Я читал книги по управлению))
+3. I listened to tapes and took courses on management((• Я слушал записи и проходил курсы по управлению))
+
+In no time, I had 95 people working for me, and I was in charge of six countries.((В мгновение ока у меня работало 95 человек, и я отвечал за шесть стран.)) The amount of money I was earning was more than I had ever expected.((Сумма денег, которую я зарабатывал, была больше, чем я когда-либо ожидал.))
+
+---
+
+In Real Estate Development((В сфере развития недвижимости)) I applied the same principles:((Я применил те же принципы:))
+
+• I read all the books, articles, and magazines I could find((• Я прочитал все книги, статьи и журналы, которые мог найти))
+
+• I talked to other people who were successful in real estate development((• Я разговаривал с другими людьми, которые были успешны в развитии недвижимости))
+
+• I attended lectures given by experts in real estate((• Я посещал лекции экспертов в сфере недвижимости))
+
+• I took courses and got a real estate license((• Я проходил курсы и получил лицензию на недвижимость))
+
+Over the next few years, I bought, developed, leased, sold, and otherwise disposed of more than $50 million worth of real estate.((В течение следующих нескольких лет я купил, развил, сдал в аренду, продал и иным образом распорядился недвижимостью на сумму более 50 миллионов долларов.))
+
+--
+
+I moved from a rented apartment to a condominium, to a home, to an even bigger home.((Я переехал из съемной квартиры в кондоминиум, затем в дом, затем в ещё больший дом.)) I went from driving an old car to a new car and then to a new Mercedes.((Я перешел от вождения старой машины к новой, а затем к новому Мерседесу.)) I went from traveling by car and staying with friends to traveling by jet and staying in the best hotels.((Я перешел от путешествий на машине и остановок у друзей к путешествиям на реактивных самолетах и проживанию в лучших отелях.))`
+      },
+      {
+        title: `We already mentioned the Key Principle : ((Мы уже упоминали ключевой принцип :))`,
+        content: `The great breakthrough in your life comes when you realize that you can learn anything you need to learn to accomplish any goal that you can set for yourself. ((Великий прорыв в вашей жизни наступает, когда вы осознаёте, что можете научиться всему, что вам нужно, чтобы достичь любой цели, которую вы перед собой ставите.))
+
+Wow! ((Вау!))
+
+<b>This means that there are no limits on what you can be, have, or do.</b> ((Это означает, что нет никаких ограничений на то, кем вы можете быть, что иметь и что делать.))
+
+All you have to do is: ((Всё, что вам нужно сделать, это:))
+
+1. Decide what you want. ((1. Решить, чего вы хотите.))
+
+2. Decide what you have to learn and be able to do to achieve it. ((2. Решить, чему вам нужно научиться и что уметь делать, чтобы достичь этого.))
+
+3. Then get busy. ((3. Затем приступить к делу.))
+
+It may take you a week or a month or a year, but your success is inevitable / инЭви тэбл / using this simple approach. ((Это может занять неделю, месяц или год, но ваш успех неизбежен при использовании этого простого подхода.))`
+      },
+      {
+        title: `The end of Part 1`,
+        content: `Questions to discuss :
+
+        -- Who are top successful people in your field of work?
+        -- Did you watch the interviews with those people?
+        -- Do you have goals to achieve this year? What are they? (any goals at all - not only connected with the work, maybe sport goals, relationships, habits, dreams, desires, share anything that comes to your mind)
+        -- Choose one of the goals that you mentioned and answer: "What do I need to learn to achieve my goal?"
+        `,
+      },
+    ]
+  },
   acceleratedLearningInAction1: {
     mainTitleOfTheText: "THE LEARNING REVOLUTION 1",
     author: "(это не ИИ) -> this is one of Vincent's favorite books. Часть первая.",

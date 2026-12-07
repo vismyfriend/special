@@ -21,6 +21,25 @@ const sortingWordsData = {
       { id: 12, eng: '🍇 grapes', ru: 'виноград', correctColumn: 'berry' }
     ]
   },
+  devSet: {
+    columns: [
+      { id: 'fruit', title: 'fruits' },
+      { id: 'vegetable', title: 'veggies' },
+      { id: 'berry', title: 'berries' }
+    ],
+    items: [
+      { id: 1, eng: '🍉 watermelon', ru: 'арбузик', correctColumn: 'berry' },
+      { id: 2, eng: '🍈 melon', ru: 'дынька', correctColumn: 'fruit' },
+      { id: 3, eng: '🍅 tomato', ru: 'помидорка', correctColumn: 'fruit' },
+      { id: 4, eng: '🧅 onion', ru: 'лучок', correctColumn: 'vegetable' },
+      { id: 5, eng: '🍐 pear', ru: 'груша', correctColumn: 'fruit' },
+      { id: 6, eng: '🎃 pumpkin', ru: 'тыква', correctColumn: 'vegetable' },
+      { id: 8, eng: '🥕 carrot', ru: 'морковка', correctColumn: 'vegetable' },
+      { id: 9, eng: '🍌 banana', ru: 'банан', correctColumn: 'fruit' },
+      { id: 11, eng: '🥒 cucumber', ru: 'огурчик', correctColumn: 'vegetable' },
+      { id: 12, eng: '🍇 grapes', ru: 'виноград', correctColumn: 'berry' }
+    ]
+  },
 
   amIsAre0: {
 

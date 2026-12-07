@@ -1,4 +1,58 @@
 const shortPicturesData = {
+  devSet: [
+    // Изображение
+    {
+      taskPicture: new URL("../assets/images/testPic1.png", import.meta.url).href,
+      eng: "horse",
+      rus: "лошадь",
+      hint: "хорс"
+    },
+    // Эмодзи
+    {
+      taskPicture: "🐱",
+      eng: "cat",
+      rus: "кот",
+      hint: "/кэт/",
+
+    },
+    // Текст
+    {
+      taskPicture: "A baby dog",
+      eng: "puppy",
+      rus: "щенок"
+    },
+    // Квиз-вопрос
+    {
+      taskPicture: "What do you call a baby cat?",
+      eng: "kitten",
+      rus: "котёнок"
+    },
+    // мультивыбор
+    {
+      taskPicture: new URL("../assets/images/testPic1.png", import.meta.url).href,
+      eng: null,
+      rus: null,
+      multipleChoice: "in, on, under*, above"
+    },
+    {
+      taskPicture: new URL("../assets/images/testPic1.png", import.meta.url).href,
+      eng: "kitten",
+      rus: "котёнок",
+      multipleChoice: "in, on, under*, above"
+    },
+    {
+      taskPicture: "Where is the cat?", // или URL изображения
+      eng: null,
+      rus: null,
+      multipleChoice: "in*, on*, under, above, nowhere"
+    },
+    {
+      taskPicture: "Where is the cat?", // или URL изображения
+      eng: "kitten",
+      rus: "котёнок",
+      multipleChoice: "in*, on*, under, above"
+    }
+  ],
   testQuicklyData: [
     // Изображение
     {

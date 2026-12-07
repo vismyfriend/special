@@ -254,7 +254,7 @@ const cursorStudioLayoutRoutes = [
     component: () => import('layouts/cursors/CursorStudio.vue'),
     children: [
       {
-        path: 'test',
+        path: 'test1',
         component: () => import('src/components/TestPageDev.vue')
       },
       {
@@ -275,7 +275,7 @@ const differentRoutes = [
 
   // Компоненты с лэйаутом только фона разного по дням- он первый родитель
   {
-    path: '/OnlyBackground',
+    path: '/SpecialBackground',
     component: () => import('src/layouts/SpecialBackground.vue'),
     meta: { showDevPanel: false },        // ← включить/выключить панель на всех компонентах
     children: [
@@ -308,7 +308,7 @@ const differentRoutes = [
           },
           {
             path: 'test2', component: () => import('src/components/TestPageDev.vue'),
-            meta: { blur: false },         // ← blur выключен / нет размытия фона
+            meta: { showDevPanel: false, blur: false },         // ← blur выключен / нет размытия фона
           },
           {
             path: 'see-all-sets-of-words/:missionName/twoDecks_BG_C',
@@ -330,13 +330,27 @@ const differentRoutes = [
               blur: true,
               showDevPanel: false
             },
+
             children: [
+              { path: 'sas', component: () => import('pages/SeeAllSetsOfWords.vue') },
               {
                 path: ':missionName',
                 component: () => import('src/layouts/GameLayout.vue'),
                 children: [
-                  {path: '', component: () => import('src/pages/ChooseGame.vue')},
+                  {path: 'cg1', component: () => import('src/pages/ChooseGameNoFrame.vue')},
 
+                  {
+                    path: 'find-pairs-hard',
+                    component: () => import('src/components/GameFindPairsHard.vue')
+                  },
+                  {
+                    path: 'wordSearch',
+                    component: () => import('src/components/GameWordSearch.vue'),
+                  },
+                  {
+                    path: 'nfs',
+                    component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
+                  },
                 ]
               },
               // Редактор — БЕЗ планшета (на всю ширину)
@@ -352,13 +366,10 @@ const differentRoutes = [
                   cursor: 'ring',
                 },
                 children: [
+                  { path: 'sas', component: () => import('pages/SeeAllSetsOfWords.vue') },
                   {
                     path: 'specialAirplane',
                     component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
-                  },
-                  {
-                    path: 'circle',
-                    component: () => import('src/components/GameWorldCircle/GameWorldCircle.vue'),
                   },
                   {
                     path: 'connectLine',
@@ -371,6 +382,30 @@ const differentRoutes = [
                   {
                     path: 'cardsTest',
                     component: () => import('src/components/Game52Cards.vue')
+                  },
+                  {
+                    path: ':missionName',
+                    children: [
+                      { path: 'cg2', component: () => import('src/pages/ChooseGame.vue') },
+                      { path: 'cg3', component: () => import('src/pages/ChooseGameNoFrame.vue') },
+
+                      {
+                        path: 'find-pairs-hard',
+                        component: () => import('src/components/GameFindPairsHard.vue')
+                      },
+                      {
+                        path: 'wordSearch',
+                        component: () => import('src/components/GameWordSearch.vue'),
+                      },
+                      {
+                        path: 'nfs',
+                        component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
+                      },
+                      {
+                        path: 'circle',
+                        component: () => import('src/components/GameWorldCircle/GameWorldCircle.vue')
+                      },
+                    ]
                   },
                 ],
               },
@@ -623,12 +658,6 @@ const differentRoutes = [
                 path: 'gameDresser',
                 component: () => import('src/components/GameDresser.vue')
               },
-              // 🆕 круговой кроссворд (барабан букв + кроссворд)
-              // {
-              //   path: 'world-circle',
-              //   component: () => import('src/components/GameWorldCircle/GameWorldCircle.vue')
-              // },
-
 
             ]
 
@@ -792,10 +821,6 @@ const differentRoutes = [
           {
             path: '/see-all-sets-of-words/:missionName/whack',
             component: () => import('src/pages/whackAnEmoji.vue')
-          },
-          {
-            path: '/see-all-sets-of-words/:missionName/circle',
-            component: () => import('src/components/GameWorldCircle/GameWorldCircle.vue')
           },
           {
             path: '/see-all-sets-of-words/:missionName/dialSafe',

@@ -1,4 +1,18 @@
 const pdfPagesData = {
+  devSet: {
+    pdfUrl: new URL('../assets/pdfPages/work_vocab.pdf', import.meta.url).href,
+    tasks: [
+      {
+        taskID: "simple_questions",
+        taskDescription: "Ответьте на вопросы по странице 1",
+        questions: [
+          "1. Какое прилагательное описывает скучную работу?",
+          "2. Как называется работа, которая приносит удовлетворение?",
+          "3. Что означает 'demanding job'?"
+        ]
+      }
+    ]
+  },
   testQuicklyData: {
     pdfUrl: new URL('../assets/pdfPages/work_vocab.pdf', import.meta.url).href,
     tasks: [

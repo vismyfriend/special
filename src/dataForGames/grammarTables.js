@@ -1,6 +1,85 @@
 // Все грамматические таблицы в одном месте
 
 export const grammarTables = {
+  'devSet': {
+    id: 'to-be',
+    title: 'сдать на зачёт',
+    description: 'Вспомогательный глагол',
+    countdownTime: 55000,
+    tableConfig: {
+      rows: [
+        {
+          cells: [
+            { content: 'Name', classes: 'notes-label', rowspan: 1 },
+            { content: 'Невидимка<br>"Ар Эм Из"<br> Are Am Is', classes: 'case-title', isBlurred: true, colspan: 3 }
+          ]
+        },
+        {
+          cells: [
+            { content: 'Rule', classes: 'evidence-tag', rowspan: 1 },
+            { content: `<div class="note-line">Мы используем Are, am, is когда <u>нет обычного глагола</u> (когда нет повседневного действия, например: спать, есть, пить, улыбаться...) <br><br> <u>Арамис</u> нужен <u>для описания</u> - например: Картина красивая, Горы большие, Я умный</div>`, classes: 'rules', isBlurred: true, colspan: 3 }
+          ]
+        },
+        {
+          cells: [
+            { content: 'hints', classes: 'evidence-tag green' },
+            { content: 'Их называют невидимки потому что в русском переводе их не видно <br><br>&nbsp&nbsp&nbsp&nbsp<u>they</u> are <u>invisible</u><br><br>&nbsp&nbsp&nbsp&nbsp&nbsp<u>они</u>&nbsp&nbsp<u>невидимые</u> ', classes: 'notes', colspan: 3, isBlurred: true }
+          ]
+        },
+
+        {
+          cells: [
+            { content: 'who?', classes: 'suspect', isBlurred: true, rowspan: 4 }
+          ]
+        },
+        {
+          cells: [
+            { content: 'I', classes: 'verb' },
+            { content: 'AM', classes: 'verb-alias' },
+            { content: 'invisible', classes: 'verb' },
+          ]
+        },
+        {
+          cells: [
+            { content: 'You <br> We <br> They', classes: 'verb' },
+            { content: 'ARE', classes: 'verb-alias' },
+            { content: 'invisible', classes: 'verb' },
+          ]
+        },
+        {
+          cells: [
+            { content: 'It <br> He <br> She', classes: 'verb' },
+            { content: 'IS', classes: 'verb-alias' },
+            { content: 'invisible', classes: 'verb' },
+
+          ]
+        },
+        {
+          cells: [
+            { content: 'Remem <br>-ber', classes: ['notes-label', 'vertical-text'] },
+            { content: `
+              <div class="note-line">&nbsp;</div>
+              <div class="note-line">&nbsp;Порядок слов в английском</div>
+              <div class="note-line">&nbsp;</div>
+              <div class="note-line">&nbsp; <u>кто</u> + <u>глагол</u> + <u>остальное</u> </div>
+
+              <div class="note-line"> \u00A0</div>
+            `, classes: 'notes', isBlurred: true, colspan: 3 }
+          ]
+        },
+
+        {
+          cells: [
+            { content: 'E.g.', classes: 'notes-label' },
+            { content: `
+              <div class="note-line">/ эгзамплз / examples примеры</div>
+              <div class="note-line"> Это круто. Умный я! Тупой он.</div>
+            `, classes: ['verb-alias','notes-label'], isBlurred: true, colspan: 3 }
+          ]
+        }
+      ]
+    }
+  },
   'to-be': {
     id: 'to-be',
     title: 'сдать на зачёт',

@@ -206,7 +206,7 @@ onBeforeUnmount(() => { stopGame() })
 <style scoped>
 .airplane-game {
   max-width: 900px;
-  margin: 40px auto;
+  margin: auto;
   padding: 20px;
   font-family: system-ui, sans-serif;
   background: #ffffff;

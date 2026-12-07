@@ -1,5 +1,26 @@
 const definitionsData = {
 
+  devSet: [
+    {
+      id: 1,
+      eng: "Eng : This is English info from devSet. - This character is a specific type of undead creature(создание, существо) that is bound in wrappings (пелена) and originates from ancient Egyptian lore. It is often discovered in a cursed tomb.",
+      ru: "RU : Это информация из devSet на русском - Это мифическое существо претерпевает превращение из человека в свирепое, животноподобное создание во время полнолуния. Перемена часто бывает болезненной и непроизвольной.",
+      ans: " ANSWER : Zombie"
+    },
+    {
+      id: 2,
+      eng: "This mythical character undergoes (претерпевает) a transformation from a human into a fearsome, animal-like creature(создание, существо) during a full moon. The change is often painful and involuntary (непроизвольный).",
+      ru: "Это мифическое существо претерпевает превращение из человека в свирепое, животноподобное создание во время полнолуния. Перемена часто бывает болезненной и непроизвольной.",
+      ans: "Werewolf"
+    },
+    {
+      id: 3,
+      eng: "This character is a specific type of undead creature(создание, существо) that is bound in wrappings (пелена) and originates from ancient Egyptian lore. It is often discovered in a cursed tomb.",
+      ru: "Этот персонаж — особый вид нежити, завёрнутый в погребальные пелена и берущий начало из древнеегипетского фольклора. Его часто находят в проклятой гробнице.",
+      ans: "Mummy"
+    },
+  ],
+
   halloweenCharactersDefinitions: [
     {
       id: 1,

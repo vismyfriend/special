@@ -26,7 +26,7 @@
 
     <div class="game-container">
       <div class="wordCard main-word pulsing" ref="leftWord">
-        {{ currentWord.ru }}
+        {{ direction === 'ru-en' ? currentWord.ru : currentWord.eng }}
       </div>
       <div class="answers-container">
         <div
@@ -36,17 +36,17 @@
         >
           <div
             class="wordCard"
-            @click="checkAnswer(answer.eng, index)"
+            @click="checkAnswer(answer[answerKey], index)"
             :ref="el => answerRefs[index] = el"
             :class="{
-      active: selectedAnswer === answer.eng && !isCorrect,
-      correct: isCorrect && selectedAnswer === answer.eng,
-      fade: isFading[index]
-    }"
+    active: selectedAnswer === answer[answerKey] && !isCorrect,
+    correct: isCorrect && selectedAnswer === answer[answerKey],
+    fade: isFading[index]
+  }"
             :style="{ opacity: isFading[index] ? 0 : 1 }"
           >
             <div>
-              <div class="textOnCard">{{ answer.eng }}</div>
+              <div class="textOnCard">{{ answer[answerKey] }}</div>
               <div v-if="answer.hint" class="hint">{{ answer.hint }}</div>
             </div>
           </div>
@@ -66,9 +66,20 @@
 
     <!-- КОНТЕЙНЕР С КАРТИНКОЙ И КНОПКОЙ -->
     <div class="image-container">
-    <img src="../assets/images/wiresPic.png" alt="Wire Cutter" class="cutter-image" />
-    <button class="action-button" @click="handleButtonClick">Режь правильный провод!! <br>🧨 Обезвредь бомбу 🧨</button>
-  </div>
+      <img src="../assets/images/wiresPic.png" alt="Wire Cutter" class="cutter-image" />
+      <div class="action-row">
+        <button class="action-button" @click="handleButtonClick">
+          Режь правильный провод!! <br>🧨 Обезвредь бомбу 🧨
+        </button>
+        <button
+          class="direction-button"
+          @click="toggleDirection"
+          :title="direction === 'ru-en' ? 'Сейчас: RU → ENG' : 'Сейчас: ENG → RU'"
+        >
+          {{ direction === 'ru-en' ? 'Ru' : 'Eng' }}
+        </button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -109,6 +120,36 @@ const totalInitialWords = 12; // Стандартное количество с�
 const allQuestions = ref([]); // Все вопросы (изначальные + ошибочные)
 
 const progressWidth = computed(() => `${progressPercentage.value}%`);
+
+
+const direction = ref('ru-en'); // 'ru-en' | 'en-ru'
+const answerKey = computed(() => direction.value === 'ru-en' ? 'eng' : 'ru');
+
+const toggleDirection = () => {
+  direction.value = direction.value === 'ru-en' ? 'en-ru' : 'ru-en';
+  restartGame();
+};
+
+const restartGame = () => {
+  mistakes = 0;
+  failedWords.value = [];
+  matchedPairs.value = 0;
+  progressPercentage.value = 0;
+  selectedAnswer.value = null;
+  isCorrect.value = false;
+  errorTexts.value = [];
+  positiveTexts.value = [];
+  currentQuestionIndex.value = 0;
+
+  shuffledData = shuffle([...currentGameData.value]).slice(0, 12);
+  initialTotalQuestions.value = shuffledData.length;
+  totalQuestions.value = initialTotalQuestions.value;
+  allQuestions.value = [...shuffledData];
+  firstTryCorrect.value = Array(allQuestions.value.length).fill(null);
+  startTime = Date.now();
+
+  loadQuestion();
+};
 
 
 const handleButtonClick = () => {
@@ -214,16 +255,14 @@ const shuffle = (array) => array.sort(() => Math.random() - 0.5);
 
 const generateAnswers = (correctAnswer) => {
   const allItems = currentGameData.value;
-  const correctItem = allItems.find(item => item.eng === correctAnswer);
+  const key = answerKey.value; // 'eng' | 'ru'
 
-  // Фильтруем и перемешиваем неправильные варианты
-  const otherItems = allItems.filter(item => item.eng !== correctAnswer);
-  const shuffledOthers = shuffle([...otherItems]); // ← Важно: перемешиваем!
+  const correctItem = allItems.find(item => item[key] === correctAnswer);
+  const otherItems = allItems.filter(item => item[key] !== correctAnswer);
+  const shuffledOthers = shuffle([...otherItems]);
 
-  // Берем первые 3 из перемешанного массива
   const randomIncorrect = shuffledOthers.slice(0, 3);
 
-  // Собираем все варианты и перемешиваем их
   return shuffle([...randomIncorrect, correctItem]);
 };
 
@@ -243,7 +282,7 @@ const loadQuestion = async () => {
   const wordData = allQuestions.value[currentQuestionIndex.value];
   currentWord.value = wordData;
 
-  const correctAnswer = wordData.eng;
+  const correctAnswer = wordData[answerKey.value];
   answers.value = generateAnswers(correctAnswer);
   selectedAnswer.value = null;
   isCorrect.value = false;
@@ -258,7 +297,7 @@ let mistakes = 0;
 
 const checkAnswer = (answer, index) => {
   selectedAnswer.value = answer;
-  const correctAnswer = currentWord.value.eng;
+  const correctAnswer = currentWord.value[answerKey.value];
   isCorrect.value = (answer === correctAnswer);
 
   // Проверяем, был ли это первый ответ на текущий вопрос
@@ -404,15 +443,8 @@ onMounted(async () => {
     console.warn('Слова не загрузились:', currentMission.value, error.value);
     return;
   }
+  restartGame();
 
-  console.log(currentMission.value);
-  shuffledData = shuffle([...currentGameData.value]).slice(0, 12);
-  initialTotalQuestions.value = shuffledData.length;
-  totalQuestions.value = initialTotalQuestions.value;
-  allQuestions.value = [...shuffledData];
-  startTime = Date.now();
-  loadQuestion();
-  firstTryCorrect.value = Array(allQuestions.value.length).fill(null);
 });
 </script>
 
@@ -451,6 +483,7 @@ onMounted(async () => {
 }
 .game-visual-wrapper {
   position: relative;
+
 }
 
 .lines-overlay {
@@ -619,7 +652,15 @@ line-height: 0.9;
   height: auto;
   transform: translate(-48px, -74px); // Смещение влево и вверх
 }
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transform: translateY(-74px); // чтобы осталось на месте, как раньше кнопка
+}
+
 .action-button {
+  // убираем transform: translateY(-74px); — теперь сдвиг у .action-row
   background-color: #ff4444;
   color: white;
   border: none;
@@ -630,12 +671,30 @@ line-height: 0.9;
   cursor: none;
   transition: background-color 0.3s ease;
 
-  transform: translateY(-74px); // сдвиг кнопки вверх, к картинке
-
   &:hover {
     background-color: #cc0000;
   }
+}
 
+.direction-button {
+  background-color: #b95bf8;
+  color: #212529;
+  border: 2px solid #ced4da;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: none;
+  transition: all 0.2s ease;
+  font-family: inherit;
+
+  &:hover {
+    background-color: #76b7f8;
+    border-color: #495057;
+    transform: scale(1.05);
+  }
 }
 @keyframes pulse-border {
   0% {
@@ -702,5 +761,6 @@ line-height: 0.9;
 }
 .marginTop75 {
   margin-top: 75px;
+
 }
 </style>

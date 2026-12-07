@@ -2,6 +2,13 @@
 // ^\s*$\n
 const shortWordsData = {
 
+  devSet: [
+    { id: 1, eng: "English", ru: "Английский", hint: "/Инглиш/", taskPicture: new URL("../assets/images/testPic1.png", import.meta.url).href,},
+    { id: 2, eng: "London", ru: "Лондон", hint: "/лАндан/"},
+    { id: 3, eng: "Capital'?!.,;", ru: "Столица", hint: "/ кЭпитал /" },
+    { id: 4, ru: "Special", eng: "Особенный", hint: "/ спЭшл /" },
+  ],
+
   testQuicklyData: [
     { id: 1, eng: "English", ru: "Английский", hint: "/Инглиш/", taskPicture: new URL("../assets/images/testPic1.png", import.meta.url).href,},
     { id: 2, eng: "London", ru: "Лондон", hint: "/лАндан/"},
@@ -84,6 +91,12 @@ const shortWordsData = {
     },
     {
       id: 13,
+      eng: "Four iPhones fought four Androids",
+      ru: "Четыре Айфона сражались с 4 андройдами",
+      hint: "/ гуд блад бэд блад /",
+    },
+    {
+      id: 14,
       eng: "Good blood, bad blood (3 times)",
       ru: "Хорошая кровь, плохая кровь (3 раза)",
       hint: "/ гуд блад бэд блад /",

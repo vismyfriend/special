@@ -21,7 +21,7 @@ export const allGamesAndSetsOfWordsList =
     },
     {
       type: "hardcodedLink",
-      path: "/MixOfLayouts/specialHeader/tablet/circle",
+      path: "/MixOfLayouts/specialHeader/tablet/dev/circle",
       missionVisibleName: "circle",
       missionDescription: "circle",
       id: 1001,

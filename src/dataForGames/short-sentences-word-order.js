@@ -1,5 +1,10 @@
 const shortSentencesWordOrderData = {
 
+  devSet: [
+    { eng: "I love English", ru: "Я люблю английский"},
+    { eng: "Do I love English?", ru: "Я люблю английский?"},
+    { eng: "Why do I love English?", ru: "Почему я люблю английский"},
+  ],
   testQuicklyData: [
     { eng: "I love English", ru: "Я люблю английский"},
     { eng: "Do I love English?", ru: "Я люблю английский?"},
