@@ -9,6 +9,17 @@ const noLayoutRoutes = [
     component: () => import('src/components/TestPageDev.vue')
   },
   {
+    path: '/tablet',
+    component: () => import('src/layouts/TabletLayout.vue'),
+    meta: {device: 'tablet', deviceButtons: true, transparentDevice: false},
+    children: [
+      {
+        path: 'test',
+        component: () => import('src/components/TestPageDev.vue')
+      },
+    ]
+  },
+  {
     path: '/previews',
     component: () => import('components/previewMaker/SeeAllPreviews.vue')
   },
@@ -16,6 +27,7 @@ const noLayoutRoutes = [
     path: '/previews1/:missionName?',
     component: () => import('components/previewMaker/SeeAllPreviews.vue'),
     props: true,
+    // c пропсами покажет все доступные игры для данного набора, например localhost:9000/#/previews1/devSet
   },
   // это старый менеджер звуков
   {
@@ -334,6 +346,10 @@ const differentRoutes = [
             children: [
               { path: 'sas', component: () => import('pages/SeeAllSetsOfWords.vue') },
               {
+                path: 'pixelArt',
+                component: () => import('pages/PixelArtEditor.vue')
+              },
+              {
                 path: ':missionName',
                 component: () => import('src/layouts/GameLayout.vue'),
                 children: [
@@ -344,6 +360,16 @@ const differentRoutes = [
                     component: () => import('src/components/GameFindPairsHard.vue')
                   },
                   {
+                    path: 'print-all-words2',
+                    component: () => import('components/GameHWNotebook.vue'),
+                      meta: { cursor: {
+                          type: 'flashlight',
+                          memory: 'fade',
+                          seconds: 5,
+                        },
+                      }
+                  },
+                  {
                     path: 'wordSearch',
                     component: () => import('src/components/GameWordSearch.vue'),
                   },
@@ -352,6 +378,7 @@ const differentRoutes = [
                     component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
                   },
                   {
+                    //localhost:9000/special/#/MixOfLayouts/specialHeader/devSet/lockPicking1
                     path: 'lockPicking1',
                     component: () => import('src/components/GamePickLock.vue'),
                   },
@@ -368,6 +395,7 @@ const differentRoutes = [
                 meta: {
                   // cursor: { type: 'magic', preset: 'forest' },
                   cursor: 'ring',
+                  device: 'tablet', deviceButtons: false
                 },
                 children: [
                   { path: 'sas', component: () => import('pages/SeeAllSetsOfWords.vue') },
@@ -391,6 +419,7 @@ const differentRoutes = [
                     path: ':missionName',
                     children: [
                       { path: 'cg2', component: () => import('src/pages/ChooseGame.vue') },
+
                       { path: 'cg3', component: () => import('src/pages/ChooseGameNoFrame.vue') },
 
                       {
@@ -398,8 +427,23 @@ const differentRoutes = [
                         component: () => import('src/components/GameFindPairsHard.vue')
                       },
                       {
+                        path: 'find-pairs-hard2',
+                        component: () => import('src/components/GameFindPairsHard.vue'),
+                        //localhost:9000/special/#/MixOfLayouts/specialHeader/tablet/devSet/find-pairs-hard2
+                      },
+
+                      {
                         path: 'lockPicking2',
                         component: () => import('src/components/GamePickLock.vue'),
+                        alias: '/:missionName/lockPicking2', // алиас это короткий путь для строки браузера вместо длинного
+                        //localhost:9000/special/#/MixOfLayouts/specialHeader/tablet/devSet/lockPicking2
+                        meta: {
+                          transparentDevice: false,
+                          device: 'tablet',
+                          deviceButtons: true
+                        },
+
+
                       },
                       {
                         path: 'wordSearch',
@@ -544,6 +588,7 @@ const differentRoutes = [
                 component: () => import('src/components/GameDarts.vue')
               },
               {
+                //localhost:9000/special/#/see-all-sets-of-words/monsterManeskin/lockPicking3
                 path: 'lockPicking3',
                 component: () => import('src/components/GamePickLock.vue'),
               },
@@ -708,7 +753,8 @@ const differentRoutes = [
 
   {
     path: '/special',
-    component: () => import('src/layouts/TestingLayout.vue'),
+    // двоилось из-за этого
+    // component: () => import('src/layouts/TestingLayout.vue'),
     children: [
       {
         path: 'tablet',
@@ -856,6 +902,7 @@ const differentRoutes = [
             component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
           },
           {
+            //localhost:9000/#/see-all-sets-of-words/monsterManeskin/lockPicking4
             path: '/see-all-sets-of-words/:missionName/lockPicking4',
             component: () => import('src/components/GamePickLock.vue'),
           },

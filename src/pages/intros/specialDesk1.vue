@@ -16,9 +16,9 @@
 
     <!-- Кнопка Start по центру -->
     <div class="start-wrapper" :class="{ hidden: isModalOpen }">
-<!--      <button class="start-btn" @click="openModal">-->
-<!--        hi, Vincent !-->
-<!--      </button>  -->
+      <button class="start-btn" @click="openModal">
+        open Finder !
+      </button>
       <button class="start-btn" @click="goTo">
         hi, Vincent !
       </button>

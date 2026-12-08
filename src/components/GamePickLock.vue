@@ -462,8 +462,7 @@ onBeforeUnmount(() => { console.log('[onBeforeUnmount]'); loadVersion++; clearTi
   --ink: #ded9be; --muted: #8c9487; --gold: #cbb278;
   box-sizing: border-box;
   min-height: 780px;
-  margin-top: 75px;
-  padding: 46px 28px 28px;
+  padding: 2px 12px 12px;
   color: var(--ink);
   background: radial-gradient(ellipse at 50% 43%, #35423955, transparent 56%), linear-gradient(100deg, #101a19, #17221e 48%, #0b1414);
   font-family: 'Trebuchet MS', sans-serif;
@@ -543,7 +542,7 @@ h1 { font-family: Special_f1, serif; font-size: clamp(28px, 4vw, 42px); font-wei
   text-shadow: 0 1px #ffedb877;
   overflow: hidden;
   overflow-wrap: anywhere;
-  padding: 4px 2px;
+  padding: 15px 1px 1px 1px;
   line-height: 1.25;
 }
 .pin-collar { position: absolute; bottom: 5%; left: -9%; width: 118%; height: 5%; background: linear-gradient(#edcf90, #87612c, #ddb36b); border: 1px solid #5a4625; }

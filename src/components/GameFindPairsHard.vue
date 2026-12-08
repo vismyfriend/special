@@ -5,7 +5,6 @@
       <div class="progress-text" v-if="matchedPairs > 0">{{ progressPercentage }}%</div>
     </div>
 
-<!--    <div class="shift-button" @click="shiftCards">↻ Показать другие</div>-->
 
     <div class="row" v-if="currentGameData">
       <div class="col">
@@ -44,10 +43,6 @@
         </div>
       </div>
     </div>
-<!--    <div class="image-container">-->
-<!--      <img src="../assets/images/wiresPic.png" alt="Wire Cutter" class="cutter-image" />-->
-<!--      <button class="action-button" @click="handleButtonClick">Режь правильный провод!!!</button>-->
-<!--    </div>-->
   </div>
 </template>
 
@@ -56,7 +51,7 @@
 import { useRouter, useRoute } from 'vue-router';
 import shortWordsData from '../dataForGames/short-words-data';
 import { ref, onMounted, computed, watch } from 'vue';
-import {useGameStore} from "stores/example-store";
+import { useGameStore } from "stores/example-store";
 
 import { whatGameDataToUse } from '../composables/whatGameDataToUse';
 const { loadWords, error } = whatGameDataToUse();
@@ -361,53 +356,6 @@ onMounted(async () => {
   font-weight: bold;
 }
 
-.shift-button {
-  margin: 10px auto 20px auto;
-  padding: 8px 20px;
-  background-color: #444;
-  color: white;
-  border: none;
-  border-radius: 14px;
-  cursor: pointer;
-  text-align: center;
-  width: max-content;
-  transition: background-color 0.3s ease;
-}
-
-.shift-button:hover {
-  background-color: #666;
-}
-.image-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 20px;
-}
-
-.cutter-image {
-  width: 300px;
-  height: auto;
-  transform: translate(-48px, -74px); // Смещение влево и вверх
-}
-.action-button {
-  background-color: #ff4444;
-  color: white;
-  border: none;
-  border-radius: 12px;
-  padding: 10px 20px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-
-  transform: translateY(-74px); // сдвиг кнопки вверх, к картинке
-
-  &:hover {
-    background-color: #cc0000;
-  }
-
-}
-
 @keyframes pulse-border {
   0% {
     box-shadow: 0 0 0 0 rgba(233, 14, 14, 0.6);
@@ -425,5 +373,40 @@ onMounted(async () => {
   border-color: red !important;
   z-index: 3;
 }
+@media (max-height: 650px) {
+  .game-wrapper {
+    padding: 10px 16px;
+  }
 
+  .row {
+    margin-top: 12px;
+    gap: 8px;
+  }
+
+  .col {
+    gap: 6px;
+  }
+
+  .wordCard {
+    height: 52px;
+    font-size: 14px;
+    line-height: 14px;
+    border-radius: 12px;
+    padding: 1px 4px;
+  }
+
+  .hint {
+    font-size: 12px;
+    padding: 2px 0;
+  }
+
+  .progress-container {
+    height: 14px;
+    margin-bottom: 10px;
+  }
+
+  .progress-text {
+    font-size: 11px;
+  }
+}
 </style>
