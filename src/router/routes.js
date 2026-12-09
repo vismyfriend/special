@@ -356,7 +356,20 @@ const differentRoutes = [
                 component: () => import('src/layouts/GameLayout.vue'),
                 children: [
                   {path: 'cg1', component: () => import('src/pages/ChooseGameNoFrame.vue')},
-
+                  // здесь редирект на короткую ссылку для пользователя вместо длинной
+                  // localhost:9000/#/MixOfLayouts/specialHeader/tablet/devSet/spell-ten
+                  // будет короткая
+                  // localhost:9000/#/mission/devSet/spell-ten
+                  {
+                    path: 'find-pairs-easy',
+                    redirect: (to) => `/mission/${to.params.missionName}/find-pairs-easy`,
+                  },
+                  {
+                    // здесь нет редиректа на короткую ссылку
+                    // localhost:9000/#/MixOfLayouts/specialHeader/devSet/find-pairs-easy1
+                    path: 'find-pairs-easy1',
+                    component: () => import('src/components/GameFindPairsWires.vue'),
+                  },
                   {
                     path: 'find-pairs-hard',
                     component: () => import('src/components/GameFindPairsHard.vue')
@@ -364,12 +377,12 @@ const differentRoutes = [
                   {
                     path: 'print-all-words2',
                     component: () => import('components/GameHWNotebook.vue'),
-                      meta: { cursor: {
-                          type: 'flashlight',
-                          memory: 'fade',
-                          seconds: 5,
-                        },
-                      }
+                    meta: { cursor: {
+                        type: 'flashlight',
+                        memory: 'fade',
+                        seconds: 5,
+                      },
+                    }
                   },
                   {
                     path: 'wordSearch',
@@ -446,13 +459,23 @@ const differentRoutes = [
                         },
                       },
                       {
-                        path: 'spell-ten',
+                        // здесь нет редиректа на короткую ссылку, поэтому можно по длинной с 1 единичкой вконце
+                        //localhost:9000/#/MixOfLayouts/specialHeader/tablet/devSet/spell-ten1
+                        path: 'spell-ten1',
                         component: () => import('components/GameSpellTen.vue'),
                         meta: {
                           transparentDevice: false,
                           device: 'tablet',
                           deviceButtons: true
                         },
+                      },
+                      // здесь редирект на короткую ссылку для пользователя вместо длинной
+                      // localhost:9000/#/MixOfLayouts/specialHeader/tablet/devSet/spell-ten
+                      // будет короткая
+                      // localhost:9000/#/mission/devSet/spell-ten
+                      {
+                        path: 'spell-ten',
+                        redirect: (to) => `/mission/${to.params.missionName}/spell-ten3`,
                       },
                       {
                         path: 'wordSearch',
@@ -682,6 +705,7 @@ const differentRoutes = [
                 component: () => import('src/components/GameSpelling.vue')
               },
               {
+                //localhost:9000/#/see-all-sets-of-words/devSet/spell-ten
                 path: 'spell-ten',
                 component: () => import('components/GameSpellTen.vue')
               },
@@ -890,7 +914,7 @@ const differentRoutes = [
             path: '/homework1',
             component: () => import('src/pages/CopyBook/HomeWork1.vue'),
           },
-                    // НОВЫЙ МАРШРУТ БЕЗ ЛЕЙАУТА
+          // НОВЫЙ МАРШРУТ БЕЗ ЛЕЙАУТА
           {
             path: '/direct-print/:missionName',
             component: () => import('src/components/GamePrintAllWordsNotebook.vue')
@@ -950,10 +974,90 @@ const differentRoutes = [
 ]
 
 
+function withBackgroundCursorHeaderTablet(children) {
+  return [
+    {
+      path: '/mission/:missionName',
+      component: () => import('src/layouts/SpecialBackground.vue'),
+      meta: { showDevPanel: false },
+      children: [
+        {
+          path: '',
+          component: () => import('layouts/cursors/CursorStudio.vue'),
+          meta: { cursorStudio: { scene: false }, showDevPanel: false },
+          children: [
+            {
+              path: '',
+              component: () => import('layouts/specialHeaderLayout.vue'),
+              meta: { blur: true, showDevPanel: false },
+              children: [
+                {
+                  path: '',
+                  component: () => import('src/layouts/TabletLayout.vue'),
+                  meta: { device: 'tablet', deviceButtons: true },
+                  children,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]
+}
+
+const shortRoutesBackgroundCursorHeaderTablet = withBackgroundCursorHeaderTablet([
+  {
+    path: 'spell-ten',
+    component: () => import('components/GameSpellTen.vue'),
+    meta: { transparentDevice: false, device: 'tablet', deviceButtons: true },
+  },
+  // { path: 'wordSearch', component: ... },
+])
+
+function withBackgroundCursorHeader(children) {
+  return [
+    {
+      path: '/mission/:missionName',
+      component: () => import('src/layouts/SpecialBackground.vue'),
+      meta: { showDevPanel: false },
+      children: [
+        {
+          path: '',
+          component: () => import('layouts/cursors/CursorStudio.vue'),
+          meta: { cursorStudio: { scene: false }, showDevPanel: false },
+          children: [
+            {
+              path: '',
+              component: () => import('layouts/specialHeaderLayout.vue'),
+              meta: { blur: true, showDevPanel: false },
+              children, // ← игры кладём прямо сюда, без TabletLayout
+            },
+          ],
+        },
+      ],
+    },
+  ]
+}
+
+const shortRoutesBackgroundCursorHeader = withBackgroundCursorHeader([
+  {
+    path: 'find-pairs-easy',
+    component: () => import('src/components/GameFindPairsWires.vue'),
+  },
+])
+
 // этот должен быть всегда вконце маршрут
 const fallback = {
   path: '/:catchAll(.*)*', component: () => import('pages/ErrorNotFound.vue')
 }
 
-const routes = [...noLayoutRoutes, ...cursorStudioLayoutRoutes, ...differentRoutes, fallback]
+const routes = [
+  ...noLayoutRoutes,
+  ...shortRoutesBackgroundCursorHeaderTablet,
+  ...shortRoutesBackgroundCursorHeader,
+  ...cursorStudioLayoutRoutes,
+  ...differentRoutes,
+  fallback,
+]
 export default routes

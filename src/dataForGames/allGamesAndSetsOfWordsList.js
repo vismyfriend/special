@@ -3,6 +3,22 @@
 export const allGamesAndSetsOfWordsList =
   [
     {
+      type: "hardcodedLink",
+      path: "MixOfLayouts/specialHeader/devSet/find-pairs-easy1",
+      missionVisibleName: "длинная ссылка",
+      missionDescription: "длинная ссылка",
+      id: 1001,
+      active: true,
+    },
+    {
+      type: "hardcodedLink",
+      path: "/mission/devSet/find-pairs-easy",
+      missionVisibleName: "короткая ссылка",
+      missionDescription: "короткая ссылка",
+      id: 1001,
+      active: true,
+    },
+    {
       type: "hardcodedLink", //  не менять - тип для идентификации - захардкодена ссылка вутри проекта
       path: "/MixOfLayouts/specialHeader/tablet/connectLine?level=find_differences_7&difficulty=hard",
       missionVisibleName: "найди отличия",
