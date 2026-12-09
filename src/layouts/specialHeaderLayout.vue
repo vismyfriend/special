@@ -1,7 +1,7 @@
 <template>
 
 <!--  http://192.168.0.43:9000/special/  для просмотра с телефона-->
-  <div>
+  <div class="layout-root">
     <div
       v-if="showOverlay"
       class="overlay"
@@ -585,12 +585,32 @@ onMounted(async () => {
 
 </script>
 
+
+
 <style lang="scss" scoped>
+
+.layout-root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.content-below-header-wrapper {
+  flex: 1;
+  min-height: 0;              /* ключ: без этого будет скролл */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;      /* ← было center; теперь дети на всю ширину */
+  justify-content: center;   /* вертикальное центрирование остаётся */
+  overflow: auto;             /* если контент выше — скролл внутри, а не на странице */
+  box-sizing: border-box;
+}
 .content-wrapper {
   padding-top: 60px;   /* ← высота меню + отступ */
   min-height: 100vh;
   box-sizing: border-box;
 }
+
+
 .star-icons {
   display: inline-flex;
   gap: 1px;
@@ -683,7 +703,7 @@ onMounted(async () => {
 
 /* Стили меню */
 .top-menu-wrapper {
-  position: fixed;
+  position: sticky;
   top: 0;
   left: 0;
   right: 0;

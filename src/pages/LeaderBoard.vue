@@ -851,7 +851,7 @@ onMounted(async () => {
 /* Основные стили контейнера */
 .result {
   padding: 15px 5px;
-  background: linear-gradient(145deg, #0870b5, #4096d3);
+  //background: linear-gradient(145deg, #0870b5, #4096d3);
   color: white;
   border-radius: 15px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);

@@ -1635,7 +1635,7 @@ const goToChosenGame = (set) => {
   //    чтобы URL был читаемым. Данные всё равно загрузятся:
   //    whatGameDataToUse сам найдёт gsheet по missionVisibleName.
   const nameForUrl = set.type === 'gsheet'
-    ? (set.missionVisibleName || set.missionName)
+    ? (set.missionVisibleName || set.missionName).replace(/\s+/g, '_')
     : set.missionName;
 
   if (set.type === "hardcodedLink") {
@@ -1945,6 +1945,8 @@ onBeforeRouteLeave((to, from, next) => {
 </script>
 
 <style lang="scss" scoped>
+
+
 .blur {
   filter: blur(5px);
 }
@@ -2181,7 +2183,7 @@ onBeforeRouteLeave((to, from, next) => {
         #000000 150%
     );
   margin: 5px auto;
-  margin-top: 75px;
+
   border-radius: 2em;
   border: solid 5px #6a6a6a;
   box-shadow:
@@ -3814,6 +3816,12 @@ onBeforeRouteLeave((to, from, next) => {
   font-size: 0.75rem;
   color: #95a5a6;
   line-height: 1.2;
+}
+
+@media (max-width: 768px) {
+  #phoneFrame {
+    height: 555px;
+  }
 }
 </style>
 

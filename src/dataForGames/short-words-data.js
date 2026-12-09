@@ -66,6 +66,9 @@ const shortWordsData = {
     { id: 34, eng: "discussion", ru: "дискуссия, разговор", hint: "/ дискашэн /" },
     { id: 35, eng: "delayed", ru: "задержанный", hint: "/ дилэйд /" },
     { id: 36, eng: "why were you late?", ru: "почему вы опоздали?", hint: "/ уай вё ю лэйт /" },
+    { id: 37, eng: "schedule", ru: "расписание (график)", hint: "/ скеджул или шэдьюл /" },
+    { id: 38, eng: "selfdefence", ru: "самозащита", hint: "/ сэлфдифЭнс /" },
+    { id: 39, eng: "mechanism", ru: "механизм", hint: "/ ме ка низм /" },
   ],
 
   tongueTwisters: [

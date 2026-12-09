@@ -44,6 +44,14 @@ export const allGamesAndSetsOfWordsList =
       active: false,
     },
     {
+      missionVisibleName: "New Agent's dictionary",
+      missionDescription: "Google Sheets",
+      missionName: 'gsheet:12CuGQwlJbgrJIZAmDCwt-l6y6zEmhxyF1hhQKDV3EJE',
+      active: true,
+      lvl: 'lvlGsheets',
+      type: 'gsheet',
+    },
+    {
       missionVisibleName: "Улитка диктант",
       missionDescription: "a snail",
       missionName: 'gsheet:1DfstM9cBffsyCKmE2RxzWRq5rENDWhRd1aWAoB5O6XA',
@@ -63,6 +71,13 @@ export const allGamesAndSetsOfWordsList =
     {
       missionVisibleName: "Moon and Mohinder",
       missionDescription: "Настя и Егорчик",
+      missionName: 'gsheet:1UpSkzNc2Or07jlB0nrkcr9BpluR0vRWyaUfVCRZ3-Po',
+      active: true,
+      type: 'gsheet',
+    },
+    {
+      missionVisibleName: "Настя и Егорчик",
+      missionDescription: "Moon and Mohinder",
       missionName: 'gsheet:1UpSkzNc2Or07jlB0nrkcr9BpluR0vRWyaUfVCRZ3-Po',
       active: true,
       type: 'gsheet',
@@ -102,6 +117,14 @@ export const allGamesAndSetsOfWordsList =
       active: true,
       lvl: "lvl0",
       stars: '3'
+    },
+    {
+      type: "hardcodedLink", //  не менять - тип для идентификации - захардкодена ссылка вутри проекта
+      path: "/MixOfLayouts/specialHeader/heldUp/print-all-words2",
+      missionVisibleName: "I was held up",
+      missionDescription: "I am never late",
+      id: 1001,
+      active: true,
     },
     {
       type: "hardcodedLink", //  не менять - тип для идентификации - захардкодена ссылка вутри проекта
@@ -2800,9 +2823,9 @@ export const allGamesAndSetsOfWordsList =
     //   active: true
     // },
     {
-      missionName: "devModeNumbersFast",
-      missionVisibleName: "devModeNumbersFast",
-      missionDescription: "протестировать быстро",
+      missionName: "devSet",
+      missionVisibleName: "devSet",
+      missionDescription: "вумЫуе",
       id: 15,
       active: true
     },

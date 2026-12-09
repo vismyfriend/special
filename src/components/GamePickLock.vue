@@ -642,7 +642,7 @@ h1 { font-family: Special_f1, serif; font-size: clamp(28px, 4vw, 42px); font-wei
 
 /* Планшет и мобильный в портрете — пины длиннее, safe разведён, нижние блоки скрыты */
 @media (max-width: 1024px) and (orientation: portrait) {
-  .pick-lock { padding: 32px 18px 18px; min-height: 0; margin-top: 58px; }
+  .pick-lock { padding: 32px 18px 18px; min-height: 0; }
   .lock-scene { max-height: 78vh; }
 
   /* medieval: умеренно длиннее, основание не уезжает */
@@ -667,7 +667,7 @@ h1 { font-family: Special_f1, serif; font-size: clamp(28px, 4vw, 42px); font-wei
 
 /* Телефон портрет ≤ 700px */
 @media (max-width: 700px) and (orientation: portrait) {
-  .pick-lock { margin-top: 52px; padding: 20px 10px 14px; border-radius: 6px; }
+  .pick-lock { padding: 20px 10px 14px; border-radius: 6px; }
   .heading-row { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 6px; }
   h1 { font-size: clamp(20px, 6vw, 28px); line-height: 1.15; }
   .mission-header p { font-size: 12px; margin: 6px 0 14px; }
@@ -702,7 +702,7 @@ h1 { font-family: Special_f1, serif; font-size: clamp(28px, 4vw, 42px); font-wei
 
 /* Узкий телефон портрет ≤ 420px */
 @media (max-width: 420px) and (orientation: portrait) {
-  .pick-lock { margin-top: 48px; padding: 16px 6px 10px; }
+  .pick-lock { padding: 16px 6px 10px; }
   h1 { font-size: clamp(18px, 7vw, 24px); }
   .lock-scene { max-height: 72vh; }
 

@@ -5,6 +5,9 @@ import shortWordsData from '../dataForGames/short-words-data';
 import { allGamesAndSetsOfWordsList } from '../dataForGames/allGamesAndSetsOfWordsList';
 import shortSentencesWordOrderData from '../dataForGames/short-sentences-word-order';
 
+
+const normalize = (s) => (s || '').trim().toLowerCase().replace(/_/g, ' ');
+
 // ============================================================
 // КЕШ (чтобы не грузить одну и ту же таблицу дважды)
 // ============================================================
@@ -185,8 +188,10 @@ export function whatGameDataToUse() {
       }
 
       // 2️⃣ Fallback: ищем в списке миссий по missionVisibleName
+      const target = normalize(parsed.missionName);
+
       const missionEntry = allGamesAndSetsOfWordsList.find(
-        m => m.missionVisibleName === parsed.missionName
+        m => normalize(m.missionVisibleName) === target
       );
 
       if (missionEntry && missionEntry.missionName?.startsWith('gsheet:')) {
@@ -229,8 +234,9 @@ export function whatGameDataToUse() {
       }
 
       // 2️⃣ Fallback: ищем в списке миссий по missionVisibleName
+      const target = normalize(parsed.missionName);
       const missionEntry = allGamesAndSetsOfWordsList.find(
-        m => m.missionVisibleName === parsed.missionName
+        m => normalize(m.missionVisibleName) === target
       );
 
       if (missionEntry?.missionName) {

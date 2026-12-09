@@ -3,9 +3,15 @@
   <img class="backgroundImg" :class="{'blur' : blurredPage}" :src="currentBackgroundDay?.img" alt="">
 
   </div>
+
+
+  <router-view />
+
+  <!--вот это ограничивает прогрес бар и держит все игры в контейнере узком раутэр вью-->
+
   <div class="main-wrapper">
     <div class="wrapper">
-      <router-view />
+<!--      <router-view />-->
     </div>
   </div>
 

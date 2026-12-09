@@ -345,6 +345,8 @@ const differentRoutes = [
 
             children: [
               { path: 'sas', component: () => import('pages/SeeAllSetsOfWords.vue') },
+              { path: 'test', component: () => import('src/components/TestPageDev.vue') },
+
               {
                 path: 'pixelArt',
                 component: () => import('pages/PixelArtEditor.vue')
@@ -442,8 +444,15 @@ const differentRoutes = [
                           device: 'tablet',
                           deviceButtons: true
                         },
-
-
+                      },
+                      {
+                        path: 'spell-ten',
+                        component: () => import('components/GameSpellTen.vue'),
+                        meta: {
+                          transparentDevice: false,
+                          device: 'tablet',
+                          deviceButtons: true
+                        },
                       },
                       {
                         path: 'wordSearch',
@@ -492,10 +501,6 @@ const differentRoutes = [
           { path: '', component: () => import('pages/SeeAllSetsOfWords.vue') },
           // ←  редактор набора не зависит от missionName
           {
-            path: 'test-special-header',
-            component: () => import('src/components/TestPageDev.vue'),
-          },
-          {
             path: '/create-special-set',
             component: () => import('src/components/CreateSpecialSet.vue'),
           },
@@ -511,7 +516,7 @@ const differentRoutes = [
             component: () => import('pages/PhoneFramePattern.vue'),
           },
           {
-            path: '/cards52',
+            path: 'cards52',
             component: () => import('src/components/Game52Cards.vue')
           },
           {
@@ -680,6 +685,7 @@ const differentRoutes = [
                 path: 'spell-ten',
                 component: () => import('components/GameSpellTen.vue')
               },
+
               {
                 path: 'definitions-game',
                 component: () => import('components/GameDefinitions.vue')

@@ -81,6 +81,10 @@ const introMessage = ref(null); // Добавляем ref для элемент�
 const router = useRouter()
 const route = useRoute()
 
+
+const normalize = (s) => (s || '').trim().toLowerCase().replace(/_/g, ' ');
+
+
 // 🆕 Проверяем, является ли текущая миссия gsheet-набором.
 // Работает и для длинного ('gsheet:ID'), и для короткого ('Nastya') имени.
 const isCurrentMissionGSheet = computed(() => {
@@ -91,11 +95,15 @@ const isCurrentMissionGSheet = computed(() => {
   if (missionName.startsWith('gsheet:')) return true;
 
   // случай 2: в URL короткое имя — ищем в списке по missionVisibleName
+  const target = normalize(missionName);
   const entry = allGamesAndSetsOfWordsList.find(
-    m => m.type === 'gsheet' && m.missionVisibleName === missionName
+    m => m.type === 'gsheet' && normalize(m.missionVisibleName) === target
   );
   return !!entry;
 });
+
+
+
 // const goToSettings = () => {
 //   router.push(`/see-all-sets-of-words/${route.params.missionName}/wordSetSettings`);
 // };
