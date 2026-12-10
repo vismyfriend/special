@@ -1,9 +1,9 @@
+// компоненты без лэйаутов вообще
 const noLayoutRoutes = [
   {
     path: '/backendDashboard',
     component: () => import('src/pages/BackendDashboard.vue')
   },
-  // сперва компоненты без лэйаутов вообще
   {
     path: '/test',
     component: () => import('src/components/TestPageDev.vue')
@@ -35,7 +35,6 @@ const noLayoutRoutes = [
     component: () => import('src/components/KeyboardSoundManager.vue'),
   },
   // это сама дэка, а чтобы ее использовать есть виджет компонент
-
   {
     path: '/soundManagerPage',
     component: () => import('src/components/KeyboardSoundManager/SoundManagerPage.vue'),
@@ -259,19 +258,15 @@ const noLayoutRoutes = [
 
 ]
 
+// Компоненты с лэйаутом только студии курсоров, сам лэйаут первый родитель
 const cursorStudioLayoutRoutes = [
-  // Компоненты с лэйаутом только студии курсоров, сам лэйаут первый родитель
   {
     path: '/CursorStudio',
     component: () => import('layouts/cursors/CursorStudio.vue'),
     children: [
       {
-        path: 'test1',
-        component: () => import('src/components/TestPageDev.vue')
-      },
-      {
-        path: 'see-all-sets-of-words/:missionName/twoDecks_C',
-        component: () => import('src/components/GameTwoDecks.vue'),
+        path: 'test',
+        component: () => import('src/components/TestPageDev.vue'),
         meta: {
           // cursor: { type: 'magic', preset: 'forest' },
           cursor: { type: 'magic' },
@@ -281,7 +276,6 @@ const cursorStudioLayoutRoutes = [
     ],
   },
 ]
-
 
 const differentRoutes = [
 
@@ -298,11 +292,6 @@ const differentRoutes = [
         path: 'test2', component: () => import('src/components/TestPageDev.vue'),
         meta: { blur: false },         // ← blur выключен / нет размытия фона
       },
-      {
-        path: 'see-all-sets-of-words/:missionName/twoDecks_BG',
-        component: () => import('src/components/GameTwoDecks.vue'),
-        props: true,
-      },
     ]
   },
 
@@ -312,7 +301,7 @@ const differentRoutes = [
     component: () => import('src/layouts/SpecialBackground.vue'),
     meta: { showDevPanel: false },        // ← включить/выключить панель на всех компонентах
     children: [
-      { path: '', component: () => import('layouts/cursors/CursorStudio.vue'),
+      { path: '', component: () => import('layouts/cursors/CursorStudio.vue'), // '' - значит URL не меняется
         meta: { showDevPanel: true, blur: false },        // ← панель РАЗРАБОТЧИКА РОДИТЕЛЯ включена, размытие РОДИТЕЛЯ отключено
         children: [
           { path: 'test1', component: () => import('src/components/TestPageDev.vue'),
@@ -321,16 +310,6 @@ const differentRoutes = [
           {
             path: 'test2', component: () => import('src/components/TestPageDev.vue'),
             meta: { showDevPanel: false, blur: false },         // ← blur выключен / нет размытия фона
-          },
-          {
-            path: 'see-all-sets-of-words/:missionName/twoDecks_BG_C',
-            component: () => import('src/components/GameTwoDecks.vue'),
-            meta: {
-              // cursor: { type: 'magic', preset: 'forest' },
-              cursor: { type: 'magic' },
-              cursorStudio: { scene: false },
-              showDevPanel: false
-            },
           },
           {
             path: 'specialHeader',
@@ -342,15 +321,9 @@ const differentRoutes = [
               blur: true,
               showDevPanel: false
             },
-
             children: [
               { path: 'sas', component: () => import('pages/SeeAllSetsOfWords.vue') },
               { path: 'test', component: () => import('src/components/TestPageDev.vue') },
-
-              {
-                path: 'pixelArt',
-                component: () => import('pages/PixelArtEditor.vue')
-              },
               {
                 path: ':missionName',
                 component: () => import('src/layouts/GameLayout.vue'),
@@ -379,9 +352,17 @@ const differentRoutes = [
                     component: () => import('components/GameHWNotebook.vue'),
                     meta: { cursor: {
                         type: 'flashlight',
+                        diameter: 350,
+                        softness: 0.7,
+                        glow: 0.3,
+                        darkness: 0.75,
+                        flicker: 0.15,
+                        color: 'night',
                         memory: 'fade',
-                        seconds: 5,
+                        seconds: 10,
+                        showDot: false,
                       },
+                      effectOverContent: false,   // ← магия ПОД контентом
                     }
                   },
                   {
@@ -431,12 +412,15 @@ const differentRoutes = [
                     component: () => import('src/components/Game52Cards.vue')
                   },
                   {
+                    path: 'pixelArt',
+                    component: () => import('pages/PixelArtEditor.vue'),
+                    alias: '/SpecialPixelArt', // алиас это короткий путь для строки браузера вместо длинного
+                  },
+                  {
                     path: ':missionName',
                     children: [
                       { path: 'cg2', component: () => import('src/pages/ChooseGame.vue') },
-
                       { path: 'cg3', component: () => import('src/pages/ChooseGameNoFrame.vue') },
-
                       {
                         path: 'find-pairs-hard',
                         component: () => import('src/components/GameFindPairsHard.vue')
@@ -974,6 +958,29 @@ const differentRoutes = [
 ]
 
 
+// короткие пути
+const shortRoutesBackgroundCursorHeaderTablet = withBackgroundCursorHeaderTablet([
+  {
+    path: 'spell-ten',
+    component: () => import('components/GameSpellTen.vue'),
+    meta: { transparentDevice: false,
+      device: 'tablet',
+      deviceButtons: true,
+      effectOverContent: false,   // ← магия ПОД контентом
+    },
+  },
+])
+const shortRoutesBackgroundCursorHeader = withBackgroundCursorHeader([
+  {
+    path: 'find-pairs-easy',
+    component: () => import('src/components/GameFindPairsWires.vue'),
+  },
+])
+
+// функции, которые миксуют несколько компонентов,
+// чтобы удобнее добавлять игры одной строкой в нужный маршрут
+// и чтобы у пользователя отображались короткие ссылки в URL
+
 function withBackgroundCursorHeaderTablet(children) {
   return [
     {
@@ -1005,16 +1012,6 @@ function withBackgroundCursorHeaderTablet(children) {
     },
   ]
 }
-
-const shortRoutesBackgroundCursorHeaderTablet = withBackgroundCursorHeaderTablet([
-  {
-    path: 'spell-ten',
-    component: () => import('components/GameSpellTen.vue'),
-    meta: { transparentDevice: false, device: 'tablet', deviceButtons: true },
-  },
-  // { path: 'wordSearch', component: ... },
-])
-
 function withBackgroundCursorHeader(children) {
   return [
     {
@@ -1040,12 +1037,6 @@ function withBackgroundCursorHeader(children) {
   ]
 }
 
-const shortRoutesBackgroundCursorHeader = withBackgroundCursorHeader([
-  {
-    path: 'find-pairs-easy',
-    component: () => import('src/components/GameFindPairsWires.vue'),
-  },
-])
 
 // этот должен быть всегда вконце маршрут
 const fallback = {

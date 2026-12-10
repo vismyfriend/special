@@ -4,7 +4,15 @@ export const allGamesAndSetsOfWordsList =
   [
     {
       type: "hardcodedLink",
-      path: "MixOfLayouts/specialHeader/devSet/find-pairs-easy1",
+      path: "/SpecialPixelArt",
+      missionVisibleName: "Pixel Art link",
+      missionDescription: "Пиксель Арт",
+      id: 1001,
+      active: true,
+    },
+    {
+      type: "hardcodedLink",
+      path: "/MixOfLayouts/specialHeader/devSet/find-pairs-easy1",
       missionVisibleName: "длинная ссылка",
       missionDescription: "длинная ссылка",
       id: 1001,

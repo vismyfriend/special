@@ -1,6 +1,6 @@
 <!-- src/layouts/cursors/CursorStudio.vue -->
 <template>
-  <div class="cursor-root">
+  <div class="cursor-root" :class="{ 'cursor-root--under': !effectOverContent }">
     <!-- МАСТЕРСКАЯ: показывается, если не отключена через meta.cursorStudio.scene === false -->
     <section v-if="showStudio" class="cursor-studio">
       <header>
@@ -102,8 +102,9 @@
     </section>
 
     <!-- ДЕТИ МАРШРУТА -->
-    <router-view />
-
+    <div class="cursor-content">
+      <router-view />
+    </div>
     <!-- КУРСОР: слой поверх всего -->
     <div class="cursor-layer">
       <component
@@ -175,6 +176,11 @@ const ring = reactive({ ...defaultProps.ring });
 
 const settings = { flashlight, magic, ring };
 const current = computed(() => settings[active.value]);
+
+const effectOverContent = computed(() => {
+  const v = route.meta?.effectOverContent;
+  return v !== false; // по умолчанию true (как сейчас)
+});
 
 const sceneTitle = computed(() => ({
   flashlight: 'Зал под башней',
@@ -265,7 +271,18 @@ const cursorComponent = computed(() => components[cursorType.value] || null);
   min-height: 100vh;
 }
 
-/* ─── СЛОЙ КУРСОРА ─── */
+/* контент всегда выше магии, когда магия «под» */
+.cursor-root--under .cursor-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* магия под контентом */
+.cursor-root--under .cursor-layer {
+  z-index: 0;
+}
+
+/* ─── СЛОЙ КУРСОРА ПО УМОЛЧАНИЮ ВЫШЕ ВСЕГО─── */
 .cursor-layer {
   position: fixed;
   inset: 0;
