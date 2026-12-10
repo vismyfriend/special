@@ -201,10 +201,10 @@ const songData = computed(() => {
 /* ============================================================
  * ШРИФТ + ВСТРОЕННЫЙ СЛАЙДЕР
  * ============================================================ */
-const FONT_MIN = 10
-const FONT_MAX = 40
+const FONT_MIN = 15
+const FONT_MAX = 70
 
-const fontSize = ref(18)
+const fontSize = ref(40)
 const fontDragging = ref(false)
 const fontSliderRef = ref(null)
 
@@ -531,8 +531,8 @@ onBeforeUnmount(() => {
   --text-main: #1c1c1e;
   --text-muted: #6b6b70;
   --accent: #4caf50;
-  --hover-bg: rgba(76, 175, 80, 0.16);
-  --row-hover: rgba(76, 175, 80, 0.10);
+  --hover-bg: rgba(153, 60, 239, 0.73);
+  --row-hover: rgba(31, 209, 241, 0.77);
 
   max-width: 1200px;
   margin: 0 auto;
@@ -804,30 +804,33 @@ onBeforeUnmount(() => {
 .verse-label {
   font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
   text-transform: uppercase; color: var(--accent);
-  padding: 0 12px 6px; opacity: 0.85; text-align: center;
+  padding: 4px 12px 6px; opacity: 0.85; text-align: center;
 }
 .line-row {
   display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
   padding: 1px 12px; border-radius: 10px;
   transition: background 0.18s ease; align-items: center;
+
 }
 .line-row:hover { background: var(--row-hover); }
 .line-row.single-col { grid-template-columns: 1fr; }
 .line-row.single-col.en-only .cell.en { font-weight: 500; }
 .line-row.single-col.ru-only .cell.ru { font-size: calc(var(--lyrics-font-size) * 0.85); }
 .cell {
-  font-size: var(--lyrics-font-size); line-height: 1.45;
+  font-size: var(--lyrics-font-size);
+  line-height: calc(var(--lyrics-font-size) * 1.15);
   word-break: break-word; min-width: 0; text-align: center;
 }
 .cell.en { color: var(--text-main); font-weight: 500; }
 .cell.ru {
+
   color: var(--text-muted); font-style: italic;
   font-size: calc(var(--lyrics-font-size) * 0.7);
 }
 @media (prefers-color-scheme: dark) { .cell.ru { color: #b8b8bd; } }
 
 .word {
-  cursor: pointer; border-radius: 4px; padding: 0 1px;
+  cursor: pointer; border-radius: 4px;
   transition: background 0.15s ease, filter 0.25s ease;
   display: inline;
 }
@@ -870,7 +873,7 @@ onBeforeUnmount(() => {
  * ============================================================ */
 @media (max-width: 720px) {
   .line-row { grid-template-columns: 1fr; gap: 2px; padding: 8px 12px; }
-  .cell.ru { font-size: calc(var(--lyrics-font-size) * 0.9); }
+  .cell.ru { font-size: calc(var(--lyrics-font-size) * 0.7); }
   .lyrics-header { flex-direction: column; align-items: flex-start; }
   .controls { width: 100%; justify-content: space-between; }
   .volume { display: none; }
