@@ -4,6 +4,14 @@ export const allGamesAndSetsOfWordsList =
   [
     {
       type: "hardcodedLink",
+      path: "/MixOfLayouts/specialHeader/tablet/devSet/lyr",
+      missionVisibleName: "в разработке",
+      missionDescription: "Vincent is working on it",
+      id: 1001,
+      active: true,
+    },
+    {
+      type: "hardcodedLink",
       path: "/SpecialPixelArt",
       missionVisibleName: "Pixel Art link",
       missionDescription: "Пиксель Арт",
@@ -43,6 +51,7 @@ export const allGamesAndSetsOfWordsList =
       id: 1001,
       active: false,
     },
+
     {
       type: "hardcodedLink",
       path: "/MixOfLayouts/specialHeader/tablet/heldUp/nfs",

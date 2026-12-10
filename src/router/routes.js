@@ -328,6 +328,10 @@ const differentRoutes = [
                 path: ':missionName',
                 component: () => import('src/layouts/GameLayout.vue'),
                 children: [
+                  {
+                    path: 'lyr',
+                    component: () => import('src/components/SongsAndLyrics.vue')
+                  },
                   {path: 'cg1', component: () => import('src/pages/ChooseGameNoFrame.vue')},
                   // здесь редирект на короткую ссылку для пользователя вместо длинной
                   // localhost:9000/#/MixOfLayouts/specialHeader/tablet/devSet/spell-ten
@@ -347,6 +351,7 @@ const differentRoutes = [
                     path: 'find-pairs-hard',
                     component: () => import('src/components/GameFindPairsHard.vue')
                   },
+
                   {
                     path: 'print-all-words2',
                     component: () => import('components/GameHWNotebook.vue'),
@@ -395,6 +400,7 @@ const differentRoutes = [
                 },
                 children: [
                   { path: 'sas', component: () => import('pages/SeeAllSetsOfWords.vue') },
+
                   {
                     path: 'specialAirplane',
                     component: () => import('src/components/SpecialAirPlane/SpecialAirPlane.vue'),
@@ -430,7 +436,10 @@ const differentRoutes = [
                         component: () => import('src/components/GameFindPairsHard.vue'),
                         //localhost:9000/special/#/MixOfLayouts/specialHeader/tablet/devSet/find-pairs-hard2
                       },
-
+                      {
+                        path: 'lyr',
+                        component: () => import('src/components/SongsAndLyrics.vue')
+                      },
                       {
                         path: 'lockPicking2',
                         component: () => import('src/components/GamePickLock.vue'),
