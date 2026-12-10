@@ -1,4 +1,35 @@
 const SongsAndLyricsData = {
+
+  songYouAreSoBeautiful: {
+    title: 'You Are So Beautiful',
+    author: 'Joe Cocker (cover)',
+    audio: new URL('../assets/audio/You Are So Beautiful - Joe Cocker Cover.mp3', import.meta.url).href,
+    taskPicture: null,
+    verses: [
+      {
+        label: '{Verse 1}',
+        lines: [
+          { en: 'You are so beautiful to me', ru: 'Для меня ты так прекрасна' },
+          { en: 'You are so beautiful to me', ru: 'Для меня ты так прекрасна' },
+          { en: "Can't you see", ru: 'Неужели не видишь, что' },
+          { en: "You're everything I hoped for", ru: 'Ты — всё, на что я надеялся' },
+          { en: "You're everything I need", ru: 'Ты — всё, что мне нужно' },
+          { en: 'You are so beautiful to me', ru: 'Для меня ты так прекрасна' },
+        ],
+      },
+      {
+        label: '{Verse 2}',
+        lines: [
+          { en: 'Such joy and happiness you bring', ru: 'Ты приносишь такую радость и счастье' },
+          { en: 'Such joy and happiness you bring', ru: 'Ты приносишь такую радость и счастье' },
+          { en: 'Like a dream', ru: 'Ты словно мечта' },
+          { en: 'A guiding light that shines in the night', ru: 'Путеводный свет, что сияет в ночи' },
+          { en: "Heaven's gift to me", ru: 'Райский дар мне' },
+          { en: 'You are so beautiful to me', ru: 'Для меня ты так прекрасна' },
+        ],
+      },
+    ],
+  },
   /* ============================================================
    * Northlane — Deathwish (без аудио)
    * ============================================================ */

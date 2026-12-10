@@ -204,7 +204,7 @@ const songData = computed(() => {
 const FONT_MIN = 15
 const FONT_MAX = 70
 
-const fontSize = ref(40)
+const fontSize = ref(30)
 const fontDragging = ref(false)
 const fontSliderRef = ref(null)
 
@@ -260,7 +260,7 @@ watch(fontSize, (v) => {
 /* ============================================================
  * РЕЖИМ / ЯЗЫКИ
  * ============================================================ */
-const splitMode = ref(true)
+const splitMode = ref(false)
 const currentVerse = ref(0)
 
 const visibilityMode = ref(0)
@@ -303,6 +303,7 @@ const tokenize = (str) => {
  * БЛЮР
  * ============================================================ */
 const blurState = reactive({})
+const randomBlurActive = ref(false)
 const blurKey = (v, l, lang, w) => `${v}_${l}_${lang}_${w}`
 const isBlurred = (v, l, lang, w) => !!blurState[blurKey(v, l, lang, w)]
 
@@ -313,9 +314,21 @@ const toggleBlur = (v, l, lang, w) => {
 }
 
 const randomBlur = () => {
+  // Если уже есть рандомный блюр — снимаем его (ручной оставляем)
+  if (randomBlurActive.value) {
+    for (const key of Object.keys(blurState)) {
+      if (blurState[key] === 'random') delete blurState[key]
+    }
+    randomBlurActive.value = false
+    return
+  }
+
+  // Иначе — накладываем новый рандомный блюр
+  // (на всякий случай чистим старый рандом, ручной не трогаем)
   for (const key of Object.keys(blurState)) {
     if (blurState[key] === 'random') delete blurState[key]
   }
+
   const all = verses.value
   if (!all.length) return
 
@@ -323,7 +336,10 @@ const randomBlur = () => {
   all.forEach((verse, vIdx) => {
     verse.lines.forEach((line, lIdx) => {
       const words = tokenize(line.en)
-        .map((word, wIdx) => ({ wIdx, clean: word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '') }))
+        .map((word, wIdx) => ({
+          wIdx,
+          clean: word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''),
+        }))
         .filter((w) => w.clean.length >= 2)
       flatLines.push({ verseIdx: vIdx, lineIdx: lIdx, words })
     })
@@ -331,7 +347,9 @@ const randomBlur = () => {
   if (flatLines.length < 3) return
 
   const candidates = []
-  for (let i = 2; i < flatLines.length; i++) if (flatLines[i].words.length > 0) candidates.push(i)
+  for (let i = 2; i < flatLines.length; i++) {
+    if (flatLines[i].words.length > 0) candidates.push(i)
+  }
   if (!candidates.length) return
 
   const shuffle = (arr) => {
@@ -346,6 +364,7 @@ const randomBlur = () => {
   const maxWords = 10
   const chosenLines = []
   const usedLines = new Set()
+
   for (const idx of shuffle(candidates)) {
     if (chosenLines.length >= maxWords) break
     if (usedLines.has(idx - 1) || usedLines.has(idx + 1) || usedLines.has(idx)) continue
@@ -359,6 +378,8 @@ const randomBlur = () => {
     if (!word) continue
     blurState[blurKey(line.verseIdx, line.lineIdx, 'en', word.wIdx)] = 'random'
   }
+
+  randomBlurActive.value = true
 }
 
 /* ============================================================
@@ -475,7 +496,7 @@ const addReaction = (type) => {
 /* ============================================================
  * ЗАМЕТКИ — только ключ, сам виджет всё делает
  * ============================================================ */
-const notesCollapsed = ref(false)
+const notesCollapsed = ref(true)
 const notesKey = computed(() => `lyricsNotes:${missionName.value}`)
 
 /* ============================================================

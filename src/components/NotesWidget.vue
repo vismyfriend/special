@@ -132,7 +132,7 @@ const notes = ref(props.modelValue || '')
 const saved = ref(true)
 let saveTimer = null
 
-const collapsed = ref(false)
+const collapsed = ref(true)
 
 /* ---------- ШРИФТ ЗАМЕТОК ---------- */
 const NOTES_FONT_MIN = 10

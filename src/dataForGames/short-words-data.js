@@ -35,7 +35,7 @@ const shortWordsData = {
     { id: 3, eng: "tension", ru: "напряжение", hint: "/ тЭншэн /" },
     { id: 4, eng: "The start of the show was delayed", ru: "начало шоу задержали", hint: "" },
     { id: 5, eng: "Our flight was delayed for 4 hours", ru: "наш рейс отложили на 4 часа", hint: "" },
-    { id: 6, eng: "They are behind schedule", ru: "они отстают от расписания", hint: "" },
+    { id: 6, eng: "They are behind schedule", ru: "они отстают от расписания", hint: "скеджул или шэдьюл" },
     { id: 7, eng: "I am running late", ru: "я выбиваюсь из графика, опаздываю по срокам", hint: "" },
     { id: 8, eng: "I am never late", ru: "я никогда не опаздываю", hint: "" },
     { id: 9, eng: "I got held up", ru: "я задержалась (это не моя вина, а обстоятельства)", hint: "" },

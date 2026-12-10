@@ -4,7 +4,7 @@ export const allGamesAndSetsOfWordsList =
   [
     {
       type: "hardcodedLink",
-      path: "/MixOfLayouts/specialHeader/tablet/devSet/lyr",
+      path: "/MixOfLayouts/specialHeader/tablet/songYouAreSoBeautiful/lyr",
       missionVisibleName: "в разработке",
       missionDescription: "Vincent is working on it",
       id: 1001,
@@ -62,8 +62,8 @@ export const allGamesAndSetsOfWordsList =
     },
     {
       type: "hardcodedLink",
-      path: "/MixOfLayouts/specialHeader/Улитка%20диктант/print-all-words2",
-      missionVisibleName: "Улитка",
+      path: "/MixOfLayouts/specialHeader/A_snail_all_words/print-all-words2",
+      missionVisibleName: "A snail all words",
       missionDescription: "Все слова",
       id: 1001,
       active: true,
@@ -85,8 +85,8 @@ export const allGamesAndSetsOfWordsList =
       type: 'gsheet',
     },
     {
-      missionVisibleName: "Улитка диктант",
-      missionDescription: "a snail",
+      missionVisibleName: "A snail",
+      missionDescription: "Улитка диктант",
       missionName: 'gsheet:1DfstM9cBffsyCKmE2RxzWRq5rENDWhRd1aWAoB5O6XA',
       active: true,
       lvl: 'lvlGsheets',
