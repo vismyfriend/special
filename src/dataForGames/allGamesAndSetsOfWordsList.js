@@ -12,6 +12,14 @@ export const allGamesAndSetsOfWordsList =
     },
     {
       type: "hardcodedLink",
+      path: "/MixOfLayouts/specialHeader/tablet/songSkaterBoy/lyr",
+      missionVisibleName: "songSkaterBoy",
+      missionDescription: "Sk8ter boi",
+      id: 1001,
+      active: true,
+    },
+    {
+      type: "hardcodedLink",
       path: "/MixOfLayouts/specialHeader/tablet/poemMice/lyr",
       missionVisibleName: "A poem about mice",
       missionDescription: "Стихотворение про мышей",

@@ -47,7 +47,7 @@ const shortWordsData = {
     { id: 16, eng: "a mouse",       ru: "мышь",                      hint: "/ мАус /" },
     { id: 17, eng: "at night",    ru: "ночью",                    hint: "/эт найт/" },
     { id: 18, eng: "to nibble",   ru: "грызть, покусывать",       hint: "/нИбл/" },
-    { id: 19, eng: "a thing",       ru: "вещь",                     hint: "/финг/" },
+    { id: 19, eng: "a thing",       ru: "вещь",                     hint: "/э Th ын/" },
     { id: 20, eng: "shouldn't",      ru: "не следовало бы",          hint: "/ щУ дэнт/" },
     { id: 21, eng: "to touch",    ru: "трогать",                  hint: "/тач/" },
     { id: 22, eng: "nobody",      ru: "никто",                    hint: "/нОубади/" },
@@ -1001,7 +1001,7 @@ const shortWordsData = {
     { id: 26, eng: "a child", ru: "ребенок", hint: "/ э чайлд /" },
     { id: 27, eng: "a person", ru: "человек", hint: "/ э пёрсн /" },
     { id: 28, eng: "a place", ru: "место", hint: "/ э плэйс /" },
-    { id: 29, eng: "a thing", ru: "вещь", hint: "/ э финг /" },
+    { id: 29, eng: "a thing", ru: "вещь", hint: "/ э Th ын /" },
     { id: 30, eng: "time", ru: "время", hint: "/ тайм /" },
 
     // ========== С АРТИКЛЕМ AN ==========
