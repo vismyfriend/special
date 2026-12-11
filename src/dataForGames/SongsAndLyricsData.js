@@ -57,7 +57,7 @@ const SongsAndLyricsData = {
         label: 'part 2',
         lines: [
           { en: 'Their tails are long,', ru: 'Их хвосты длинные,' },
-          { en: 'Their faces small,', ru: 'Их мордочки маленькие,' },
+          { en: 'Their faces are small,', ru: 'Их мордочки маленькие,' },
           { en: "They don't have", ru: 'У них нет' },
           { en: 'any chins at all.', ru: 'никаких подбородков вообще.' },
         ],

@@ -2294,7 +2294,7 @@ export const allGamesAndSetsOfWordsList =
       type: "hardcodedLink", //  не менять - тип для идентификации - захардкодена ссылка вутри проекта
       path: "/see-all-sets-of-words/irregularVerbsB1/find-pairs-hard",
       missionVisibleName: "Naughty Verbs B1 - 67",
-      missionDescription: "Непослушные Verbs B1",
+      missionDescription: "Непослушные Verbs B1 six seven",
       id: 1001,
       active: true,
     },

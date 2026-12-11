@@ -119,7 +119,7 @@ are rather nice. ((Довольно милые.))
 
 Their tails are long, ((Их хвосты длинные,))
 
-Their faces small, ((Их мордочки маленькие,))
+Their faces are small, ((Их мордочки маленькие,))
 
 They don't have ((У них нет))
 
