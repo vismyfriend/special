@@ -3,11 +3,13 @@ const SongsAndLyricsData = {
   songYouAreSoBeautiful: {
     title: 'You Are So Beautiful',
     author: 'Joe Cocker (cover)',
-    audio: new URL('../assets/audio/You Are So Beautiful - Joe Cocker Cover.mp3', import.meta.url).href,
+    audio: new URL('../assets/audio/songs/You Are So Beautiful - Joe Cocker Cover.mp3', import.meta.url).href,
+    youtubeUrl: 'https://www.youtube.com/watch?v=fbJwIBD4scE',
+
     taskPicture: null,
     verses: [
       {
-        label: '{Verse 1}',
+        label: 'part 1',
         lines: [
           { en: 'You are so beautiful to me', ru: 'Для меня ты так прекрасна' },
           { en: 'You are so beautiful to me', ru: 'Для меня ты так прекрасна' },
@@ -18,7 +20,7 @@ const SongsAndLyricsData = {
         ],
       },
       {
-        label: '{Verse 2}',
+        label: 'part 2',
         lines: [
           { en: 'Such joy and happiness you bring', ru: 'Ты приносишь такую радость и счастье' },
           { en: 'Such joy and happiness you bring', ru: 'Ты приносишь такую радость и счастье' },
@@ -26,6 +28,16 @@ const SongsAndLyricsData = {
           { en: 'A guiding light that shines in the night', ru: 'Путеводный свет, что сияет в ночи' },
           { en: "Heaven's gift to me", ru: 'Райский дар мне' },
           { en: 'You are so beautiful to me', ru: 'Для меня ты так прекрасна' },
+        ],
+      },
+      {
+        label: 'words from the author',
+        lines: [
+          { en: 'I hope you enjoyed this video. ', ru: '' },
+          { en: 'If you did, why dont you give it a like', ru: '' },
+          { en: 'I apreciate it, it helps the channel', ru: 'Я признателен этому, это помогает каналу.' },
+          { en: 'And also,', ru: 'А так же,' },
+          { en: "go ahead and enjoy this video right here...", ru: '' },
         ],
       },
     ],

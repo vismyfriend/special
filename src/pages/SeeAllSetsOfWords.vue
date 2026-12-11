@@ -1643,7 +1643,8 @@ const goToChosenGame = (set) => {
   } else if (set.type === "externalLink") {
     window.open(set.url, set.target || '_blank');
   } else if (set.type === "gsheet") {
-    router.push(`/see-all-sets-of-words/${encodeURIComponent(nameForUrl)}/spell-ten`);
+    // router.push(`/see-all-sets-of-words/${encodeURIComponent(nameForUrl)}/spell-ten`);
+    router.push(`/see-all-sets-of-words/${encodeURIComponent(nameForUrl)}`);
   } else {
     router.push(`/see-all-sets-of-words/${encodeURIComponent(nameForUrl)}`);
   }

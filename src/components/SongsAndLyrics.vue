@@ -1,80 +1,119 @@
 <template>
   <div
     class="lyrics-container"
-    :class="{ 'has-notes': !notesCollapsed }"
+    :class="{ 'has-notes': !notesCollapsed, 'header-is-collapsed': headerCollapsed }"
     :style="{ '--lyrics-font-size': fontSize + 'px' }"
   >
     <!-- Sticky-хедер -->
-    <header class="lyrics-header glass">
-      <div class="header-title">
-        <h1>{{ songData?.title || 'Songs & Lyrics' }}</h1>
-        <p v-if="songData?.author" class="author">{{ songData.author }}</p>
-      </div>
-
-      <div class="controls">
-        <!-- ===== Встроенный слайдер шрифта ===== -->
-        <div ref="fontSliderRef" class="font-slider" :title="`Размер шрифта: ${fontSize}px`">
-          <div class="font-slider-track">
-            <div class="font-slider-fill" :style="{ width: fontPercent + '%' }"></div>
-          </div>
+    <header
+      class="lyrics-header glass"
+      :class="{ collapsed: headerCollapsed }"
+      @click="onHeaderClick"
+    >
+      <template v-if="!headerCollapsed">
+        <div class="header-title">
           <button
-            class="font-slider-thumb"
-            :class="{ dragging: fontDragging }"
-            :style="{ left: fontPercent + '%' }"
-            type="button"
-            @mousedown="onFontPointerDown"
-            @touchstart="onFontPointerDown"
-            @keydown.left.prevent="stepFont(-1)"
-            @keydown.right.prevent="stepFont(1)"
-          >
-            <span class="thumb-value">{{ fontSize }}</span>
+            class="song-nav-btn"
+            title="Предыдущая песня"
+            @click="prevSong"
+          >‹</button>
+
+          <div class="title-text">
+            <h1>{{ songData?.title || 'Songs & Lyrics' }}</h1>
+            <p v-if="songData?.author" class="author">{{ songData.author }}</p>
+          </div>
+
+          <button
+            class="song-nav-btn"
+            title="Следующая песня"
+            @click="nextSong"
+          >›</button>
+        </div>
+
+        <div class="controls">
+          <!-- Кнопка рандомного блюра -->
+          <button   v-if="visibilityMode !== 2"
+                    class="icon-btn" title="Случайно заблюрить до 10 слов" @click="randomBlur">
+            👁️
           </button>
+
+          <!-- Кнопка переключения видимости языков -->
+          <button class="icon-btn" :title="visibilityTitle" @click="cycleVisibility">
+            🌐<span class="lang-indicator">{{ visibilityLabel }}</span>
+          </button>
+
+          <!-- Toggle -->
+          <button class="toggle-btn" @click="splitMode = !splitMode">
+            <span class="toggle-icon">{{ splitMode ? '📖' : '📜' }}</span>
+            <span class="toggle-text">{{ splitMode ? 'По частям' : 'Весь текст' }}</span>
+          </button>
+
+          <!-- Навигация -->
+          <div v-if="splitMode" class="verse-nav">
+            <button class="nav-btn" :disabled="currentVerse <= 0" @click="prevVerse">‹</button>
+            <span class="verse-counter">
+              {{ currentVerse + 1 }} / {{ verses.length }}
+            </span>
+            <button class="nav-btn" :disabled="currentVerse >= verses.length - 1" @click="nextVerse">›</button>
+          </div>
+
+          <!-- ===== Встроенный слайдер шрифта ===== -->
+          <div ref="fontSliderRef" class="font-slider" :title="`Размер шрифта: ${fontSize}px`">
+            <div class="font-slider-track">
+              <div class="font-slider-fill" :style="{ width: fontPercent + '%' }"></div>
+            </div>
+            <button
+              class="font-slider-thumb"
+              :class="{ dragging: fontDragging }"
+              :style="{ left: fontPercent + '%' }"
+              type="button"
+              @mousedown="onFontPointerDown"
+              @touchstart="onFontPointerDown"
+              @keydown.left.prevent="stepFont(-1)"
+              @keydown.right.prevent="stepFont(1)"
+            >
+              <span class="thumb-value">{{ fontSize }}</span>
+            </button>
+          </div>
         </div>
-
-        <!-- Кнопка рандомного блюра -->
-        <button class="icon-btn" title="Случайно заблюрить до 10 слов" @click="randomBlur">
-          👁️
-        </button>
-
-        <!-- Кнопка переключения видимости языков -->
-        <button class="icon-btn" :title="visibilityTitle" @click="cycleVisibility">
-          🌐<span class="lang-indicator">{{ visibilityLabel }}</span>
-        </button>
-
-        <!-- Toggle -->
-        <button class="toggle-btn" @click="splitMode = !splitMode">
-          <span class="toggle-icon">{{ splitMode ? '📜' : '📖' }}</span>
-          <span class="toggle-text">{{ splitMode ? 'Вся песня' : 'По куплетам' }}</span>
-        </button>
-
-        <!-- Навигация -->
-        <div v-if="splitMode" class="verse-nav">
-          <button class="nav-btn" :disabled="currentVerse <= 0" @click="prevVerse">‹</button>
-          <span class="verse-counter">
-            {{ currentVerse + 1 }} / {{ verses.length }}
-            <template v-if="verses[currentVerse]?.label">· {{ verses[currentVerse].label }}</template>
-          </span>
-          <button class="nav-btn" :disabled="currentVerse >= verses.length - 1" @click="nextVerse">›</button>
-        </div>
-      </div>
+      </template>
     </header>
 
-    <!-- Аудиоплеер -->
-    <div v-if="songData?.audio" class="audio-wrap glass">
-      <audio
-        ref="audioEl"
-        preload="metadata"
-        @timeupdate="onTimeUpdate"
-        @loadedmetadata="onLoadedMeta"
-        @play="isPlaying = true"
-        @pause="isPlaying = false"
-        @ended="isPlaying = false"
-        @contextmenu.prevent
+    <!-- Аудиоплеер / YouTube -->
+    <div v-if="useYoutube || hasAudio" class="audio-wrap glass">
+      <audio v-if="hasAudio && !useYoutube" ref="audioEl"
+             preload="metadata"
+             @timeupdate="onTimeUpdate"
+             @loadedmetadata="onLoadedMeta"
+             @play="isPlaying = true"
+             @pause="isPlaying = false"
+             @ended="isPlaying = false"
+             @contextmenu.prevent
       >
         <source :src="songData.audio" type="audio/mp3" />
       </audio>
 
       <div class="player">
+        <!-- Переключение аудио → видео (только если есть и то, и другое) -->
+        <button
+          v-if="canSwitchToVideo && !forceVideo"
+          class="player-btn small"
+          title="Переключить на видео"
+          @click="switchToVideo"
+        >
+          📸
+        </button>
+
+        <!-- Кнопка размеров (только когда видео активно) -->
+        <button
+          v-if="useYoutube"
+          class="player-btn small yt-size-btn"
+          :title="'Размер видео: ' + ytSize.label"
+          @click="cycleYtSize"
+        >
+          {{ ytSize.icon }}
+        </button>
+
         <button class="player-btn play" @click="togglePlay">
           <span v-if="isPlaying">⏸</span>
           <span v-else>▶</span>
@@ -86,15 +125,24 @@
           <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
           <div class="progress-thumb" :style="{ left: progressPercent + '%' }"></div>
         </div>
-        <span class="time">{{ formatTime(duration) }}</span>
         <button class="player-btn speed" @click="cycleSpeed" :title="'Скорость: ' + playbackRate + 'x'">
           {{ speedLabel }}
         </button>
+
+        <input class="volume" type="range" min="0" max="1" step="0.01" v-model.number="volume" />
         <button class="player-btn small" @click="toggleMute" :title="muted ? 'Включить звук' : 'Выключить звук'">
           {{ muted || volume === 0 ? '🔇' : (volume < 0.5 ? '🔉' : '🔊') }}
         </button>
-        <input class="volume" type="range" min="0" max="1" step="0.01" v-model.number="volume" />
       </div>
+    </div>
+
+    <!-- YouTube: отдельный блок в левом нижнем углу -->
+    <div
+      v-if="useYoutube"
+      class="yt-floating"
+      :style="{ width: ytSize.w + 'px', height: ytSize.h + 'px' }"
+    >
+      <div id="yt-player-mount" style="width: 100%; height: 100%;"></div>
     </div>
 
     <!-- Контент -->
@@ -173,6 +221,9 @@
         <button class="reaction-btn" @click="addReaction('fire')">
           <span class="emoji">🔥</span><span class="count">{{ reactions.fire }}</span>
         </button>
+        <button class="reaction-btn study-btn" title="Перейти к упражнению" @click="goToExercises">
+          <span class="emoji">📚</span>
+        </button>
       </footer>
     </main>
 
@@ -185,18 +236,176 @@
 </template>
 
 <script setup>
-import { ref, computed, reactive, onMounted, onBeforeUnmount, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, computed, reactive, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import SongsAndLyricsData from '../dataForGames/SongsAndLyricsData'
 import NotesWidget from './NotesWidget.vue'
 
 const route = useRoute()
+const router = useRouter()
+
 const missionName = computed(() => route.params.missionName)
 
 const songData = computed(() => {
   if (SongsAndLyricsData[missionName.value]) return SongsAndLyricsData[missionName.value]
   return Object.values(SongsAndLyricsData)[0] || null
 })
+
+const songKeys = computed(() => Object.keys(SongsAndLyricsData))
+
+const currentSongIndex = computed(() =>
+  songKeys.value.indexOf(missionName.value)
+)
+
+const nextSong = () => {
+  if (!songKeys.value.length) return
+  const i = currentSongIndex.value
+  const next = i < 0 ? 0 : (i + 1) % songKeys.value.length
+  goToSong(songKeys.value[next])
+}
+
+const prevSong = () => {
+  if (!songKeys.value.length) return
+  const i = currentSongIndex.value
+  const prev = i < 0
+    ? songKeys.value.length - 1
+    : (i - 1 + songKeys.value.length) % songKeys.value.length
+  goToSong(songKeys.value[prev])
+}
+
+const goToSong = (key) => {
+  if (!key || key === missionName.value) return
+  router.push({ name: route.name, params: { ...route.params, missionName: key } })
+}
+
+/* ============================================================
+ * ХЕДЕР: СВОРАЧИВАНИЕ
+ * ============================================================ */
+const headerCollapsed = ref(false)
+
+const onHeaderClick = (e) => {
+  if (e.target.closest('button, input, a, textarea, .font-slider')) return
+  headerCollapsed.value = !headerCollapsed.value
+}
+
+let lastScrollY = 0
+let scrollTicking = false
+const SCROLL_THRESHOLD = 80 // ~2 щелчка колесика
+
+const onScroll = (e) => {
+  if (scrollTicking) return
+  scrollTicking = true
+  requestAnimationFrame(() => {
+    const target = e.target
+    let y = 0
+    if (target === document || target === document.documentElement || target === window) {
+      y = window.scrollY || document.documentElement.scrollTop || 0
+    } else if (target && typeof target.scrollTop === 'number') {
+      y = target.scrollTop
+    } else {
+      const scroller = document.querySelector('.lyrics-container') || document.documentElement
+      y = scroller.scrollTop || window.scrollY || 0
+    }
+
+    const diff = y - lastScrollY
+
+    if (Math.abs(diff) >= SCROLL_THRESHOLD) {
+      if (diff > 0 && !headerCollapsed.value) {
+        headerCollapsed.value = true
+      } else if (diff < 0 && headerCollapsed.value) {
+        headerCollapsed.value = false
+      }
+      lastScrollY = y
+    }
+
+    scrollTicking = false
+  })
+}
+
+/* ============================================================
+ * МЕДИА: AUDIO / YOUTUBE
+ * ============================================================ */
+const hasAudio = computed(() => !!songData.value?.audio)
+
+const youtubeVideoId = computed(() => {
+  const url = songData.value?.youtubeUrl
+  if (!url) return null
+  // Поддерживает: watch?v=, youtu.be/, shorts/
+  const m = url.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{11})/)
+  return m ? m[1] : null
+})
+
+const hasYoutube = computed(() => !hasAudio.value && !!youtubeVideoId.value)
+
+const forceVideo = ref(false)
+const canSwitchToVideo = computed(() => hasAudio.value && !!youtubeVideoId.value)
+const useYoutube = computed(() => hasYoutube.value || (forceVideo.value && canSwitchToVideo.value))
+
+// Размер YouTube-блока: 0 = 9:16, 1 = 1:1, 2 = 16:9
+const ytSizeMode = ref(0)
+const YT_SIZES = [
+  { w: 210, h: 373, label: '9:16', icon: '📱' },
+  { w: 210, h: 210, label: '1:1',  icon: '🍿' },
+  { w: 373, h: 210, label: '16:9', icon: '💻' },
+]
+const ytSize = computed(() => YT_SIZES[ytSizeMode.value])
+const cycleYtSize = () => {
+  ytSizeMode.value = (ytSizeMode.value + 1) % YT_SIZES.length
+}
+
+let ytPlayer = null
+const ytReady = ref(false)
+
+const loadYoutubeApi = () => {
+  if (window.YT?.Player) {
+    createYtPlayer()
+    return
+  }
+  window.onYouTubeIframeAPIReady = () => {
+    window.onYouTubeIframeAPIReady = null
+    createYtPlayer()
+  }
+  const tag = document.createElement('script')
+  tag.src = 'https://www.youtube.com/iframe_api'
+  document.head.appendChild(tag)
+}
+
+const createYtPlayer = () => {
+  if (!youtubeVideoId.value) return
+  ytPlayer = new window.YT.Player('yt-player-mount', {
+    videoId: youtubeVideoId.value,
+    origin: window.location.origin,
+    playerVars: {
+      controls: 0,
+      playsinline: 1,
+      enablejsapi: 1,
+    },
+    events: {
+      onReady: () => { ytReady.value = true },
+      onStateChange: (e) => {
+        if (e.data === 1) isPlaying.value = true
+        else if (e.data === 2 || e.data === 0) isPlaying.value = false
+      },
+      onAutoplayBlocked: () => { isPlaying.value = false },
+    },
+  })
+}
+
+const switchToVideo = () => {
+  if (!canSwitchToVideo.value) return
+  if (audioEl.value) {
+    audioEl.value.pause()
+    audioEl.value.currentTime = 0
+  }
+  isPlaying.value = false
+  currentTime.value = 0
+  duration.value = 0
+  forceVideo.value = true
+  nextTick(() => {
+    loadYoutubeApi()
+    startYtTimer()
+  })
+}
 
 /* ============================================================
  * ШРИФТ + ВСТРОЕННЫЙ СЛАЙДЕР
@@ -263,15 +472,15 @@ watch(fontSize, (v) => {
 const splitMode = ref(false)
 const currentVerse = ref(0)
 
-const visibilityMode = ref(0)
-const showEn = computed(() => visibilityMode.value !== 2)
-const showRu = computed(() => visibilityMode.value !== 1)
+const visibilityMode = ref(1)   // 0 = оба, 1 = только RU, 2 = только EN
+const showEn = computed(() => visibilityMode.value !== 1)
+const showRu = computed(() => visibilityMode.value !== 2)
 const visibilityTitle = computed(() => [
   'Показаны оба языка. Нажмите — только английский',
   'Показан только английский. Нажмите — только русский',
   'Показан только русский. Нажмите — оба языка',
 ][visibilityMode.value])
-const visibilityLabel = computed(() => ['EN+RU', 'EN', 'RU'][visibilityMode.value])
+const visibilityLabel = computed(() => ['EN+RU', 'RU', 'EN'][visibilityMode.value])
 
 const cycleVisibility = () => {
   visibilityMode.value = (visibilityMode.value + 1) % 3
@@ -314,7 +523,6 @@ const toggleBlur = (v, l, lang, w) => {
 }
 
 const randomBlur = () => {
-  // Если уже есть рандомный блюр — снимаем его (ручной оставляем)
   if (randomBlurActive.value) {
     for (const key of Object.keys(blurState)) {
       if (blurState[key] === 'random') delete blurState[key]
@@ -323,8 +531,6 @@ const randomBlur = () => {
     return
   }
 
-  // Иначе — накладываем новый рандомный блюр
-  // (на всякий случай чистим старый рандом, ручной не трогаем)
   for (const key of Object.keys(blurState)) {
     if (blurState[key] === 'random') delete blurState[key]
   }
@@ -389,7 +595,7 @@ const prevVerse = () => { if (currentVerse.value > 0) currentVerse.value-- }
 const nextVerse = () => { if (currentVerse.value < verses.value.length - 1) currentVerse.value++ }
 
 /* ============================================================
- * АУДИО
+ * АУДИО / YOUTUBE
  * ============================================================ */
 const audioEl = ref(null)
 const isPlaying = ref(false)
@@ -399,7 +605,15 @@ const volume = ref(0.7)
 const muted = ref(false)
 const playbackRate = ref(1)
 
-const speedLabel = computed(() => playbackRate.value === 1 ? 'x1' : `x${playbackRate.value}`)
+const speedLabel = computed(() => {
+  const map = {
+    1: '🏎️ x1',
+    0.9: '🐌 x0.9',
+    0.8: '🐼 x0.8',
+  }
+  return map[playbackRate.value] || `x${playbackRate.value}`
+})
+
 const progressPercent = computed(() => duration.value ? (currentTime.value / duration.value) * 100 : 0)
 
 const formatTime = (sec) => {
@@ -410,18 +624,39 @@ const formatTime = (sec) => {
 }
 
 const togglePlay = async () => {
+  if (useYoutube.value && ytPlayer?.playVideo) {
+    isPlaying.value ? ytPlayer.pauseVideo() : ytPlayer.playVideo()
+    return
+  }
   const el = audioEl.value
   if (!el) return
   if (isPlaying.value) el.pause()
-  else {
-    try { await el.play() } catch (e) { /* ignore */ }
-  }
+  else { try { await el.play() } catch (e) {} }
 }
 
 const rewind = (s) => {
+  if (useYoutube.value && ytPlayer?.seekTo) {
+    const t = Math.max(0, ytPlayer.getCurrentTime() + s)
+    ytPlayer.seekTo(t, true)
+    return
+  }
   const el = audioEl.value
   if (!el) return
   el.currentTime = Math.max(0, Math.min(el.duration || 0, el.currentTime + s))
+}
+
+const seekFromEvent = (e) => {
+  if (useYoutube.value && ytPlayer?.getDuration) {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))
+    ytPlayer.seekTo(ratio * ytPlayer.getDuration(), true)
+    return
+  }
+  const el = audioEl.value
+  if (!el || !el.duration) return
+  const rect = e.currentTarget.getBoundingClientRect()
+  const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))
+  el.currentTime = ratio * el.duration
 }
 
 const onTimeUpdate = () => { if (audioEl.value) currentTime.value = audioEl.value.currentTime }
@@ -432,15 +667,12 @@ const onLoadedMeta = () => {
   audioEl.value.playbackRate = playbackRate.value
 }
 
-const seekFromEvent = (e) => {
-  const el = audioEl.value
-  if (!el || !el.duration) return
-  const rect = e.currentTarget.getBoundingClientRect()
-  const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))
-  el.currentTime = ratio * el.duration
-}
-
 const toggleMute = () => {
+  if (useYoutube.value && ytPlayer?.mute) {
+    if (muted.value) { ytPlayer.unMute(); muted.value = false }
+    else { ytPlayer.mute(); muted.value = true }
+    return
+  }
   const el = audioEl.value
   if (!el) return
   if (el.volume === 0 || muted.value) {
@@ -457,11 +689,20 @@ const cycleSpeed = () => {
   const idx = SPEEDS.indexOf(playbackRate.value)
   const next = SPEEDS[(idx + 1) % SPEEDS.length]
   playbackRate.value = next
-  if (audioEl.value) audioEl.value.playbackRate = next
+  if (useYoutube.value && ytPlayer?.setPlaybackRate) {
+    ytPlayer.setPlaybackRate(next)
+  } else if (audioEl.value) {
+    audioEl.value.playbackRate = next
+  }
   localStorage.setItem('lyricsPlaybackRate', String(next))
 }
 
 watch(volume, (v) => {
+  if (useYoutube.value && ytPlayer?.setVolume) {
+    ytPlayer.setVolume(muted.value ? 0 : Math.round(v * 100))
+    if (v > 0 && muted.value) muted.value = false
+    return
+  }
   const el = audioEl.value
   if (!el) return
   el.volume = muted.value ? 0 : v
@@ -510,17 +751,22 @@ const onKeydown = (e) => {
   if (e.key === 'ArrowLeft') prevVerse()
 }
 
+let ytTimer = null
+
+const startYtTimer = () => {
+  clearInterval(ytTimer)
+  ytTimer = setInterval(() => {
+    if (!useYoutube.value || !ytPlayer?.getCurrentTime) return
+    currentTime.value = ytPlayer.getCurrentTime()
+    duration.value = ytPlayer.getDuration()
+  }, 300)
+}
+
 onMounted(() => {
   const savedFont = localStorage.getItem('lyricsFontSize')
   if (savedFont) {
     const n = parseInt(savedFont, 10)
     if (!Number.isNaN(n)) fontSize.value = Math.max(FONT_MIN, Math.min(FONT_MAX, n))
-  }
-
-  const savedVis = localStorage.getItem('lyricsVisibility')
-  if (savedVis !== null) {
-    const n = parseInt(savedVis, 10)
-    if (n >= 0 && n <= 2) visibilityMode.value = n
   }
 
   const savedRate = localStorage.getItem('lyricsPlaybackRate')
@@ -530,10 +776,46 @@ onMounted(() => {
   }
 
   loadReactions()
+
+  // Инициализация lastScrollY для реального скроллера
+  const candidates = [
+    document.querySelector('.lyrics-container'),
+    document.scrollingElement,
+    document.documentElement,
+    document.body,
+  ].filter(Boolean)
+  lastScrollY = Math.max(
+    ...candidates.map(el => el.scrollTop || 0),
+    window.scrollY || 0
+  )
+
+  // capture: true — ловим scroll от любого вложенного контейнера
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true })
   window.addEventListener('keydown', onKeydown)
+
+  if (useYoutube.value) loadYoutubeApi()
+  startYtTimer()
 })
 
+watch(missionName, () => {
+  if (ytPlayer?.destroy) { ytPlayer.destroy(); ytPlayer = null; ytReady.value = false }
+  forceVideo.value = false
+  currentTime.value = 0
+  duration.value = 0
+  if (useYoutube.value) loadYoutubeApi()
+  startYtTimer()
+})
+
+
+
+const goToExercises = () => {
+  if (!missionName.value) return
+  router.push(`/see-all-sets-of-words/${missionName.value}/find-pairs-easy`)
+}
+
 onBeforeUnmount(() => {
+  clearInterval(ytTimer)
+  document.removeEventListener('scroll', onScroll, { capture: true })
   window.removeEventListener('keydown', onKeydown)
   if (audioEl.value) audioEl.value.pause()
 })
@@ -608,10 +890,87 @@ onBeforeUnmount(() => {
   gap: 14px;
   padding: 12px 16px;
   margin-bottom: 10px;
+  cursor: pointer;
+  min-height: 48px;
+  transition: padding 0.25s ease, min-height 0.25s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
+
+.lyrics-header.collapsed {
+  padding: 0 16px;
+  min-height: 10px;
+  height: 10px;
+  cursor: pointer;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lyrics-header.collapsed:hover {
+  background: rgba(76, 175, 80, 0.18);
+  box-shadow: 0 0 0 1px var(--accent), 0 2px 8px rgba(76, 175, 80, 0.25);
+}
+
 .header-title h1 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: -0.3px; }
 .author { font-size: 13px; color: var(--text-muted); margin: 2px 0 0; }
 .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-text {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  min-width: 0;
+}
+
+.title-text h1 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60vw;
+}
+
+.author {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 2px 0 0;
+}
+
+.song-nav-btn {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0.45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s, background 0.2s, transform 0.15s;
+  line-height: 1;
+}
+
+.song-nav-btn:hover {
+  opacity: 1;
+  background: var(--hover-bg);
+  color: var(--accent);
+}
+
+.song-nav-btn:active {
+  transform: scale(0.9);
+}
 
 /* ============================================================
  * ВСТРОЕННЫЙ СЛАЙДЕР ШРИФТА
@@ -625,7 +984,6 @@ onBeforeUnmount(() => {
   user-select: none;
   -webkit-user-select: none;
   margin-right: 14px;
-
 }
 .font-slider-track {
   position: absolute;
@@ -699,7 +1057,7 @@ onBeforeUnmount(() => {
 }
 .icon-btn:hover { background: var(--hover-bg); transform: scale(1.05); }
 .icon-btn:active { transform: scale(0.95); }
-.lang-indicator { font-size: 9px; font-weight: 800; letter-spacing: 0.3px; color: var(--accent); line-height: 1; }
+.lang-indicator { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; color: var(--accent); line-height: 1; }
 
 .toggle-btn {
   display: flex;
@@ -745,16 +1103,36 @@ onBeforeUnmount(() => {
 }
 
 /* ============================================================
- * АУДИОПЛЕЕР
+ * АУДИОПЛЕЕР / YOUTUBE
  * ============================================================ */
 .audio-wrap {
   position: sticky;
-  top: 82px;
+  top: var(--audio-top, 82px);
   z-index: 40;
   padding: 10px 14px;
   margin-bottom: 18px;
+  transition: top 0.25s ease;
+}
+
+.header-is-collapsed .audio-wrap {
+  --audio-top: 26px;
 }
 .audio-wrap audio { display: none; }
+.yt-floating {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 60;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+.yt-floating iframe {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  border: none;
+}
 .player { display: flex; align-items: center; gap: 8px; width: 100%; }
 .player-btn {
   flex-shrink: 0; border: none; background: transparent; border-radius: 10px;
@@ -831,7 +1209,6 @@ onBeforeUnmount(() => {
   display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
   padding: 1px 12px; border-radius: 10px;
   transition: background 0.18s ease; align-items: center;
-
 }
 .line-row:hover { background: var(--row-hover); }
 .line-row.single-col { grid-template-columns: 1fr; }
@@ -839,12 +1216,12 @@ onBeforeUnmount(() => {
 .line-row.single-col.ru-only .cell.ru { font-size: calc(var(--lyrics-font-size) * 0.85); }
 .cell {
   font-size: var(--lyrics-font-size);
-  line-height: calc(var(--lyrics-font-size) * 1.15);
+  line-height: calc(var(--lyrics-font-size) * 0.95);
   word-break: break-word; min-width: 0; text-align: center;
+  letter-spacing: -0.9px;
 }
 .cell.en { color: var(--text-main); font-weight: 500; }
 .cell.ru {
-
   color: var(--text-muted); font-style: italic;
   font-size: calc(var(--lyrics-font-size) * 0.7);
 }
@@ -898,14 +1275,16 @@ onBeforeUnmount(() => {
   .lyrics-header { flex-direction: column; align-items: flex-start; }
   .controls { width: 100%; justify-content: space-between; }
   .volume { display: none; }
-  .audio-wrap { top: 120px; }
+  .audio-wrap { top: var(--audio-top, 120px); }
+  .header-is-collapsed .audio-wrap { --audio-top: 26px; }
 }
 @media (max-width: 480px) {
   .lyrics-container { padding: 16px 12px 240px; }
   .lyrics-container:not(.has-notes) { padding-bottom: 120px; }
   .header-title h1 { font-size: 18px; }
   .toggle-text { display: none; }
-  .audio-wrap { top: 132px; }
+  .audio-wrap { top: var(--audio-top, 132px); }
+  .header-is-collapsed .audio-wrap { --audio-top: 26px; }
   .time { min-width: 32px; font-size: 11px; }
   .reaction-btn { padding: 8px 12px; }
 }

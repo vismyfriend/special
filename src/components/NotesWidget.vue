@@ -615,7 +615,8 @@ onBeforeUnmount(() => {
   resize: none;
   padding: 10px 12px;
   /* font-size задаётся inline через :style */
-  line-height: 1.4;
+  line-height: 1.1;
+  letter-spacing: -0.9px;
   font-family: inherit;
   color: var(--text-main, #1c1c1e);
   background: rgba(255, 255, 255, 0.55);

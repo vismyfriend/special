@@ -29,6 +29,23 @@ const shortWordsData = {
     { id: 4, ru: "Special", eng: "Особенный", hint: "/ спЭшл /" },
   ],
 
+  songYouAreSoBeautiful: [
+    { id: 1, eng: "so beautiful", ru: "так прекрасно", hint: "/ соу бьютифул /" },
+    { id: 2, eng: "so ugly", ru: "так уродливо", hint: "/ соу Агли /" },
+    { id: 3, eng: "a hope", ru: "надежда", hint: "/ э хоуп /" },
+    { id: 4, eng: "You're everything I need", ru: "Ты — всё, что мне нужно", hint: " /ю а эвриTHын ай нид /" },
+    { id: 5, eng: "you bring such joy", ru: "Ты приносишь такое удовольствие", hint: "/ю брин сач джой /" },
+    { id: 6, eng: "it's like a dream", ru: "это словно мечта", hint: "/итс лайк э дрим/" },
+    { id: 7, eng: "guiding light at night", ru: "путеводный свет в ночи", hint: "/ гайдинг лайт эт найт /" },
+    { id: 8, eng: "shine bright", ru: "сияй ярко", hint: "/ шайн брайт /" },
+    { id: 9, eng: "Heaven's gift", ru: "Райский дар", hint: "/ хэвенз гифт /" },
+    { id: 10, eng: "everything", ru: "всё", hint: "/ эвриTHын /" },
+    { id: 11, eng: "Can't you see", ru: "Неужели не видишь", hint: "/ кэнт ю си /" },
+    { id: 12, eng: "happiness", ru: "счастье", hint: "/ хэп пи нэс /" },
+    { id: 13, eng: "such beautiful words", ru: "такие прекрасные слова", hint: "/ сач бьютифул уордз /" },
+
+  ],
+
   heldUp: [
     { id: 1, eng: "being late", ru: "опаздывание как процесс", hint: "/ бИин лЭйт /" },
     { id: 2, eng: "being held up", ru: "когда вас задерживает что-то", hint: "/ бИин хэлд ап /" },

@@ -5,8 +5,8 @@ export const allGamesAndSetsOfWordsList =
     {
       type: "hardcodedLink",
       path: "/MixOfLayouts/specialHeader/tablet/songYouAreSoBeautiful/lyr",
-      missionVisibleName: "в разработке",
-      missionDescription: "Vincent is working on it",
+      missionVisibleName: "что-то новенькое от Ви",
+      missionDescription: "something new from V",
       id: 1001,
       active: true,
     },
@@ -62,13 +62,13 @@ export const allGamesAndSetsOfWordsList =
     },
     {
       type: "hardcodedLink",
-      path: "/MixOfLayouts/specialHeader/A_snail_all_words/print-all-words2",
+      path: "/MixOfLayouts/specialHeader/heldUp/print-all-words2",
       missionVisibleName: "A snail all words",
       missionDescription: "Все слова",
       id: 1001,
       active: true,
     },
-    {
+      {
       type: "hardcodedLink",
       path: "/MixOfLayouts/specialHeader/tablet/dev/circle",
       missionVisibleName: "circle",
@@ -76,6 +76,7 @@ export const allGamesAndSetsOfWordsList =
       id: 1001,
       active: false,
     },
+
     {
       missionVisibleName: "New Agent's dictionary",
       missionDescription: "Google Sheets",
@@ -93,6 +94,14 @@ export const allGamesAndSetsOfWordsList =
       type: 'gsheet',
     },
     {
+      type: "hardcodedLink",
+      path: "/MixOfLayouts/specialHeader/A_snail/print-all-words2",
+      missionVisibleName: "A snail 2",
+      missionDescription: "Улитка",
+      id: 1001,
+      active: true,
+    },
+    {
       missionVisibleName: "Google Notebook",
       missionDescription: "Гугл тетрадь",
       missionName: 'gsheet:1w6xWZuiOXzBWO48FtnJnZkLrUX78B2xJ0aJf3-S3DDk',
@@ -108,6 +117,7 @@ export const allGamesAndSetsOfWordsList =
       active: true,
       type: 'gsheet',
     },
+
     {
       missionVisibleName: "Настя и Егорчик",
       missionDescription: "Moon and Mohinder",
