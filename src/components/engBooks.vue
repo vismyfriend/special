@@ -1,5 +1,5 @@
 <template>
-  <div class="reader-container" :class="currentTheme">
+  <div ref="readerRef" class="reader-container" :class="currentTheme">
     <!-- Верхняя фиксированная панель -->
     <div class="reader-header">
       <div class="header-top">
@@ -9,11 +9,21 @@
 
       <!-- Управление в одну строку -->
       <div class="controls-row">
+
+
+        <div class="progress-wrapper">
+          <span class="progress-text">{{ Math.round(progressPercent) }}%</span>
+
+          <div class="progress-bar">
+            <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
+          </div>
+        </div>
+
         <div class="controls-group">
           <!-- Ползунок размера шрифта -->
           <div class="font-size-control">
             <div class="slider-wrapper">
-              <span class="font-size-value">size - {{ fontSize }}</span>
+              <span class="font-size-value">размер шрифта - {{ fontSize }}</span>
               <input
                 type="range"
                 v-model="fontSize"
@@ -40,13 +50,6 @@
         <button class="theme-toggle" @click="toggleTheme" :title="currentTheme === 'light' ? 'Ночной режим' : 'Дневной режим'">
           {{ currentTheme === 'light' ? '🌙' : '☀️' }}
         </button>
-
-        <div class="progress-wrapper">
-          <div class="progress-bar">
-            <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
-          </div>
-          <span class="progress-text">{{ Math.round(progressPercent) }}%</span>
-        </div>
       </div>
 
 
@@ -101,7 +104,7 @@
 
         <!-- Параграфы главы -->
         <div v-for="(paragraph, pIndex) in getChapterParagraphs(chapterIndex)" :key="pIndex" class="paragraph-wrapper">
-          <div class="paragraph">
+          <div class="paragraph" :style="getParagraphStyle(chapter)">
             <template v-for="(part, index) in getPartsForParagraph(chapterIndex, pIndex, paragraph)" :key="index">
               <!-- Текст с переводом -->
               <span
@@ -125,7 +128,7 @@
   </div>
 </template>
 <script setup>
-import {ref, computed, onMounted, onBeforeUnmount, reactive, watch, nextTick} from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, reactive, watch, nextTick } from 'vue';
 import {useRoute} from 'vue-router';
 import engBooksData from '../dataForGames/engBooksData';
 
@@ -213,20 +216,70 @@ const progressPercent = computed(() => {
   return scrollProgress.value;
 });
 
-const updateScrollProgress = () => {
-  const scrollTop = window.scrollY;
-  const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+const readerRef = ref(null);
+let scrollTarget = null;
 
-  if (scrollHeight > 0) {
-    scrollProgress.value = (scrollTop / scrollHeight) * 100;
+// Ищем ближайший родитель, который реально скроллится
+const getScrollParent = (node) => {
+  let p = node?.parentElement;
+  while (p && p !== document.body && p !== document.documentElement) {
+    const style = getComputedStyle(p);
+    const oy = style.overflowY;
+    if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') &&
+      p.scrollHeight > p.clientHeight) {
+      return p;
+    }
+    p = p.parentElement;
+  }
+  return window;
+};
+
+const updateScrollProgress = () => {
+  const el = readerRef.value;
+  if (!el) return;
+
+  if (scrollTarget === window) {
+    // === Без layout: скроллится окно ===
+    const rect = el.getBoundingClientRect();
+    const total = rect.height;
+    const scrolled = Math.min(Math.max(-rect.top, 0), total);
+    scrollProgress.value = total > 0 ? Math.min(100, (scrolled / total) * 100) : 0;
   } else {
-    scrollProgress.value = 0;
+    // === Внутри layout: скроллится .device__content ===
+    const container = scrollTarget;
+    const cRect = container.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+
+    const total = eRect.height;
+    // сколько пикселей читалки уже ушло над верхней границей видимой области контейнера
+    const scrolled = Math.min(Math.max(cRect.top - eRect.top, 0), total);
+    scrollProgress.value = total > 0 ? Math.min(100, (scrolled / total) * 100) : 0;
   }
 };
 
-// Получаем параграфы для конкретной главы
-// Получаем параграфы для конкретной главы
-// Получаем параграфы для конкретной главы
+const attachScrollListener = () => {
+  detachScrollListener();
+  scrollTarget = getScrollParent(readerRef.value);
+  scrollTarget.addEventListener('scroll', updateScrollProgress, { passive: true });
+  window.addEventListener('resize', updateScrollProgress);
+  // первичный расчёт
+  requestAnimationFrame(updateScrollProgress);
+};
+
+const detachScrollListener = () => {
+  window.removeEventListener('resize', updateScrollProgress);
+  if (scrollTarget === window) {
+    window.removeEventListener('scroll', updateScrollProgress);
+  } else if (scrollTarget) {
+    scrollTarget.removeEventListener('scroll', updateScrollProgress);
+  }
+  scrollTarget = null;
+};
+
+const getParagraphStyle = (chapter) => {
+  const align = chapter.textAlign || bookData.value.textAlign;
+  return align ? { textAlign: align } : {};
+};
 // Получаем параграфы для конкретной главы
 const getChapterParagraphs = (chapterIndex) => {
   const content = bookData.value.chapters[chapterIndex].content;
@@ -381,20 +434,26 @@ watch(fontSize, (newVal) => {
   applyFontSize(newVal);
 });
 
-onMounted(() => {
+onMounted(async () => {
   const savedTheme = localStorage.getItem('readerTheme');
   if (savedTheme) currentTheme.value = savedTheme;
 
   const savedFontSize = localStorage.getItem('readerFontSize');
   if (savedFontSize) {
     fontSize.value = parseInt(savedFontSize);
-    setTimeout(() => {
-      applyFontSize(fontSize.value);
-    }, 100);
+    setTimeout(() => applyFontSize(fontSize.value), 100);
   }
 
-  window.addEventListener('scroll', updateScrollProgress);
-  setTimeout(updateScrollProgress, 500);
+  await nextTick();
+  attachScrollListener();
+
+  // На случай, если layout ещё не отрендерил контейнер — повторим чуть позже
+  setTimeout(attachScrollListener, 300);
+});
+
+onBeforeUnmount(() => {
+  detachScrollListener();
+  if (audioPlayer.value) audioPlayer.value.pause();
 });
 
 onBeforeUnmount(() => {
@@ -413,7 +472,7 @@ onBeforeUnmount(() => {
   --reader-font-size: 16px;
   --reader-line-height: 1.45;
 
-  max-width: 800px;
+  max-width: 1000px;
   margin: 0 auto;
   padding: 20px 20px 40px;
 
@@ -711,7 +770,7 @@ onBeforeUnmount(() => {
 }
 
 .font-size-control input[type="range"] {
-  width: 100px;
+  width: 200px;
   height: 3px;
   -webkit-appearance: none;
   background: rgba(0, 0, 0, 0.2);
@@ -781,9 +840,7 @@ onBeforeUnmount(() => {
   border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
-.paragraph-wrapper {
-  margin-bottom: 8px;
-}
+
 
 .paragraph {
   font-size: var(--reader-font-size);

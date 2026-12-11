@@ -428,6 +428,10 @@ const differentRoutes = [
                       { path: 'cg2', component: () => import('src/pages/ChooseGame.vue') },
                       { path: 'cg3', component: () => import('src/pages/ChooseGameNoFrame.vue') },
                       {
+                        path: 'books',
+                        component: () => import('components/engBooks.vue')
+                      },
+                      {
                         path: 'find-pairs-hard',
                         component: () => import('src/components/GameFindPairsHard.vue')
                       },
@@ -553,10 +557,7 @@ const differentRoutes = [
                 path: 'stories',
                 component: () => import('components/GameStoriesAndWords.vue')
               },
-              // {
-              //   path: 'books',
-              //   component: () => import('components/engBooks.vue')
-              // },
+
               {
                 path: 'this-game-is-coming-soon',
                 component: () => import('components/ThisGameIsComingSoon.vue')

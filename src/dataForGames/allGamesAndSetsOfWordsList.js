@@ -12,6 +12,14 @@ export const allGamesAndSetsOfWordsList =
     },
     {
       type: "hardcodedLink",
+      path: "/MixOfLayouts/specialHeader/tablet/poemMice/lyr",
+      missionVisibleName: "A poem about mice",
+      missionDescription: "Стихотворение про мышей",
+      id: 1001,
+      active: true,
+    },
+    {
+      type: "hardcodedLink",
       path: "/SpecialPixelArt",
       missionVisibleName: "Pixel Art link",
       missionDescription: "Пиксель Арт",
@@ -1494,6 +1502,18 @@ export const allGamesAndSetsOfWordsList =
       path: "/see-all-sets-of-words/readAndDraw/books",
       missionVisibleName: '<b>Книга</b> " Рид эн дро "',
       missionDescription: "Read and draw",
+      id: 1001,
+      active: true,
+      gameIcon: "A1",
+
+      lvl: ["lvlBooks"],
+
+    },
+  {
+      type: "hardcodedLink",
+      path: "/see-all-sets-of-words/poemMice/books",
+      missionVisibleName: '<b>Стихотворение</b> " про мышей "',
+      missionDescription: "A poem about mice",
       id: 1001,
       active: true,
       gameIcon: "A1",

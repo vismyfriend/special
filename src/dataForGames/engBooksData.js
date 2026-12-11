@@ -103,6 +103,53 @@ How This Changed Brian Tracy's Life((Как это изменило жизнь �
     ]
   },
 
+  poemMice: {
+    mainTitleOfTheText: "📖 Mice",
+    author: "Rose Fyleman",
+    chapters: [
+      {
+        title: "/ майс / мыши",
+        picture: null,
+        textAlign: "center",   // ← выравнивание главы по центру или можно книги целиком
+        content: `I think mice ((Я думаю, мыши))
+
+are rather nice. ((Довольно милые.))
+
+-
+
+Their tails are long, ((Их хвосты длинные,))
+
+Their faces small, ((Их мордочки маленькие,))
+
+They don't have ((У них нет))
+
+any Chins at all. ((никаких подбородков вообще.))
+
+-
+
+Their ears are pink, ((Их уши розовые,))
+
+Their teeth are white, ((Их зубы белые,))
+
+They run around ((Они бегают вокруг))
+
+my house at night. ((моего дома по ночам.))
+
+-
+
+They nibble things ((Они грызут вещи,))
+They shouldn't touch ((Которые им не следует трогать,))
+
+-
+
+Nobody seems ((Кажется никому))
+to like them much. ((они не нравятся сильно.))
+
+But I think mice... ((Но я думаю, мыши))
+are nice. ((Милые.))`
+      }
+    ]
+  },
   devSet: {
     mainTitleOfTheText: "THE LEARNING REVOLUTION 1",
     author: "(это не ИИ) -> this is one of Vincent's favorite books. Часть первая.",

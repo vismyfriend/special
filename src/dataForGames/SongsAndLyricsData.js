@@ -42,6 +42,54 @@ const SongsAndLyricsData = {
       },
     ],
   },
+  poemMice: {
+    title: 'Mice',
+    author: 'Rose Fyleman',
+    verses: [
+      {
+        label: 'part 1',
+        lines: [
+          { en: 'I think mice', ru: 'Я думаю, мыши' },
+          { en: 'are rather nice.', ru: 'довольно милые.' },
+        ],
+      },
+      {
+        label: 'part 2',
+        lines: [
+          { en: 'Their tails are long,', ru: 'Их хвосты длинные,' },
+          { en: 'Their faces small,', ru: 'Их мордочки маленькие,' },
+          { en: "They don't have", ru: 'У них нет' },
+          { en: 'any chins at all.', ru: 'никаких подбородков вообще.' },
+        ],
+      },
+      {
+        label: 'part 3',
+        lines: [
+          { en: 'Their ears are pink,', ru: 'Их уши розовые,' },
+          { en: 'Their teeth are white,', ru: 'Их зубы белые,' },
+          { en: 'They run around', ru: 'Они бегают вокруг' },
+          { en: 'my house at night.', ru: 'моего дома по ночам.' },
+        ],
+      },
+      {
+        label: 'part 4',
+        lines: [
+          { en: 'They nibble things', ru: 'Они грызут вещи,' },
+          { en: "They shouldn't touch", ru: 'Которые им не следует трогать,' },
+          { en: 'Nobody seems', ru: 'Кажется, никому' },
+          { en: 'to like them much.', ru: 'они не нравятся сильно.' },
+
+        ],
+      },
+      {
+        label: 'part 5',
+        lines: [
+          { en: 'But I think mice...', ru: 'Но я думаю, мыши...' },
+          { en: 'are nice.', ru: 'милые.' },
+        ],
+      },
+    ],
+  },
   /* ============================================================
    * Northlane — Deathwish (без аудио)
    * ============================================================ */

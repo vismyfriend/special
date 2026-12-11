@@ -472,7 +472,7 @@ watch(fontSize, (v) => {
 const splitMode = ref(false)
 const currentVerse = ref(0)
 
-const visibilityMode = ref(1)   // 0 = оба, 1 = только RU, 2 = только EN
+const visibilityMode = ref(0)   // 0 = оба, 1 = только RU, 2 = только EN
 const showEn = computed(() => visibilityMode.value !== 1)
 const showRu = computed(() => visibilityMode.value !== 2)
 const visibilityTitle = computed(() => [
