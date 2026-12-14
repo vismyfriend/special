@@ -18,9 +18,41 @@
             @click="prevSong"
           >‹</button>
 
-          <div class="title-text">
-            <h1>{{ songData?.title || 'Songs & Lyrics' }}</h1>
-            <p v-if="songData?.author" class="author">{{ songData.author }}</p>
+          <div
+            ref="pickerRef"
+            class="song-picker"
+            :class="{ open: pickerOpen }"
+            role="button"
+            tabindex="0"
+            aria-haspopup="listbox"
+            :aria-expanded="pickerOpen"
+            aria-label="Выбрать песню"
+            @click.stop="toggleSongPicker"
+            @keydown.enter.prevent="toggleSongPicker"
+            @keydown.space.prevent="toggleSongPicker"
+          >
+            <div class="title-text">
+              <h1>{{ songData?.title || 'Songs & Lyrics' }}</h1>
+              <p v-if="songData?.author" class="author">{{ songData.author }}▾</p>
+            </div>
+            <span class="picker-caret" aria-hidden="true"></span>
+
+            <Transition name="picker">
+              <div v-if="pickerOpen" class="song-picker-menu" role="listbox">
+                <button
+                  v-for="song in sortedSongs"
+                  :key="song.key"
+                  class="song-picker-item"
+                  :class="{ active: song.key === missionName }"
+                  role="option"
+                  :aria-selected="song.key === missionName"
+                  @click.stop="selectSong(song.key)"
+                >
+                  <span class="picker-item-title">{{ song.title }}</span>
+                  <span v-if="song.author" class="picker-item-author">{{ song.author }}</span>
+                </button>
+              </div>
+            </Transition>
           </div>
 
           <button
@@ -29,7 +61,6 @@
             @click="nextSong"
           >›</button>
         </div>
-
         <div class="controls">
           <!-- Кнопка рандомного блюра -->
           <button   v-if="visibilityMode !== 2"
@@ -81,17 +112,19 @@
 
     <!-- Аудиоплеер / YouTube -->
     <div v-if="useYoutube || hasAudio" class="audio-wrap glass">
-      <audio v-if="hasAudio && !useYoutube" ref="audioEl"
-             preload="metadata"
-             @timeupdate="onTimeUpdate"
-             @loadedmetadata="onLoadedMeta"
-             @play="isPlaying = true"
-             @pause="isPlaying = false"
-             @ended="isPlaying = false"
-             @contextmenu.prevent
-      >
-        <source :src="songData.audio" type="audio/mp3" />
-      </audio>
+      <audio
+        v-if="hasAudio && !useYoutube"
+        :key="missionName"
+        ref="audioEl"
+        :src="songData.audio"
+        preload="metadata"
+        @timeupdate="onTimeUpdate"
+        @loadedmetadata="onLoadedMeta"
+        @play="isPlaying = true"
+        @pause="isPlaying = false"
+        @ended="isPlaying = false"
+        @contextmenu.prevent
+      ></audio>
 
       <div class="player">
         <!-- Переключение аудио → видео (только если есть и то, и другое) -->
@@ -142,7 +175,7 @@
       class="yt-floating"
       :style="{ width: ytSize.w + 'px', height: ytSize.h + 'px' }"
     >
-      <div id="yt-player-mount" style="width: 100%; height: 100%;"></div>
+      <div ref="ytHostRef" class="yt-host"></div>
     </div>
 
     <!-- Контент -->
@@ -321,7 +354,38 @@ const onScroll = (e) => {
     scrollTicking = false
   })
 }
+/* ============================================================
+ * ВЫБОР ПЕСНИ
+ * ============================================================ */
+const pickerOpen = ref(false)
+const pickerRef = ref(null)
 
+const sortedSongs = computed(() =>
+  songKeys.value
+    .map((key) => ({
+      key,
+      title: SongsAndLyricsData[key]?.title || key,
+      author: SongsAndLyricsData[key]?.author || '',
+    }))
+    .sort((a, b) => a.title.localeCompare(b.title, 'ru', { sensitivity: 'base' }))
+)
+
+const toggleSongPicker = () => { pickerOpen.value = !pickerOpen.value }
+
+const selectSong = (key) => {
+  pickerOpen.value = false
+  goToSong(key)
+}
+
+const onDocumentPointerDown = (e) => {
+  if (!pickerOpen.value) return
+  if (pickerRef.value && !pickerRef.value.contains(e.target)) {
+    pickerOpen.value = false
+  }
+}
+
+// хедер свернулся прокруткой — меню прячем
+watch(headerCollapsed, (v) => { if (v) pickerOpen.value = false })
 /* ============================================================
  * МЕДИА: AUDIO / YOUTUBE
  * ============================================================ */
@@ -352,34 +416,67 @@ const ytSize = computed(() => YT_SIZES[ytSizeMode.value])
 const cycleYtSize = () => {
   ytSizeMode.value = (ytSizeMode.value + 1) % YT_SIZES.length
 }
-
+watch(ytSize, (s) => {
+  if (ytPlayer?.setSize) ytPlayer.setSize(s.w, s.h)
+})
 let ytPlayer = null
+const ytHostRef = ref(null)
 const ytReady = ref(false)
+let ytApiPromise = null
 
 const loadYoutubeApi = () => {
-  if (window.YT?.Player) {
-    createYtPlayer()
-    return
-  }
-  window.onYouTubeIframeAPIReady = () => {
-    window.onYouTubeIframeAPIReady = null
-    createYtPlayer()
-  }
-  const tag = document.createElement('script')
-  tag.src = 'https://www.youtube.com/iframe_api'
-  document.head.appendChild(tag)
+  if (window.YT?.Player) return Promise.resolve(window.YT)
+  if (ytApiPromise) return ytApiPromise
+
+  ytApiPromise = new Promise((resolve) => {
+    const prev = window.onYouTubeIframeAPIReady
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof prev === 'function') prev()
+      window.onYouTubeIframeAPIReady = null
+      resolve(window.YT)
+    }
+    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+      const tag = document.createElement('script')
+      tag.src = 'https://www.youtube.com/iframe_api'
+      document.head.appendChild(tag)
+    }
+  })
+  return ytApiPromise
 }
 
-const createYtPlayer = () => {
-  if (!youtubeVideoId.value) return
-  ytPlayer = new window.YT.Player('yt-player-mount', {
-    videoId: youtubeVideoId.value,
+// destroy() сносит iframe вместе с контейнером — пересоздаём его вручную
+const destroyYtPlayer = () => {
+  if (ytPlayer) {
+    try { ytPlayer.destroy() } catch (e) { /* ignore */ }
+    ytPlayer = null
+  }
+  ytReady.value = false
+  if (ytHostRef.value) ytHostRef.value.innerHTML = ''
+}
+
+const createYtPlayer = async () => {
+  const videoId = youtubeVideoId.value
+  if (!videoId || !useYoutube.value) return
+
+  const YT = await loadYoutubeApi()
+  // пока грузилось API, песня или режим могли смениться
+  if (!YT?.Player || !useYoutube.value || videoId !== youtubeVideoId.value) return
+  if (!ytHostRef.value) return
+
+  destroyYtPlayer()
+
+  const mount = document.createElement('div')
+  mount.id = 'yt-player-mount'
+  mount.style.width = '100%'
+  mount.style.height = '100%'
+  ytHostRef.value.appendChild(mount)
+
+  ytPlayer = new YT.Player(mount, {
+    videoId,
+    width: ytSize.value.w,
+    height: ytSize.value.h,
     origin: window.location.origin,
-    playerVars: {
-      controls: 0,
-      playsinline: 1,
-      enablejsapi: 1,
-    },
+    playerVars: { controls: 0, playsinline: 1, enablejsapi: 1 },
     events: {
       onReady: () => { ytReady.value = true },
       onStateChange: (e) => {
@@ -393,16 +490,17 @@ const createYtPlayer = () => {
 
 const switchToVideo = () => {
   if (!canSwitchToVideo.value) return
-  if (audioEl.value) {
-    audioEl.value.pause()
-    audioEl.value.currentTime = 0
+  const el = audioEl.value
+  if (el) {
+    el.pause()
+    try { el.currentTime = 0 } catch (e) { /* ignore */ }
   }
   isPlaying.value = false
   currentTime.value = 0
   duration.value = 0
   forceVideo.value = true
   nextTick(() => {
-    loadYoutubeApi()
+    createYtPlayer()
     startYtTimer()
   })
 }
@@ -625,15 +723,19 @@ const formatTime = (sec) => {
 
 const togglePlay = async () => {
   if (useYoutube.value && ytPlayer?.playVideo) {
-    isPlaying.value ? ytPlayer.pauseVideo() : ytPlayer.playVideo()
+    const state = ytPlayer.getPlayerState?.()
+    if (state === 1) ytPlayer.pauseVideo()
+    else ytPlayer.playVideo()
     return
   }
   const el = audioEl.value
   if (!el) return
-  if (isPlaying.value) el.pause()
-  else { try { await el.play() } catch (e) {} }
+  if (el.paused) {
+    try { await el.play() } catch (e) { /* ignore */ }
+  } else {
+    el.pause()
+  }
 }
-
 const rewind = (s) => {
   if (useYoutube.value && ytPlayer?.seekTo) {
     const t = Math.max(0, ytPlayer.getCurrentTime() + s)
@@ -663,7 +765,7 @@ const onTimeUpdate = () => { if (audioEl.value) currentTime.value = audioEl.valu
 const onLoadedMeta = () => {
   if (!audioEl.value) return
   duration.value = audioEl.value.duration || 0
-  audioEl.value.volume = volume.value
+  audioEl.value.volume = muted.value ? 0 : volume.value
   audioEl.value.playbackRate = playbackRate.value
 }
 
@@ -744,6 +846,10 @@ const notesKey = computed(() => `lyricsNotes:${missionName.value}`)
  * LIFECYCLE
  * ============================================================ */
 const onKeydown = (e) => {
+  if (e.key === 'Escape' && pickerOpen.value) {
+    pickerOpen.value = false
+    return
+  }
   if (!splitMode.value) return
   const tag = (e.target?.tagName || '').toLowerCase()
   if (tag === 'textarea' || tag === 'input') return
@@ -792,20 +898,38 @@ onMounted(() => {
   // capture: true — ловим scroll от любого вложенного контейнера
   document.addEventListener('scroll', onScroll, { passive: true, capture: true })
   window.addEventListener('keydown', onKeydown)
+  document.addEventListener('pointerdown', onDocumentPointerDown)
 
-  if (useYoutube.value) loadYoutubeApi()
+  if (useYoutube.value) createYtPlayer()
   startYtTimer()
 })
 
-watch(missionName, () => {
-  if (ytPlayer?.destroy) { ytPlayer.destroy(); ytPlayer = null; ytReady.value = false }
-  forceVideo.value = false
+watch(missionName, async () => {
+  pickerOpen.value = false
+  // новый трек — снова с первого куплета
+  currentVerse.value = 0
+
+  // блюр был привязан к позициям строк — на новом тексте он невалиден
+  for (const key of Object.keys(blurState)) delete blurState[key]
+  randomBlurActive.value = false
+
+  // гасим старый плеер, иначе isPlaying остаётся true и play() не срабатывает
+  const el = audioEl.value
+  if (el) {
+    el.pause()
+    try { el.currentTime = 0 } catch (e) { /* ignore */ }
+  }
+  isPlaying.value = false
   currentTime.value = 0
   duration.value = 0
-  if (useYoutube.value) loadYoutubeApi()
+  forceVideo.value = false
+
+  destroyYtPlayer()
+  await nextTick()
+
+  if (useYoutube.value) await createYtPlayer()
   startYtTimer()
 })
-
 
 
 const goToExercises = () => {
@@ -817,7 +941,9 @@ onBeforeUnmount(() => {
   clearInterval(ytTimer)
   document.removeEventListener('scroll', onScroll, { capture: true })
   window.removeEventListener('keydown', onKeydown)
+  document.removeEventListener('pointerdown', onDocumentPointerDown)
   if (audioEl.value) audioEl.value.pause()
+  destroyYtPlayer()
 })
 </script>
 
@@ -827,7 +953,7 @@ onBeforeUnmount(() => {
  * ============================================================ */
 .lyrics-container {
   --lyrics-font-size: 18px;
-  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg: rgb(255, 255, 255);
   --glass-border: rgba(255, 255, 255, 0.7);
   --glass-bg-dark: rgba(30, 30, 30, 0.6);
   --glass-border-dark: rgba(255, 255, 255, 0.12);
@@ -918,6 +1044,93 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
 }
+/* ============================================================
+ * ВЫБОР ПЕСНИ
+ * ============================================================ */
+.header-title { position: relative; }
+
+.song-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  outline: none;
+  transition: background 0.2s;
+}
+.song-picker:hover,
+.song-picker.open { background: rgba(0, 0, 0, 0.05); }
+@media (prefers-color-scheme: dark) {
+  .song-picker:hover,
+  .song-picker.open { background: rgba(255, 255, 255, 0.06); }
+}
+.song-picker:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+
+.picker-caret {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+.song-picker.open .picker-caret { transform: rotate(180deg); }
+
+.song-picker-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(60vh, 380px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  z-index: 70;
+  text-align: left;
+}
+@media (prefers-color-scheme: dark) {
+  .song-picker-menu {
+    background: rgb(30 30 30);
+    border-color: var(--glass-border-dark);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}
+.song-picker-menu::-webkit-scrollbar { width: 6px; }
+.song-picker-menu::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.35);
+  border-radius: 6px;
+}
+
+.song-picker-item {
+  display: flex;
+
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-main);
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.song-picker-item:hover { background: var(--hover-bg); }
+.song-picker-item.active { background: rgba(76, 175, 80, 0.12); }
+.song-picker-item.active .picker-item-title { color: var(--accent); font-weight: 700; }
+.picker-item-title { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.picker-item-author { font-size: 11px; color: var(--text-muted); line-height: 1.2; }
+
+.picker-enter-active,
+.picker-leave-active { transition: opacity 0.16s ease, transform 0.16s ease; }
+.picker-enter-from,
+.picker-leave-to { opacity: 0; transform: translateY(-6px) scale(0.98); }
 
 .title-text {
   display: flex;
@@ -1118,6 +1331,10 @@ onBeforeUnmount(() => {
   --audio-top: 26px;
 }
 .audio-wrap audio { display: none; }
+.yt-host {
+  width: 100%;
+  height: 100%;
+}
 .yt-floating {
   position: fixed;
   left: 16px;
@@ -1127,10 +1344,10 @@ onBeforeUnmount(() => {
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
 }
-.yt-floating iframe {
+.yt-floating :deep(iframe) {
+  display: block;
   width: 100% !important;
   height: 100% !important;
-  display: block;
   border: none;
 }
 .player { display: flex; align-items: center; gap: 8px; width: 100%; }

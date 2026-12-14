@@ -332,7 +332,7 @@ const differentRoutes = [
                     path: 'lyr',
                     component: () => import('src/components/SongsAndLyrics.vue')
                   },
-                  {path: 'cg1', component: () => import('src/pages/ChooseGameNoFrame.vue')},
+                  { path: 'cg1', component: () => import('src/pages/ChooseGameNoFrame.vue') },
                   // здесь редирект на короткую ссылку для пользователя вместо длинной
                   // localhost:9000/#/MixOfLayouts/specialHeader/tablet/devSet/spell-ten
                   // будет короткая
@@ -423,14 +423,20 @@ const differentRoutes = [
                     alias: '/SpecialPixelArt', // алиас это короткий путь для строки браузера вместо длинного
                   },
                   {
+                    path: 'desk1',
+                    component: () => import('src/pages/intros/specialDesk1.vue')
+                  },
+                  {
                     path: ':missionName',
                     children: [
                       { path: 'cg2', component: () => import('src/pages/ChooseGame.vue') },
                       { path: 'cg3', component: () => import('src/pages/ChooseGameNoFrame.vue') },
                       {
                         path: 'books',
-                        component: () => import('components/engBooks.vue')
+                        component: () => import('components/engBooks.vue'),
+                        meta: { deviceButtons: true, blur: false },
                       },
+
                       {
                         path: 'find-pairs-hard',
                         component: () => import('src/components/GameFindPairsHard.vue')
@@ -485,6 +491,11 @@ const differentRoutes = [
                       {
                         path: 'circle',
                         component: () => import('src/components/GameWorldCircle/GameWorldCircle.vue')
+                      },
+                      {
+                        path: 'game-translate/:direction?',  // :direction? - необязательный параметр
+                        component: () => import('src/components/GameTranslate.vue'),
+                        props: true
                       },
                     ]
                   },

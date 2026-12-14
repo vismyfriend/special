@@ -184,7 +184,7 @@ const showDevButtons = computed(() => route.meta.deviceButtons !== false)
 
 /* ─── Планшет ─── */
 .device--tablet.device--portrait  { max-width: 1024px; height: min(85vh, 780px); }
-.device--tablet.device--landscape { max-width: 1280px; height: min(72vh, 720px); }
+.device--tablet.device--landscape { max-width: 800px; height: min(85vh, 1024px); }
 
 .device--tablet.device--mini.device--portrait  { max-width: 768px;  height: min(75vh, 620px); }
 .device--tablet.device--mini.device--landscape { max-width: 1024px; height: min(65vh, 600px); }

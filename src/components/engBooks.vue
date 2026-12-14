@@ -28,7 +28,7 @@
                 type="range"
                 v-model="fontSize"
                 min="13"
-                max="21"
+                max="50"
                 step="1"
                 @input="updateFontSize"
               />
@@ -470,7 +470,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .reader-container {
   --reader-font-size: 16px;
-  --reader-line-height: 1.45;
+  --reader-line-height: 1.25;
 
   max-width: 1000px;
   margin: 0 auto;
@@ -510,7 +510,6 @@ onBeforeUnmount(() => {
 .header-top {
   text-align: center;
   margin-bottom: 4px;
-  padding-top: 75px;
 }
 
 .book-title {
