@@ -7,7 +7,7 @@ const KEY = 'm3d:selection'
 export const MASCOT_SELECTION_DEFAULT = {
   character: 'dog',
   hat: 'fedora',
-  item: 'magnifier',
+  item: 'candyCane',
   mask: 'none',
 }
 
@@ -59,6 +59,8 @@ export function loadMascotProfile(character) {
     items: profile.items || {},
     masks: profile.masks || {},
     parts: profile.parts || {},
+    extras: profile.extras || {},
+    extraScale: profile.extraScale || {},
     colors: profile.colors || null,
   }
 }

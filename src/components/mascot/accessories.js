@@ -206,3 +206,128 @@ export const MASCOT_3D_MOUTHS = [
   },
   { id: 'none', label: 'Без рта' },
 ]
+
+export const MASCOT_3D_EAR_ACCESSORIES = [
+  { id: 'none', label: 'Без аксессуара' },
+  {
+    id: 'earring', label: 'Серьги',
+    build({ materials, mesh, sphere }) {
+      const g = new THREE.Group()
+      for (const side of [-1, 1]) {
+        const ring = mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 24), materials.brass, [side * 0.92, -0.22, 0.06])
+        g.add(ring)
+        g.add(mesh(sphere(0.05, 10), materials.brass, [side * 0.92, -0.02, 0.06]))
+      }
+      return g
+    },
+  },
+  {
+    id: 'headphones', label: 'Наушники',
+    build({ materials, mesh, sphere }) {
+      const g = new THREE.Group()
+      const band = mesh(new THREE.TorusGeometry(0.94, 0.075, 10, 32, Math.PI), materials.band, [0, 0.12, 0])
+      g.add(band)
+      for (const side of [-1, 1]) {
+        const cup = mesh(sphere(0.24, 20), materials.band, [side * 0.94, 0.02, 0.04], [1, 1.25, 0.7], 1.04)
+        g.add(cup)
+        g.add(mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 20), materials.accent, [side * 0.94, 0.02, 0.2]).rotateX(Math.PI / 2))
+      }
+      return g
+    },
+  },
+]
+
+export const MASCOT_3D_NOSE_ACCESSORIES = [
+  { id: 'none', label: 'Без аксессуара' },
+  {
+    id: 'ring', label: 'Пирсинг',
+    build({ materials, mesh }) {
+      const g = new THREE.Group()
+      const ring = mesh(new THREE.TorusGeometry(0.17, 0.035, 8, 24), materials.brass, [0, -0.12, 0.04])
+      g.add(ring)
+      g.add(mesh(new THREE.SphereGeometry(0.06, 12), materials.brass, [0, 0.02, 0.06]))
+      return g
+    },
+  },
+  {
+    id: 'clown', label: 'Клоунский нос',
+    build({ materials, sphere }) {
+      const g = new THREE.Group()
+      g.add(sphere(0.3, 24))
+      return g
+    },
+  },
+]
+
+export const MASCOT_3D_EYE_ACCESSORIES = [
+  { id: 'none', label: 'Без аксессуара' },
+  {
+    id: 'glasses', label: 'Очки',
+    build({ materials, mesh }) {
+      const g = new THREE.Group()
+      for (const side of [-1, 1]) {
+        const rim = mesh(new THREE.TorusGeometry(0.44, 0.045, 10, 32), materials.band, [side * 0.5, 0, 0])
+        g.add(rim)
+        g.add(new THREE.Mesh(new THREE.CircleGeometry(0.4, 32), materials.lens).translateX(side * 0.5))
+      }
+      g.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.14, 8), materials.band, [0, 0, 0]).rotateZ(Math.PI / 2))
+      for (const side of [-1, 1]) {
+        g.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 8), materials.band, [side * 1.01, 0.05, -0.28], [1, 1, 1]).rotateX(Math.PI / 2))
+      }
+      return g
+    },
+  },
+  {
+    id: 'eyepatch', label: 'Заплатка',
+    build({ materials, mesh, sphere }) {
+      const g = new THREE.Group()
+      g.add(mesh(sphere(0.42, 24), materials.pupil, [-0.5, 0, 0.04], [1, 0.88, 0.35], 1.02))
+      const strap = mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.3, 8), materials.pupil, [0, 0.06, 0.02])
+      strap.rotation.z = Math.PI / 2 - 0.35
+      g.add(strap)
+      return g
+    },
+  },
+]
+
+export const MASCOT_3D_LEG_ACCESSORIES = [
+  { id: 'none', label: 'Без аксессуара' },
+  {
+    id: 'snowball', label: 'Снежный шар',
+    build({ materials, sphere }) {
+      const g = new THREE.Group()
+      g.add(sphere(0.5, 28))
+      return g
+    },
+  },
+  {
+    id: 'skateboard', label: 'Скейтборд',
+    build({ materials, mesh, sphere }) {
+      const g = new THREE.Group()
+      const deck = mesh(new THREE.BoxGeometry(1.15, 0.09, 0.36), materials.band, [0, 0.22, 0], [1, 1, 1], 1.03)
+      g.add(deck)
+      g.add(mesh(new THREE.BoxGeometry(1.0, 0.02, 0.24), materials.accent, [0, 0.27, 0]))
+      for (const x of [-0.36, 0.36]) {
+        for (const z of [-0.13, 0.13]) {
+          const wheel = mesh(sphere(0.1, 14), materials.shirt, [x, 0.1, z], [0.7, 1, 1])
+          g.add(wheel)
+        }
+        g.add(mesh(new THREE.BoxGeometry(0.16, 0.06, 0.2), materials.brass, [x, 0.16, 0]))
+      }
+      return g
+    },
+  },
+  {
+    id: 'scooter', label: 'Самокат',
+    build({ materials, mesh, sphere }) {
+      const g = new THREE.Group()
+      g.add(mesh(new THREE.BoxGeometry(1.0, 0.08, 0.26), materials.band, [-0.05, 0.2, 0], [1, 1, 1], 1.03))
+      g.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.35, 10), materials.band, [0.45, 0.85, 0], [1, 1, 1], 1.03))
+      g.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.75, 10), materials.band, [0.45, 1.52, 0]).rotateZ(Math.PI / 2))
+      for (const x of [-0.42, 0.45]) {
+        g.add(mesh(sphere(0.15, 16), materials.pupil, [x, 0.15, 0], [0.55, 1, 1]))
+      }
+      return g
+    },
+  },
+]

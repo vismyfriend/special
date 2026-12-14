@@ -4,7 +4,7 @@
  *  • mountDevPanelDeveloper()  — разработчик: профили по персонажам, отдельная настройка
  *                                каждого предмета, пропорции, «с краю», реплика, сохранения.
  */
-import { MASCOT_3D_CHARACTERS, MASCOT_3D_HATS, MASCOT_3D_ITEMS, MASCOT_3D_MASKS, MASCOT_3D_MOUTHS } from './mascot-3d.js'
+import { MASCOT_3D_CHARACTERS, MASCOT_3D_HATS, MASCOT_3D_ITEMS, MASCOT_3D_MASKS, MASCOT_3D_MOUTHS, MASCOT_3D_EAR_ACCESSORIES, MASCOT_3D_NOSE_ACCESSORIES, MASCOT_3D_EYE_ACCESSORIES, MASCOT_3D_LEG_ACCESSORIES, MASCOT_3D_PART_SOURCES } from './mascot-3d.js'
 
 const STYLE_ID = 'm3dp-styles'
 const PROFILES_KEY = 'm3d:profiles-v2'
@@ -49,6 +49,8 @@ const CSS = `
 .m3dp__parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 10px; padding: 2px 0 8px; }
 .m3dp__part { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #cfc7e6; cursor: pointer; }
 .m3dp__part input { accent-color: #f4623a; }
+.m3dp__partcell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.m3dp__partcell select { font-size: 10px; padding: 1px 2px; height: 20px; }
 .m3dp__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
 .m3dp--dev .m3dp__slider { grid-template-columns: 1fr 86px 34px; gap: 6px; }
 @media (max-width: 700px) { .m3dp__cols { grid-template-columns: 1fr; } .m3dp--dev { width: calc(100vw - 32px); } }
@@ -89,6 +91,18 @@ const SHAPE_FIELDS = [
 
 const ZERO_SHAPE_KEYS = new Set(['armSpread', 'legSpread', 'armAngle', 'browAngle'])
 
+const EXTRA_FIELDS = [
+  ['itemLeft', 'Левая рука', MASCOT_3D_ITEMS],
+  ['earAccessory', 'Уши', MASCOT_3D_EAR_ACCESSORIES],
+  ['noseAccessory', 'Нос', MASCOT_3D_NOSE_ACCESSORIES],
+  ['eyeAccessory', 'Глаза', MASCOT_3D_EYE_ACCESSORIES],
+  ['legAccessory', 'Третья нога', MASCOT_3D_LEG_ACCESSORIES],
+]
+
+const EXTRA_SCALE_FIELDS = [
+  ['itemLeft', 'Левая рука'], ['ear', 'Уши'], ['nose', 'Нос'], ['eyes', 'Глаза'], ['leg', 'Третья нога'],
+]
+
 const PART_FIELDS = [
   ['head', 'Голова'], ['hair', 'Волосы'], ['body', 'Тело'], ['brows', 'Брови'], ['ears', 'Уши'],
   ['eyes', 'Глаза'], ['pupils', 'Зрачки'], ['nose', 'Нос'], ['mouth', 'Рот'],
@@ -112,7 +126,7 @@ const clone = (value) => JSON.parse(JSON.stringify(value))
 const labelOf = (list, id) => list.find((x) => x.id === id)?.label || id
 
 function blankProfile() {
-  return { shape: {}, hats: {}, items: {}, masks: {}, parts: {}, colors: null }
+  return { shape: {}, hats: {}, items: {}, masks: {}, parts: {}, extras: {}, extraScale: {}, colors: null }
 }
 
 function readProfiles() {
@@ -203,6 +217,8 @@ export function mountUserPanel({ target, mount = document.body, onChange = null 
       itemTransform: profile.items?.[state.item] || null,
       maskTransform: profile.masks?.[state.mask] || null,
       parts: profile.parts || {},
+      ...(profile.extras || {}),
+      extraScale: profile.extraScale || {},
     })
     target?.setColors?.(colorsFor(state.character), true)
     for (const key of ['character', 'hat', 'item', 'mask']) {
@@ -255,6 +271,12 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
   let itemTransform = { ...(opts.itemTransform || {}) }
   let maskTransform = { ...(opts.maskTransform || {}) }
   let parts = { ...(opts.parts || {}) }
+  let extras = {
+    itemLeft: opts.itemLeft || 'none', earAccessory: opts.earAccessory || 'none',
+    noseAccessory: opts.noseAccessory || 'none', eyeAccessory: opts.eyeAccessory || 'none',
+    legAccessory: opts.legAccessory || 'none',
+  }
+  let extraScale = { itemLeft: 1, ear: 1, nose: 1, eyes: 1, leg: 1, ...(opts.extraScale || {}) }
 
   const host = document.createElement('div')
   host.className = 'm3dp m3dp--dev'
@@ -288,11 +310,29 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
         <div class="m3dp__section">Части</div>
         <div class="m3dp__parts">
           ${PART_FIELDS.map(([id, label]) => `
-            <label class="m3dp__part"><input type="checkbox" data-part="${id}" />${label}</label>`).join('')}
+            <div class="m3dp__partcell">
+              <label class="m3dp__part"><input type="checkbox" data-part="${id}" />${label}</label>
+              ${id === 'mouth' ? '' : `<select data-part-variant="${id}">
+                <option value="native">родной</option>
+                ${(MASCOT_3D_PART_SOURCES[id] || []).map((cid) => `<option value="${cid}">${labelOf(MASCOT_3D_CHARACTERS, cid)}</option>`).join('')}
+              </select>`}
+            </div>`).join('')}
         </div>
         <div class="m3dp__row"><span class="m3dp__label">Рот</span><div style="flex:1"><select data-field="mouthVariant">
           ${MASCOT_3D_MOUTHS.map((m) => `<option value="${m.id}">${m.label}</option>`).join('')}
         </select></div></div>
+
+        <div class="m3dp__section">Аксессуары</div>
+        ${EXTRA_FIELDS.map(([key, label, list]) => `
+          <div class="m3dp__row"><span class="m3dp__label">${label}</span><div style="flex:1"><select data-field="${key}">
+            ${list.map((c) => `<option value="${c.id}">${c.label}</option>`).join('')}
+          </select></div></div>`).join('')}
+        ${EXTRA_SCALE_FIELDS.map(([key, label]) => `
+          <div class="m3dp__slider">
+            <span>${label}</span>
+            <input type="range" data-extra-scale="${key}" min="0.4" max="2" step="0.01" />
+            <span class="m3dp__num" data-extra-out="${key}"></span>
+          </div>`).join('')}
 
         <div class="m3dp__cols">
           <div>
@@ -411,12 +451,34 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
   }
 
   function syncParts() {
+    const available = target?.getOptions?.().availableParts || {}
     for (const [id] of PART_FIELDS) {
       const input = host.querySelector(`[data-part="${id}"]`)
-      if (input) input.checked = parts[id]?.on !== false
+      if (input) {
+        const explicit = parts[id]?.on
+        const hasVariant = parts[id]?.variant && parts[id].variant !== 'native'
+        input.checked = explicit !== undefined ? explicit !== false : (hasVariant || available[id] !== false)
+      }
+      const variant = host.querySelector(`[data-part-variant="${id}"]`)
+      if (variant) variant.value = parts[id]?.variant || 'native'
     }
     const variant = field('mouthVariant')
     if (variant) variant.value = parts.mouth?.variant || 'native'
+  }
+
+  function syncExtras() {
+    for (const [key] of EXTRA_FIELDS) {
+      const select = field(key)
+      if (select) select.value = extras[key] || 'none'
+    }
+    for (const [key] of EXTRA_SCALE_FIELDS) {
+      const input = host.querySelector(`[data-extra-scale="${key}"]`)
+      if (input) {
+        input.value = extraScale[key] ?? 1
+        const o = host.querySelector(`[data-extra-out="${key}"]`)
+        if (o) o.textContent = Number(input.value).toFixed(2)
+      }
+    }
   }
 
   function syncScene() {
@@ -437,6 +499,8 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
       hat,
       item,
       mask,
+      ...extras,
+      extraScale,
       parts,
       shape,
       hatTransform,
@@ -453,11 +517,15 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
     if (effective.itemTransform) itemTransform = { ...effective.itemTransform }
     if (effective.maskTransform) maskTransform = { ...effective.maskTransform }
     if (effective.parts) parts = JSON.parse(JSON.stringify(effective.parts))
+    for (const [key] of EXTRA_FIELDS) if (effective[key]) extras[key] = effective[key]
+    if (effective.extraScale) extraScale = { ...extraScale, ...effective.extraScale }
     profile().shape = { ...shape }
     profile().hats[hat] = { ...hatTransform }
     profile().items[item] = { ...itemTransform }
     profile().masks[mask] = { ...maskTransform }
     profile().parts = JSON.parse(JSON.stringify(parts))
+    profile().extras = { ...extras }
+    profile().extraScale = { ...extraScale }
     profile().colors = profile().colors || null
     persist()
     syncShape()
@@ -465,6 +533,7 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
     syncTransform('item', itemTransform)
     syncTransform('mask', maskTransform)
     syncParts()
+    syncExtras()
     syncScene()
   }
 
@@ -477,6 +546,8 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
     itemTransform = { ...(p.items?.[item] || {}) }
     maskTransform = { ...(p.masks?.[mask] || {}) }
     parts = JSON.parse(JSON.stringify(p.parts || {}))
+    extras = { itemLeft: 'none', earAccessory: 'none', noseAccessory: 'none', eyeAccessory: 'none', legAccessory: 'none', ...(p.extras || {}) }
+    extraScale = { itemLeft: 1, ear: 1, nose: 1, eyes: 1, leg: 1, ...(p.extraScale || {}) }
     applyAll()
   }
 
@@ -528,11 +599,14 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
     if (eff.itemTransform) itemTransform = { ...eff.itemTransform }
     if (eff.maskTransform) maskTransform = { ...eff.maskTransform }
     parts = JSON.parse(JSON.stringify(p.parts || eff.parts || {}))
+    extras = { ...extras, ...(p.extras || {}), ...Object.fromEntries(EXTRA_FIELDS.map(([k]) => [k, eff[k] || extras[k]])) }
+    extraScale = { ...extraScale, ...(p.extraScale || {}) }
     syncShape()
     syncTransform('hat', hatTransform)
     syncTransform('item', itemTransform)
     syncTransform('mask', maskTransform)
     syncParts()
+    syncExtras()
     syncScene()
     syncPresets()
   }
@@ -565,6 +639,14 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
       profile().masks[mask] = { ...maskTransform }
       persist()
       target?.setOptions?.({ maskTransform })
+    } else if (el.matches('[data-extra-scale]')) {
+      const key = el.dataset.extraScale
+      extraScale[key] = Number(el.value)
+      const o = host.querySelector(`[data-extra-out="${key}"]`)
+      if (o) o.textContent = Number(el.value).toFixed(2)
+      profile().extraScale = { ...extraScale }
+      persist()
+      target?.setOptions?.({ extraScale })
     } else if (el.matches('[data-part]')) {
       const id = el.dataset.part
       parts[id] = { ...(parts[id] || {}), on: el.checked }
@@ -586,6 +668,20 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
     else if (el.matches('[data-field="hat"]')) loadHat(el.value)
     else if (el.matches('[data-field="item"]')) loadItem(el.value)
     else if (el.matches('[data-field="mask"]')) loadMask(el.value)
+    else if (el.matches('[data-field="itemLeft"], [data-field="earAccessory"], [data-field="noseAccessory"], [data-field="eyeAccessory"], [data-field="legAccessory"]')) {
+      const key = el.dataset.field
+      extras[key] = el.value
+      profile().extras = { ...extras }
+      persist()
+      target?.setOptions?.({ [key]: el.value })
+    }
+    else if (el.matches('[data-part-variant]')) {
+      const id = el.dataset.partVariant
+      parts[id] = { ...(parts[id] || {}), on: parts[id]?.on !== false, variant: el.value }
+      profile().parts = JSON.parse(JSON.stringify(parts))
+      persist()
+      target?.setOptions?.({ parts })
+    }
     else if (el.matches('[data-field="mouthVariant"]')) {
       parts.mouth = { ...(parts.mouth || {}), on: parts.mouth?.on !== false, variant: el.value }
       profile().parts = JSON.parse(JSON.stringify(parts))
@@ -629,6 +725,8 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
         itemTransform = { ...(p.items?.[item] || {}) }
         maskTransform = { ...(p.masks?.[mask] || {}) }
         parts = JSON.parse(JSON.stringify(p.parts || {}))
+        extras = { itemLeft: 'none', earAccessory: 'none', noseAccessory: 'none', eyeAccessory: 'none', legAccessory: 'none', ...(p.extras || {}) }
+        extraScale = { itemLeft: 1, ear: 1, nose: 1, eyes: 1, leg: 1, ...(p.extraScale || {}) }
         applyAll()
       }
     }
@@ -645,7 +743,12 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
       itemTransform = null
       maskTransform = null
       parts = {}
-      target?.setOptions?.({ character, hat, item, mask, parts: {}, shape: {}, hatTransform: null, itemTransform: null, maskTransform: null })
+      extras = { itemLeft: 'none', earAccessory: 'none', noseAccessory: 'none', eyeAccessory: 'none', legAccessory: 'none' }
+      extraScale = { itemLeft: 1, ear: 1, nose: 1, eyes: 1, leg: 1 }
+      target?.setOptions?.({
+        character, hat, item, mask, parts: {}, shape: {}, hatTransform: null, itemTransform: null, maskTransform: null,
+        ...extras, extraScale,
+      })
       target?.setColors?.({}, true)
       const userColors = load(USER_COLORS_KEY, {})
       delete userColors[character]
@@ -656,12 +759,16 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
       itemTransform = { ...(effective.itemTransform || {}) }
       maskTransform = { ...(effective.maskTransform || {}) }
       parts = JSON.parse(JSON.stringify(effective.parts || {}))
+      for (const [key] of EXTRA_FIELDS) extras[key] = effective[key] || 'none'
+      if (effective.extraScale) extraScale = { ...extraScale, ...effective.extraScale }
       const p = profile()
       p.shape = { ...shape }
       p.hats[hat] = { ...hatTransform }
       p.items[item] = { ...itemTransform }
       p.masks[mask] = { ...maskTransform }
       p.parts = JSON.parse(JSON.stringify(parts))
+      p.extras = { ...extras }
+      p.extraScale = { ...extraScale }
       p.colors = null
       persist()
       syncShape()
@@ -669,6 +776,7 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
       syncTransform('item', itemTransform)
       syncTransform('mask', maskTransform)
       syncParts()
+      syncExtras()
     }
     if (act === 'reset') {
       hatTransform = { scale: 1, y: 0, z: 0, rx: 0, rz: 0 }
@@ -683,8 +791,9 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
     if (act === 'copy') {
       const data = target?.getOptions?.() || {}
       const text = JSON.stringify({
-        character: data.character, hat: data.hat, item: data.item, mask: data.mask,
-        shape: data.shape, parts: data.parts, hatTransform: data.hatTransform, itemTransform: data.itemTransform, maskTransform: data.maskTransform,
+        character: data.character, hat: data.hat, item: data.item, mask: data.mask, itemLeft: data.itemLeft,
+        earAccessory: data.earAccessory, noseAccessory: data.noseAccessory, eyeAccessory: data.eyeAccessory, legAccessory: data.legAccessory,
+        shape: data.shape, parts: data.parts, extraScale: data.extraScale, hatTransform: data.hatTransform, itemTransform: data.itemTransform, maskTransform: data.maskTransform,
       }, null, 2)
       try { await navigator.clipboard.writeText(text) } catch (e) { /* ignore */ }
       const btn = host.querySelector('[data-act="copy"]')
@@ -695,7 +804,7 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
 
   return {
     element: host,
-    getConfig() { return { character, hat, item, mask, parts, shape, hatTransform, itemTransform, maskTransform } },
+    getConfig() { return { character, hat, item, mask, parts, extras, extraScale, shape, hatTransform, itemTransform, maskTransform } },
     destroy() { host.remove() },
   }
 }

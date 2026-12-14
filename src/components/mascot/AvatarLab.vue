@@ -5,8 +5,8 @@
         <span class="lab__kicker">SPECIAL · dev</span>
         <h1>Лаборатория аватаров</h1>
         <p class="lab__lead">
-          2D и 3D рядом. Настройки 3D сохраняются в профиль персонажа, пользователь увидит
-          готовые пропорции и посадку предметов.
+          2D, 3D и новая 3D-карусель Rig. Шесть готовых персонажей остаются в 3D-блоке,
+          Rig-конструктор — отдельная ветка; блоки можно сворачивать.
         </p>
       </div>
       <router-link class="lab__link" to="/avatar">Пользовательский выбор →</router-link>
@@ -14,28 +14,58 @@
 
     <div class="lab__grid">
       <div class="lab__col">
-        <h2 class="lab__title">2D</h2>
-        <div class="lab__stage lab__stage--2d"><div ref="stage2d" /></div>
-        <div class="lab__panel" ref="panel2d" />
+        <div class="lab__block-head">
+          <h2 class="lab__title">2D</h2>
+          <button class="lab__collapse" type="button" @click="toggleBlock('2d')">
+            {{ collapsed['2d'] ? '▸' : '▾' }}
+          </button>
+        </div>
+        <div v-show="!collapsed['2d']">
+          <div class="lab__stage lab__stage--2d"><div ref="stage2d" /></div>
+          <div class="lab__panel" ref="panel2d" />
+        </div>
       </div>
 
       <div class="lab__col">
-        <h2 class="lab__title">3D</h2>
-        <div class="lab__stage lab__stage--3d"><div ref="stage3d" /></div>
-        <div class="lab__panel" ref="panel3d" />
+        <div class="lab__block-head">
+          <h2 class="lab__title">3D</h2>
+          <button class="lab__collapse" type="button" @click="toggleBlock('3d')">
+            {{ collapsed['3d'] ? '▸' : '▾' }}
+          </button>
+        </div>
+        <div v-show="!collapsed['3d']">
+          <div class="lab__stage lab__stage--3d"><div ref="stage3d" /></div>
+          <div class="lab__panel" ref="panel3d" />
+        </div>
       </div>
     </div>
+
+    <section class="lab__wide">
+      <div class="lab__block-head">
+        <h2 class="lab__title">3D-карусель · конструктор Rig</h2>
+        <span class="lab__new">new</span>
+        <button class="lab__collapse" type="button" @click="toggleBlock('carousel')">
+          {{ collapsed.carousel ? '▸' : '▾' }}
+        </button>
+      </div>
+      <div v-show="!collapsed.carousel" class="lab__wide-body">
+        <RigCarousel />
+      </div>
+    </section>
   </section>
 </template>
 
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import RigCarousel from './RigCarousel.vue'
 import { mountMascot } from './gh-mascot.js'
 import { mountDevPanel } from './dev-panel-mascot.js'
 import { mountMascot3D } from './mascot-3d.js'
 import { mountDevPanelDeveloper } from './panels-mascot-3d.js'
 import { loadMascotSelection } from './useMascotAvatar.js'
 
+const COLLAPSE_KEY = 'm3d:lab-collapse'
+const collapsed = ref({ '2d': false, '3d': false, carousel: false })
 const stage2d = ref(null)
 const panel2d = ref(null)
 const stage3d = ref(null)
@@ -46,7 +76,17 @@ let panel2dApi = null
 let mascot3d = null
 let panel3dApi = null
 
+function toggleBlock(key) {
+  collapsed.value[key] = !collapsed.value[key]
+  try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapsed.value)) } catch (e) { /* ignore */ }
+}
+
 onMounted(() => {
+  try {
+    const stored = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || 'null')
+    if (stored) collapsed.value = { ...collapsed.value, ...stored }
+  } catch (e) { /* ignore */ }
+
   mascot2d = mountMascot(stage2d.value, {
     character: 'agent',
     size: 240,
@@ -184,6 +224,41 @@ onBeforeUnmount(() => {
 .lab__panel {
   min-width: 0;
 }
+
+.lab__block-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.lab__block-head .lab__title { flex: 1; }
+.lab__collapse {
+  width: 28px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1px solid rgba(123, 92, 201, 0.25);
+  background: #f4edff;
+  color: #7b5cc9;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+.lab__new {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: #f4623a;
+  border-radius: 999px;
+  padding: 3px 7px;
+}
+.lab__wide {
+  margin-top: 24px;
+  border-top: 1px solid rgba(123, 92, 201, 0.14);
+  padding-top: 16px;
+}
+.lab__wide-body { margin-top: 12px; }
 
 /* панели из модулей по умолчанию fixed — в лаборатории ставим в поток */
 .lab__panel :deep(.ghmdp) {

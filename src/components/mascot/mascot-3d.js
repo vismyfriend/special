@@ -4,9 +4,9 @@
  * настраиваемые пропорции (shape), взгляд за курсором и режим «выглядывает».
  */
 import * as THREE from './three.module.min.js'
-import { MASCOT_3D_HATS, MASCOT_3D_ITEMS, MASCOT_3D_MASKS, MASCOT_3D_MOUTHS, buildAccessory } from './accessories.js'
+import { MASCOT_3D_HATS, MASCOT_3D_ITEMS, MASCOT_3D_MASKS, MASCOT_3D_MOUTHS, MASCOT_3D_EAR_ACCESSORIES, MASCOT_3D_NOSE_ACCESSORIES, MASCOT_3D_EYE_ACCESSORIES, MASCOT_3D_LEG_ACCESSORIES, buildAccessory } from './accessories.js'
 
-export { MASCOT_3D_HATS, MASCOT_3D_ITEMS, MASCOT_3D_MASKS, MASCOT_3D_MOUTHS } from './accessories.js'
+export { MASCOT_3D_HATS, MASCOT_3D_ITEMS, MASCOT_3D_MASKS, MASCOT_3D_MOUTHS, MASCOT_3D_EAR_ACCESSORIES, MASCOT_3D_NOSE_ACCESSORIES, MASCOT_3D_EYE_ACCESSORIES, MASCOT_3D_LEG_ACCESSORIES } from './accessories.js'
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v)
 const lerp = (a, b, t) => a + (b - a) * t
@@ -155,10 +155,21 @@ const SHAPE_BASE = {
   eyeScale: 1, earScale: 1, browAngle: 0, browThickness: 1,
 }
 
-const SHAPE_DEFAULTS = {}
+const SHAPE_DEFAULTS = {
+  dog: {
+    headScale: 1.11, bodyScale: 1, overallScale: 0.88, armLength: 1, armThickness: 1,
+    armSpread: -0.04, armAngle: 0, legLength: 1, legSpread: 0, eyeScale: 1, earScale: 1,
+    browAngle: -0.17, browThickness: 1,
+  },
+}
+
+// Дефолтные части для готовых персонажей (можно дополнять по мере настройки).
+const PART_DEFAULTS = {
+  dog: { mouth: { on: true, variant: 'grin' } },
+}
 
 const HAT_DEFAULTS = {
-  dog: { scale: 1 }, cat: { scale: 0.9 }, human: { scale: 0.9 },
+  dog: { scale: 1, x: 0, y: 0, z: 0, rx: -0.1, ry: 0, rz: 0 }, cat: { scale: 0.9 }, human: { scale: 0.9 },
   pig: { scale: 0.9 }, skeleton: { scale: 0.82 }, snowman: { scale: 0.68 },
 }
 
@@ -187,7 +198,26 @@ const MOUTH_SLOTS = {
 }
 
 const DEFAULT_HAT = { dog: 'fedora', cat: 'none', human: 'cap', pig: 'none', skeleton: 'none', snowman: 'winter' }
-const DEFAULT_ITEM = { dog: 'magnifier', cat: 'none', human: 'phone', pig: 'flower', skeleton: 'bone', snowman: 'none' }
+const DEFAULT_ITEM = { dog: 'candyCane', cat: 'none', human: 'phone', pig: 'flower', skeleton: 'bone', snowman: 'none' }
+
+export const MASCOT_3D_PART_SOURCES = {
+  head: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman'],
+  hair: ['human'],
+  body: ['dog', 'human', 'pig', 'skeleton', 'snowman'],
+  brows: ['dog', 'human'],
+  ears: ['dog', 'cat', 'human', 'pig'],
+  eyes: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman'],
+  pupils: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman'],
+  nose: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman'],
+  leftArm: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman'],
+  rightArm: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman'],
+  leftLeg: ['dog', 'cat', 'human', 'pig', 'skeleton'],
+  rightLeg: ['dog', 'cat', 'human', 'pig', 'skeleton'],
+  middleLeg: ['snowman'],
+  tail: ['cat', 'pig'],
+}
+
+const HEAD_PART_IDS = new Set(['head', 'hair', 'brows', 'ears', 'eyes', 'pupils', 'nose', 'mouth'])
 
 const PEEK_MODES = ['left', 'right', 'bottom']
 const isPeekMode = (peek) => PEEK_MODES.includes(peek)
@@ -210,7 +240,13 @@ export function mountMascot3D(root, options = {}) {
     character: 'dog',
     hat: null,
     item: null,
+    itemLeft: 'none',
     mask: null,
+    earAccessory: 'none',
+    noseAccessory: 'none',
+    eyeAccessory: 'none',
+    legAccessory: 'none',
+    extraScale: null,
     parts: {},
     shape: {},
     hatTransform: null,
@@ -233,6 +269,11 @@ export function mountMascot3D(root, options = {}) {
   if (!opts.hat) opts.hat = DEFAULT_HAT[opts.character] || 'none'
   if (!opts.item) opts.item = DEFAULT_ITEM[opts.character] || 'none'
   if (!opts.mask) opts.mask = 'none'
+
+  const effectiveParts = () => ({
+    ...(PART_DEFAULTS[opts.character] || {}),
+    ...(opts.parts || {}),
+  })
 
   ensureStyles()
 
@@ -440,8 +481,10 @@ export function mountMascot3D(root, options = {}) {
     body.add(armL, armR)
 
     head.position.set(0, 2.24, 0)
-    head.add(mesh(sphere(0.95, 40), materials.fur, [0, 0, 0], [1, 0.94, 0.9], 1.03))
-    head.add(mesh(sphere(0.52, 32), materials.furLight, [0, -0.38, 0.56], [1.16, 0.76, 1.2], 1.03))
+    const headSkin = new THREE.Group()
+    head.add(headSkin)
+    headSkin.add(mesh(sphere(0.95, 40), materials.fur, [0, 0, 0], [1, 0.94, 0.9], 1.03))
+    headSkin.add(mesh(sphere(0.52, 32), materials.furLight, [0, -0.38, 0.56], [1.16, 0.76, 1.2], 1.03))
     const nose = mesh(sphere(0.21, 24), materials.nose, [0, -0.2, 1.12], [1.3, 0.95, 0.82], 1.05)
     head.add(nose)
     const mouth = addMouth(head, -0.55, 1.14)
@@ -482,11 +525,12 @@ export function mountMascot3D(root, options = {}) {
     return {
       group, head, headY: 2.24, body, torso, eyes, pupils, ears, brows, tail: null,
       parts: {
-        head, hair: null, body: torso, brows, ears, eyes, pupils, nose, mouth,
+        head: headSkin, hair: null, body: torso, brows, ears, eyes, pupils, nose, mouth,
         leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail: null,
       },
       hatSlot: hatSlotAt(head, 0.7, -0.06, 0.05),
       itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.5),
+      itemLeftSlot: itemSlotAt(body, [handL.x, handL.y, handL.z], 0.5),
     }
   }
 
@@ -495,12 +539,14 @@ export function mountMascot3D(root, options = {}) {
     group.scale.setScalar(1.18)
     const head = new THREE.Group()
     head.position.set(0, 1.52, 0)
+    const headSkin = new THREE.Group()
+    head.add(headSkin)
     const eyes = []
     const pupils = []
     const ears = []
 
-    head.add(mesh(sphere(0.98, 40), materials.fur, [0, 0, 0], [1, 0.97, 0.94], 1.03))
-    head.add(mesh(sphere(0.36, 28), materials.furLight, [0, -0.36, 0.8], [1.15, 0.65, 0.4]))
+    headSkin.add(mesh(sphere(0.98, 40), materials.fur, [0, 0, 0], [1, 0.97, 0.94], 1.03))
+    headSkin.add(mesh(sphere(0.36, 28), materials.furLight, [0, -0.36, 0.8], [1.15, 0.65, 0.4]))
     const nose = mesh(new THREE.ConeGeometry(0.06, 0.085, 3), materials.pink, [0, -0.22, 1.0], [1.1, 1, 0.6], 1.1)
     nose.rotation.x = Math.PI
     head.add(nose)
@@ -533,7 +579,7 @@ export function mountMascot3D(root, options = {}) {
       head.add(ear)
       ears.push(ear)
 
-      head.add(mesh(sphere(0.17, 16), materials.pink, [side * 0.62, -0.3, 0.7], [1.15, 0.55, 0.22]))
+      headSkin.add(mesh(sphere(0.17, 16), materials.pink, [side * 0.62, -0.3, 0.7], [1.15, 0.55, 0.22]))
     }
 
     // лапки и ручки
@@ -571,11 +617,12 @@ export function mountMascot3D(root, options = {}) {
     return {
       group, head, headY: 1.52, body: null, torso: null, eyes, pupils, ears, brows: [], tail,
       parts: {
-        head, hair: null, body: null, brows: [], ears, eyes, pupils, nose, mouth,
+        head: headSkin, hair: null, body: null, brows: [], ears, eyes, pupils, nose, mouth,
         leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail,
       },
       hatSlot: hatSlotAt(head, 0.92, 0, 0.06),
       itemSlot: itemSlotAt(group, [handR.x, handR.y, handR.z], -0.4),
+      itemLeftSlot: itemSlotAt(group, [handL.x, handL.y, handL.z], 0.4),
     }
   }
 
@@ -617,7 +664,9 @@ export function mountMascot3D(root, options = {}) {
     body.add(armL, armR)
 
     head.position.set(0, 2.15, 0)
-    head.add(mesh(sphere(0.55, 32), materials.fur, [0, 0, 0], [1, 1.05, 0.95], 1.03))
+    const headSkin = new THREE.Group()
+    head.add(headSkin)
+    headSkin.add(mesh(sphere(0.55, 32), materials.fur, [0, 0, 0], [1, 1.05, 0.95], 1.03))
     const hair = mesh(new THREE.SphereGeometry(0.57, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.44), materials.furDark, [0, 0.09, -0.05], [1.02, 0.92, 1.02], 1.02)
     head.add(hair)
     const ears = []
@@ -649,11 +698,12 @@ export function mountMascot3D(root, options = {}) {
     return {
       group, head, headY: 2.15, body, torso, eyes: eyes.eyes, pupils: eyes.pupils, ears, brows, tail: null,
       parts: {
-        head, hair, body: torso, brows, ears, eyes: eyes.eyes, pupils: eyes.pupils, nose, mouth,
+        head: headSkin, hair, body: torso, brows, ears, eyes: eyes.eyes, pupils: eyes.pupils, nose, mouth,
         leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail: null,
       },
       hatSlot: hatSlotAt(head, 0.5, 0, 0.03),
       itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.45),
+      itemLeftSlot: itemSlotAt(body, [handL.x, handL.y, handL.z], 0.45),
     }
   }
 
@@ -695,7 +745,9 @@ export function mountMascot3D(root, options = {}) {
     body.add(tail)
 
     head.position.set(0, 1.95, 0)
-    head.add(mesh(sphere(0.6, 32), materials.fur, [0, 0, 0], [1, 0.98, 0.95], 1.03))
+    const headSkin = new THREE.Group()
+    head.add(headSkin)
+    headSkin.add(mesh(sphere(0.6, 32), materials.fur, [0, 0, 0], [1, 0.98, 0.95], 1.03))
     // пятачок
     const nose = new THREE.Group()
     head.add(nose)
@@ -721,11 +773,12 @@ export function mountMascot3D(root, options = {}) {
     return {
       group, head, headY: 1.95, body, torso, eyes: eyes.eyes, pupils: eyes.pupils, ears, brows: [], tail,
       parts: {
-        head, hair: null, body: torso, brows: [], ears, eyes: eyes.eyes, pupils: eyes.pupils, nose, mouth,
+        head: headSkin, hair: null, body: torso, brows: [], ears, eyes: eyes.eyes, pupils: eyes.pupils, nose, mouth,
         leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail,
       },
       hatSlot: hatSlotAt(head, 0.58, 0, 0.04),
       itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.45),
+      itemLeftSlot: itemSlotAt(body, [handL.x, handL.y, handL.z], 0.45),
     }
   }
 
@@ -776,8 +829,10 @@ export function mountMascot3D(root, options = {}) {
     }
 
     head.position.set(0, 2.05, 0)
-    head.add(mesh(sphere(0.5, 32), materials.fur, [0, 0, 0], [1, 1.05, 0.95], 1.03))
-    head.add(mesh(new THREE.BoxGeometry(0.42, 0.18, 0.32), materials.fur, [0, -0.3, 0.12], [1, 1, 1], 1.03))
+    const headSkin = new THREE.Group()
+    head.add(headSkin)
+    headSkin.add(mesh(sphere(0.5, 32), materials.fur, [0, 0, 0], [1, 1.05, 0.95], 1.03))
+    headSkin.add(mesh(new THREE.BoxGeometry(0.42, 0.18, 0.32), materials.fur, [0, -0.3, 0.12], [1, 1, 1], 1.03))
     const eyes = []
     for (const side of [-1, 1]) {
       const eye = new THREE.Group()
@@ -800,11 +855,12 @@ export function mountMascot3D(root, options = {}) {
     return {
       group, head, headY: 2.05, body, torso, eyes, pupils: [], ears: [], brows: [], tail: null,
       parts: {
-        head, hair: null, body: torso, brows: [], ears: [], eyes, pupils: [], nose: nasal, mouth,
+        head: headSkin, hair: null, body: torso, brows: [], ears: [], eyes, pupils: [], nose: nasal, mouth,
         leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail: null,
       },
       hatSlot: hatSlotAt(head, 0.52, 0, 0.03),
       itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.45),
+      itemLeftSlot: itemSlotAt(body, [handL.x, handL.y, handL.z], 0.45),
     }
   }
 
@@ -855,7 +911,9 @@ export function mountMascot3D(root, options = {}) {
     }
 
     head.position.set(0, 2.55 + lift, 0)
-    head.add(mesh(sphere(0.45, 28), materials.fur, [0, 0, 0], [1, 1, 0.98], 1.03))
+    const headSkin = new THREE.Group()
+    head.add(headSkin)
+    headSkin.add(mesh(sphere(0.45, 28), materials.fur, [0, 0, 0], [1, 1, 0.98], 1.03))
     const eyes = []
     for (const side of [-1, 1]) {
       const eye = new THREE.Group()
@@ -878,11 +936,12 @@ export function mountMascot3D(root, options = {}) {
     return {
       group, head, headY: 2.55 + lift, body, torso, eyes, pupils: [], ears: [], brows: [], tail: null,
       parts: {
-        head, hair: null, body: torso, brows: [], ears: [], eyes, pupils: [], nose: carrot, mouth,
+        head: headSkin, hair: null, body: torso, brows: [], ears: [], eyes, pupils: [], nose: carrot, mouth,
         leftArm: armL, rightArm: armR, leftLeg: null, rightLeg: null, middleLeg, tail: null,
       },
       hatSlot: hatSlotAt(head, 0.44, 0, 0.03),
       itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.15),
+      itemLeftSlot: itemSlotAt(body, [handL.x, handL.y, handL.z], 0.15),
     }
   }
 
@@ -896,6 +955,15 @@ export function mountMascot3D(root, options = {}) {
   let itemGroup = null
   let maskGroup = null
   let mouthGroup = null
+  let itemLeftGroup = null
+  let earGroup = null
+  let noseAccessoryGroup = null
+  let eyeAccessoryGroup = null
+  let legAccessoryGroup = null
+  let earSlot = null
+  let noseAccessorySlot = null
+  let eyeAccessorySlot = null
+  let legAccessorySlot = null
   let bottomHands = null
   let leanX = 0
   let leanZ = 0
@@ -956,9 +1024,136 @@ export function mountMascot3D(root, options = {}) {
     }
   }
 
+  function applyExtraScale() {
+    if (!rig) return
+    const es = { itemLeft: 1, ear: 1, nose: 1, eyes: 1, leg: 1, ...(opts.extraScale || {}) }
+    if (rig.itemLeftSlot) rig.itemLeftSlot.scale.setScalar((ITEM_DEFAULTS[opts.character]?.scale ?? 1) * (es.itemLeft ?? 1))
+    if (earSlot) earSlot.scale.multiplyScalar(1) // базовая шкала уже внутри
+    if (earSlot) earSlot.scale.setScalar((earSlot.userData.baseScale ?? 1) * (es.ear ?? 1))
+    if (noseAccessorySlot) noseAccessorySlot.scale.setScalar((noseAccessorySlot.userData.baseScale ?? 1) * (es.nose ?? 1))
+    if (eyeAccessorySlot) eyeAccessorySlot.scale.setScalar((eyeAccessorySlot.userData.baseScale ?? 1) * (es.eyes ?? 1))
+    if (legAccessorySlot) legAccessorySlot.scale.setScalar(es.leg ?? 1)
+  }
+
+  function nodeList(ref) {
+    if (!ref) return []
+    if (Array.isArray(ref)) return ref.map((item) => item?.mesh || item).filter(Boolean)
+    return [ref]
+  }
+
+  function localHeadMetrics(rigLike) {
+    rigLike.group.updateMatrixWorld(true)
+    const skin = rigLike.parts?.head || rigLike.head
+    const worldBox = new THREE.Box3().setFromObject(skin)
+    const localBox = worldBox.clone().applyMatrix4(new THREE.Matrix4().copy(rigLike.head.matrixWorld).invert())
+    return {
+      box: localBox,
+      width: Math.max(0.2, localBox.max.x - localBox.min.x),
+      height: Math.max(0.2, localBox.max.y - localBox.min.y),
+      cy: (localBox.max.y + localBox.min.y) / 2,
+      maxZ: localBox.max.z,
+      minZ: localBox.min.z,
+    }
+  }
+
+  function centerInParent(nodes, parent) {
+    const box = new THREE.Box3()
+    for (const node of nodes) box.union(new THREE.Box3().setFromObject(node))
+    if (box.isEmpty()) return null
+    return parent.worldToLocal(box.getCenter(new THREE.Vector3()))
+  }
+
+  function fallbackPartCenter(id, headBox) {
+    if (HEAD_PART_IDS.has(id)) {
+      const cy = (headBox.max.y + headBox.min.y) / 2
+      const h = headBox.max.y - headBox.min.y
+      if (id === 'ears') return v3(0, cy + h * 0.15, 0)
+      if (id === 'nose') return v3(0, cy - h * 0.1, headBox.max.z)
+      if (id === 'eyes' || id === 'pupils') return v3(0, cy + h * 0.12, headBox.max.z * 0.82)
+      if (id === 'brows') return v3(0, cy + h * 0.3, headBox.max.z * 0.9)
+      if (id === 'hair') return v3(0, cy + h * 0.2, 0)
+      return v3(0, cy, 0)
+    }
+    if (id === 'leftLeg') return v3(-1.0, 0.35, 0.08)
+    if (id === 'rightLeg') return v3(1.0, 0.35, 0.08)
+    if (id === 'middleLeg') return v3(0, 0.7, 0.1)
+    if (id === 'tail') return v3(0, 0.8, -0.5)
+    if (id === 'body') return v3(0, 1.0, 0)
+    if (id === 'leftArm') return v3(-0.6, 1.2, 0.1)
+    if (id === 'rightArm') return v3(0.6, 1.2, 0.1)
+    return v3(0, 0.5, 0)
+  }
+
+  function buildGrafts() {
+    rig.grafts = {}
+    const chosen = effectiveParts()
+    const targetHead = localHeadMetrics(rig)
+    const donorCache = new Map()
+    const getDonor = (source) => {
+      if (!donorCache.has(source)) {
+        const built = (BUILDERS[source] || buildDog)()
+        built.group.updateMatrixWorld(true)
+        donorCache.set(source, built)
+      }
+      return donorCache.get(source)
+    }
+    for (const [id, cfg] of Object.entries(chosen)) {
+      if (!cfg || id === 'mouth' || cfg.on === false) continue
+      const targetRef = rig.parts?.[id]
+      const targetNodes = nodeList(targetRef)
+      let source = cfg.variant
+      if (!source || source === 'native') {
+        // галочка у части, которой у персонажа нет: подставляем первый доступный скин
+        if (targetNodes.length) continue
+        if (cfg.on !== true) continue
+        source = (MASCOT_3D_PART_SOURCES[id] || [])[0]
+        if (!source) continue
+      }
+      if (source === opts.character) continue
+      if (!(MASCOT_3D_PART_SOURCES[id] || []).includes(source)) continue
+      const donor = getDonor(source)
+      const donorNodes = nodeList(donor.parts?.[id])
+      if (!donorNodes.length) continue
+      const donorParent = donorNodes[0].parent || (HEAD_PART_IDS.has(id) ? donor.head : donor.group)
+      const donorCenter = centerInParent(donorNodes, donorParent)
+      if (!donorCenter) continue
+      let targetParent
+      let targetCenter
+      if (id === 'ears') {
+        targetParent = rig.head
+        targetCenter = v3(0, targetHead.cy + targetHead.height * 0.45, 0)
+      } else if (targetNodes.length) {
+        targetParent = targetNodes[0].parent || (HEAD_PART_IDS.has(id) ? rig.head : rig.group)
+        rig.group.updateMatrixWorld(true)
+        targetCenter = centerInParent(targetNodes, targetParent)
+      } else {
+        targetParent = HEAD_PART_IDS.has(id) ? rig.head : rig.group
+        targetCenter = fallbackPartCenter(id, targetHead.box)
+      }
+      if (!targetCenter) continue
+      const isHeadPart = HEAD_PART_IDS.has(id)
+      let scale = 1
+      if (isHeadPart) {
+        const donorHead = localHeadMetrics(donor)
+        scale = targetHead.width / donorHead.width
+      } else {
+        const donorScale = donor.group.scale.x || 1
+        const targetScale = rig.group.scale.x || 1
+        scale = donorScale / targetScale
+      }
+      const graft = new THREE.Group()
+      for (const node of donorNodes) graft.add(node.clone(true))
+      graft.scale.setScalar(scale)
+      graft.position.copy(targetCenter).sub(donorCenter.clone().multiplyScalar(scale))
+      targetParent.add(graft)
+      rig.grafts[id] = graft
+    }
+  }
+
   function applyParts() {
     if (!rig?.parts) return
-    const isOn = (id) => opts.parts?.[id]?.on !== false
+    const partsCfg = effectiveParts()
+    const isOn = (id) => partsCfg[id]?.on !== false
     const setVisible = (target, visible) => {
       if (!target) return
       if (Array.isArray(target)) {
@@ -972,10 +1167,11 @@ export function mountMascot3D(root, options = {}) {
     }
     for (const id of ['head', 'hair', 'body', 'brows', 'ears', 'eyes', 'pupils', 'nose', 'tail',
       'leftArm', 'rightArm', 'leftLeg', 'rightLeg', 'middleLeg']) {
-      setVisible(rig.parts[id], isOn(id))
+      setVisible(rig.parts[id], isOn(id) && !rig.grafts?.[id])
     }
+    for (const [id, graft] of Object.entries(rig.grafts || {})) graft.visible = isOn(id)
     const mouthOn = isOn('mouth')
-    const variant = opts.parts?.mouth?.variant || 'native'
+    const variant = partsCfg.mouth?.variant || 'native'
     setVisible(rig.parts.mouth, mouthOn && variant === 'native')
     if (mouthGroup) mouthGroup.visible = mouthOn && variant !== 'native' && variant !== 'none'
   }
@@ -1011,12 +1207,60 @@ export function mountMascot3D(root, options = {}) {
     rig.itemSlot.add(itemGroup)
     maskGroup = buildAccessory(MASCOT_3D_MASKS, opts.mask, accessoryCtx)
     rig.maskSlot.add(maskGroup)
-    const mouthVariant = opts.parts?.mouth?.variant || 'native'
+    const mouthVariant = effectiveParts().mouth?.variant || 'native'
     mouthGroup = buildAccessory(MASCOT_3D_MOUTHS, mouthVariant === 'native' ? 'none' : mouthVariant, accessoryCtx)
     rig.mouthSlot.add(mouthGroup)
+    // левая рука
+    itemLeftGroup = buildAccessory(MASCOT_3D_ITEMS, opts.itemLeft, accessoryCtx)
+    rig.itemLeftSlot.add(itemLeftGroup)
+    // слоты для ушей, носа, глаз и третьей ноги
+    rig.group.updateMatrixWorld(true)
+    const headWorldBox = new THREE.Box3().setFromObject(rig.head)
+    const headInv = new THREE.Matrix4().copy(rig.head.matrixWorld).invert()
+    const headLocalBox = headWorldBox.clone().applyMatrix4(headInv)
+    const headW = Math.max(0.5, headLocalBox.max.x - headLocalBox.min.x)
+    const headH = Math.max(0.5, headLocalBox.max.y - headLocalBox.min.y)
+    const headCY = (headLocalBox.max.y + headLocalBox.min.y) / 2
+    earSlot = new THREE.Group()
+    earSlot.position.set(0, headCY, 0)
+    earSlot.userData.baseScale = headW / 2
+    earSlot.scale.setScalar(earSlot.userData.baseScale)
+    rig.head.add(earSlot)
+    earGroup = buildAccessory(MASCOT_3D_EAR_ACCESSORIES, opts.earAccessory, accessoryCtx)
+    earSlot.add(earGroup)
+    noseAccessorySlot = new THREE.Group()
+    noseAccessorySlot.position.set(0, headCY - headH * 0.12, headLocalBox.max.z + 0.02)
+    noseAccessorySlot.userData.baseScale = headW * 0.35
+    noseAccessorySlot.scale.setScalar(noseAccessorySlot.userData.baseScale)
+    rig.head.add(noseAccessorySlot)
+    noseAccessoryGroup = buildAccessory(MASCOT_3D_NOSE_ACCESSORIES, opts.noseAccessory, accessoryCtx)
+    noseAccessorySlot.add(noseAccessoryGroup)
+    const eyeCenters = rig.eyes.map((e) => e.position)
+    let eyeY = headCY + headH * 0.12
+    let eyeZ = headLocalBox.max.z
+    let eyeGap = headW * 0.45
+    if (eyeCenters.length >= 2) {
+      eyeY = (eyeCenters[0].y + eyeCenters[1].y) / 2
+      eyeZ = (eyeCenters[0].z + eyeCenters[1].z) / 2
+      eyeGap = Math.abs(eyeCenters[1].x - eyeCenters[0].x) || headW * 0.45
+    }
+    eyeAccessorySlot = new THREE.Group()
+    eyeAccessorySlot.position.set(0, eyeY, eyeZ + eyeGap * 0.35)
+    eyeAccessorySlot.userData.baseScale = eyeGap
+    eyeAccessorySlot.scale.setScalar(eyeAccessorySlot.userData.baseScale)
+    rig.head.add(eyeAccessorySlot)
+    eyeAccessoryGroup = buildAccessory(MASCOT_3D_EYE_ACCESSORIES, opts.eyeAccessory, accessoryCtx)
+    eyeAccessorySlot.add(eyeAccessoryGroup)
+    legAccessorySlot = new THREE.Group()
+    legAccessorySlot.position.set(0, 0, 0.2)
+    rig.group.add(legAccessorySlot)
+    legAccessoryGroup = buildAccessory(MASCOT_3D_LEG_ACCESSORIES, opts.legAccessory, accessoryCtx)
+    legAccessorySlot.add(legAccessoryGroup)
     pokedAt = 0
     applyShape()
     applySlotTransforms()
+    applyExtraScale()
+    buildGrafts()
     applyParts()
     if (bottomHands) {
       sceneRoot.remove(bottomHands)
@@ -1315,7 +1559,16 @@ export function mountMascot3D(root, options = {}) {
     getOptions() {
       return {
         ...opts,
-        parts: JSON.parse(JSON.stringify(opts.parts || {})),
+        parts: JSON.parse(JSON.stringify(effectiveParts())),
+        extraScale: { itemLeft: 1, ear: 1, nose: 1, eyes: 1, leg: 1, ...(opts.extraScale || {}) },
+        availableParts: (() => {
+          const out = {}
+          for (const id of Object.keys(MASCOT_3D_PART_SOURCES)) {
+            out[id] = nodeList(rig?.parts?.[id]).length > 0
+          }
+          out.mouth = true
+          return out
+        })(),
         shape: { ...shape },
         hatTransform: rig?.hatTransform ? { ...rig.hatTransform } : null,
         itemTransform: rig?.itemTransform ? { ...rig.itemTransform } : null,
@@ -1330,6 +1583,9 @@ export function mountMascot3D(root, options = {}) {
     setOptions(next = {}) {
       const prevCharacter = opts.character
       if (typeof next.peek === 'string' && next.peek.startsWith('bottom')) next = { ...next, peek: 'bottom' }
+      if (next.character && next.character !== prevCharacter && next.parts === undefined) {
+        next = { ...next, parts: {} }
+      }
       Object.assign(opts, next)
       if (next.size) applyResponsiveSize()
       if (next.edgeOffset !== undefined) root.style.setProperty('--m3d-edge-bottom', sizeCss(next.edgeOffset))
@@ -1343,6 +1599,8 @@ export function mountMascot3D(root, options = {}) {
       }
       const rebuild = (next.character && next.character !== prevCharacter) ||
         next.hat !== undefined || next.item !== undefined || next.mask !== undefined ||
+        next.itemLeft !== undefined || next.earAccessory !== undefined || next.noseAccessory !== undefined ||
+        next.eyeAccessory !== undefined || next.legAccessory !== undefined || next.extraScale !== undefined ||
         next.parts !== undefined || next.shape !== undefined ||
         next.peek !== undefined
       if (rebuild) {

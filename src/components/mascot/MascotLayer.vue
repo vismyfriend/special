@@ -60,6 +60,8 @@ function sync() {
   options.itemTransform = profile.items?.[options.item] || null
   options.maskTransform = profile.masks?.[options.mask] || null
   options.parts = profile.parts || {}
+  Object.assign(options, profile.extras || {})
+  options.extraScale = profile.extraScale || {}
   if (mascot) mascot.setOptions(options)
   else mascot = mountMascot3D(host.value, options)
   const colors = userColors(options.character)
