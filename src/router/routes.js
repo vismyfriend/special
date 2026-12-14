@@ -328,6 +328,7 @@ const differentRoutes = [
                 path: ':missionName',
                 component: () => import('src/layouts/GameLayout.vue'),
                 children: [
+
                   {
                     path: 'lyr',
                     component: () => import('src/components/SongsAndLyrics.vue')
@@ -390,6 +391,7 @@ const differentRoutes = [
                 path: 'connectLine-editor',
                 component: () => import('src/components/connectLine/ConnectLineEditor.vue'),
               },
+
               {
                 path: 'tablet',
                 component: () => import('src/layouts/TabletLayout.vue'),
@@ -446,6 +448,8 @@ const differentRoutes = [
                         component: () => import('src/components/GameFindPairsHard.vue'),
                         //localhost:9000/special/#/MixOfLayouts/specialHeader/tablet/devSet/find-pairs-hard2
                       },
+
+
                       {
                         path: 'lyr',
                         component: () => import('src/components/SongsAndLyrics.vue')
@@ -516,6 +520,16 @@ const differentRoutes = [
     children: [
       { path: '',
         component: () => import('pages/rooms/room.vue')
+      },
+
+      {
+        path: 'avatar',
+        component: () => import('src/components/mascot/AvatarPicker.vue'),
+      },
+      {
+        path: 'avatar/dev',
+        component: () => import('src/components/mascot/AvatarLab.vue'),
+        beforeEnter: () => (import.meta.env.DEV ? true : '/'),
       },
 
 

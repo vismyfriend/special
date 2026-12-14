@@ -69,12 +69,16 @@
         <router-view />
       </slot>
     </main>
+
+    <!-- Маскот: вне рамки планшета, fixed к экрану -->
+    <MascotLayer />
   </div>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import MascotLayer from 'src/components/mascot/MascotLayer.vue'
 
 const route = useRoute()
 
