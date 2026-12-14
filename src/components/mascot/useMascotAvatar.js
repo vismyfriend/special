@@ -5,9 +5,9 @@
 const KEY = 'm3d:selection'
 
 export const MASCOT_SELECTION_DEFAULT = {
-  character: 'dog',
-  hat: 'fedora',
-  item: 'candyCane',
+  character: 'snowman',
+  hat: 'winter',
+  item: 'none',
   mask: 'none',
 }
 

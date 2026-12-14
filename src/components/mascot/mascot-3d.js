@@ -45,6 +45,29 @@ const CSS = `
 .m3d-bubble.is-visible { opacity: 1; transform: translate(-50%, calc(-100% - 6px)); }
 .m3d--peek-left .m3d-bubble { left: 82%; }
 .m3d--peek-right .m3d-bubble { left: 18%; }
+.m3d--peek-bottom .m3d-bubble {
+  left: -10px;
+  right: auto;
+  top: 64%;
+  transform: translate(-100%, -50%);
+  width: max-content;
+  max-width: min(320px, calc(50vw - 70px));
+  box-sizing: border-box;
+}
+.m3d--peek-bottom .m3d-bubble.is-visible {
+  transform: translate(-100%, -50%);
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-height: 58px;
+}
+.m3d--peek-bottom .m3d-bubble::after {
+  left: auto;
+  right: -8px;
+  bottom: 50%;
+  transform: translateY(50%) rotate(-45deg);
+}
 
 .m3d-bubble::after {
   content: "";
@@ -256,6 +279,7 @@ export function mountMascot3D(root, options = {}) {
     peek: 'off',
     peekBase: 30,
     peekOut: 4,
+    peekBody: true,
     edgeOffset: 0,
     look: 'page',
     blink: true,
@@ -419,16 +443,35 @@ export function mountMascot3D(root, options = {}) {
   function makeBottomHands(headBox) {
     const g = new THREE.Group()
     const halfW = Math.max(0.42, (headBox.max.x - headBox.min.x) / 2)
-    const handX = halfW * 0.92
-    const handY = 0.58
     const handZ = headBox.max.z + 0.16
+    // не даём лапам и предметам выйти за левый/правый край канваса:
+    // учитываем сужение видимой области на переднем плане (item выносится вперёд)
+    const halfView = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) *
+      Math.max(1, camera.position.z - handZ) * (camera.aspect || 1)
+    const handX = Math.min(halfW * 0.92, Math.max(0.35, halfView - 0.58))
+    // и ставим лапы на нижний край экрана именно для их глубины,
+    // чтобы они не висели в воздухе у мелких персонажей
+    const camDir = camera.getWorldDirection(new THREE.Vector3())
+    const rayT = (handZ - camera.position.z) / camDir.z
+    const centerY = camera.position.y + camDir.y * rayT
+    const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.abs(rayT)
+    const bottomY = centerY - halfHeight
+    const handY = Math.max(0.3, bottomY + 0.2)
     g.add(mesh(sphere(0.2, 20), materials.fur, [-handX, handY, handZ], [1, 0.9, 1], 1.03))
     g.add(mesh(sphere(0.22, 20), materials.fur, [handX, handY, handZ], [1, 0.9, 1], 1.03))
+    const itemScale = (ITEM_DEFAULTS[opts.character]?.scale ?? 1) * 0.85
     const itemG = buildAccessory(MASCOT_3D_ITEMS, opts.item, { materials, mesh, sphere, outlineMat })
     itemG.position.set(handX, handY + 0.02, handZ + 0.03)
     itemG.rotation.z = -0.45
-    itemG.scale.setScalar((ITEM_DEFAULTS[opts.character]?.scale ?? 1) * shape.itemScale)
+    itemG.scale.setScalar(itemScale)
     g.add(itemG)
+    if (opts.itemLeft && opts.itemLeft !== 'none') {
+      const leftItem = buildAccessory(MASCOT_3D_ITEMS, opts.itemLeft, { materials, mesh, sphere, outlineMat })
+      leftItem.position.set(-handX, handY + 0.02, handZ + 0.03)
+      leftItem.rotation.z = 0.45
+      leftItem.scale.setScalar(itemScale)
+      g.add(leftItem)
+    }
     return g
   }
 
@@ -1268,12 +1311,36 @@ export function mountMascot3D(root, options = {}) {
       bottomHands = null
     }
     if (isBottomPeek(opts.peek)) {
-      // «из-за забора»: оставляем только голову (с ушами, глазами, шляпой, маской),
-      // тело и конечности скрываем — у кота они лежат прямо в group, а не в body
-      for (const child of rig.group.children) if (child !== rig.head) child.visible = false
+      const showBody = opts.peekBody !== false
+      if (!showBody) {
+        // старый режим «только голова»: у кота конечности лежат прямо в group, а не в body
+        for (const child of rig.group.children) if (child !== rig.head) child.visible = false
+      }
+      // мелких персонажей (человек, свинка, скелет, снеговик) подтягиваем к размеру пса/кота
+      rig.group.updateMatrixWorld(true)
+      const baseHeadBox = new THREE.Box3().setFromObject(rig.head)
+      const baseHeadWidth = Math.max(0.2, baseHeadBox.max.x - baseHeadBox.min.x)
+      const bottomScale = Math.min(2.6, Math.max(1, 2.05 / baseHeadWidth))
+      if (bottomScale > 1.001) {
+        rig.group.scale.multiplyScalar(bottomScale)
+        rig.baseScale = rig.group.scale.x
+        rig.group.updateMatrixWorld(true)
+      }
       const headBox = new THREE.Box3().setFromObject(rig.head)
       const headCenter = headBox.getCenter(new THREE.Vector3())
       rig.group.position.y = 0.95 - headCenter.y
+      // руки/кисти персонажа в этом режиме прячем: на краю всегда рисуются отдельные лапы
+      const hideNode = (node) => {
+        if (!node) return
+        if (Array.isArray(node)) node.forEach((item) => { const n = item?.mesh || item; if (n) n.visible = false })
+        else node.visible = false
+      }
+      hideNode(rig.parts?.leftArm)
+      hideNode(rig.parts?.rightArm)
+      hideNode(rig.grafts?.leftArm)
+      hideNode(rig.grafts?.rightArm)
+      if (rig.itemSlot) rig.itemSlot.visible = false
+      if (rig.itemLeftSlot) rig.itemLeftSlot.visible = false
       bottomHands = makeBottomHands(headBox)
       sceneRoot.add(bottomHands)
     }
@@ -1360,6 +1427,17 @@ export function mountMascot3D(root, options = {}) {
   function pointerTarget(clientX, clientY) {
     const r = root.getBoundingClientRect()
     if (isPeek()) {
+      const bottom = isBottomPeek(opts.peek)
+      if (bottom) {
+        // снизу маскот стоит по центру: смотрим от его центра, без бокового «выглядывания»
+        const cx = r.left + r.width / 2
+        const cy = r.top + r.height / 2
+        revealTarget = 0
+        return [
+          clamp((clientX - cx) / Math.max(320, r.width / 2 + 260), -1, 1),
+          clamp((clientY - cy) / Math.max(200, r.height * 0.9), -1, 1),
+        ]
+      }
       const anchorX = opts.peek === 'left' ? 0 : window.innerWidth
       const cy = r.top + r.height / 2
       const nx = clamp((clientX - anchorX) / Math.max(360, window.innerWidth * 0.4), -1, 1)
@@ -1411,13 +1489,14 @@ export function mountMascot3D(root, options = {}) {
     reveal = lerp(reveal, revealTarget, 1 - Math.exp(-dt * 6))
 
     const { head, eyes, pupils, ears } = rig
+    const bottomPeek = isBottomPeek(opts.peek)
     head.rotation.y = x * opts.maxYaw
-    head.rotation.x = y * opts.maxPitch * 0.7
+    head.rotation.x = y * opts.maxPitch * 0.7 * (bottomPeek ? 1.8 : 1)
     head.rotation.z = -x * 0.03
 
     let targetLeanX = 0
     let targetLeanZ = 0
-    if (lastPointer && !isBottomPeek(opts.peek)) {
+    if (lastPointer && !bottomPeek) {
       const r = root.getBoundingClientRect()
       const cx = r.left + r.width / 2
       const cy = r.top + r.height / 2
@@ -1440,12 +1519,13 @@ export function mountMascot3D(root, options = {}) {
     }
     for (const p of pupils) {
       p.position.x = x * 0.11
-      p.position.y = -y * 0.08 + 0.01
+      p.position.y = -y * (bottomPeek ? 0.12 : 0.08) + 0.01
     }
 
     const breath = reduced ? 0 : Math.sin(t * 1.9) * 0.012
     if (rig.body) rig.body.scale.y = rig.bodyBaseY * (1 + breath)
     head.position.y = rig.headY + breath * 0.25 + Math.sin(t * 1.2) * 0.008
+      + (bottomPeek ? Math.max(0, -y) * 0.18 : 0)
     if (rig.tail) {
       rig.tail.rotation.y = Math.sin(t * 1.8) * 0.16
       rig.tail.rotation.x = Math.sin(t * 1.3) * 0.05
@@ -1480,7 +1560,7 @@ export function mountMascot3D(root, options = {}) {
       }
     }
 
-    if (isPeek()) {
+    if (isPeek() && !bottomPeek) {
       const base = clamp(opts.peekBase / 100, 0, 0.8)
       const out = clamp(opts.peekOut / 100, 0, 0.8)
       const hidden = base - (base - Math.min(out, base)) * reveal
@@ -1601,7 +1681,7 @@ export function mountMascot3D(root, options = {}) {
         next.hat !== undefined || next.item !== undefined || next.mask !== undefined ||
         next.itemLeft !== undefined || next.earAccessory !== undefined || next.noseAccessory !== undefined ||
         next.eyeAccessory !== undefined || next.legAccessory !== undefined || next.extraScale !== undefined ||
-        next.parts !== undefined || next.shape !== undefined ||
+        next.parts !== undefined || next.shape !== undefined || next.peekBody !== undefined ||
         next.peek !== undefined
       if (rebuild) {
         blinkT = -1

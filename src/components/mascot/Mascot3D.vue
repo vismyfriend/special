@@ -25,6 +25,8 @@ const props = defineProps({
   peek: { type: String, default: 'off' },
   peekBase: { type: Number, default: 30 },
   peekOut: { type: Number, default: 4 },
+  /** В режиме «снизу» показывать тело (оно уходит за нижний край). */
+  peekBody: { type: Boolean, default: true },
   edgeOffset: { type: [Number, String], default: 0 },
   /** 'page' | 'self' | 'off' */
   look: { type: String, default: 'page' },
@@ -53,6 +55,7 @@ const options = () => ({
   peek: props.peek,
   peekBase: props.peekBase,
   peekOut: props.peekOut,
+  peekBody: props.peekBody,
   edgeOffset: toCss(props.edgeOffset),
   look: props.look,
   blink: props.blink,
@@ -75,7 +78,7 @@ onBeforeUnmount(() => {
 })
 
 watch(
-  () => [props.character, props.hat, props.item, props.mask, props.parts, props.shape, props.size, props.peek, props.peekBase, props.peekOut, props.edgeOffset, props.look, props.blink],
+  () => [props.character, props.hat, props.item, props.mask, props.parts, props.shape, props.size, props.peek, props.peekBase, props.peekOut, props.peekBody, props.edgeOffset, props.look, props.blink],
   () => api?.setOptions(options()),
 )
 

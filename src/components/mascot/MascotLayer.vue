@@ -53,6 +53,7 @@ function sync() {
     peek: edge,
     edgeOffset: conf.offset ?? 0,
     look: conf.look || 'page',
+    peekBody: conf.peekBody !== false,
   }
   const profile = loadMascotProfile(options.character)
   options.shape = profile.shape

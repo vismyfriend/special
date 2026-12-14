@@ -398,6 +398,10 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
           <input type="range" data-field="peekBase" min="0" max="60" step="1" />
           <span class="m3dp__num" data-out="peekBase"></span>
         </div>
+        <div class="m3dp__row">
+          <span class="m3dp__label">Тело при «снизу»</span>
+          <input type="checkbox" data-field="peekBody" style="width:auto;accent-color:#f4623a" />
+        </div>
 
         <div class="m3dp__section">Реплика</div>
         <div class="m3dp__row">
@@ -484,6 +488,7 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
   function syncScene() {
     out('size').textContent = field('size').value + 'px'
     out('peekBase').textContent = field('peekBase').value + '%'
+    if (field('peekBody')) field('peekBody').checked = target?.getOptions?.().peekBody !== false
   }
 
   function syncPresets() {
@@ -509,6 +514,7 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
       size: Number(field('size').value),
       peek: field('peek').value,
       peekBase: Number(field('peekBase').value),
+      peekBody: field('peekBody') ? field('peekBody').checked : true,
       ...extra,
     })
     const effective = target?.getOptions?.() || {}
@@ -659,6 +665,8 @@ export function mountDevPanelDeveloper({ target, mount = document.body } = {}) {
     } else if (el.matches('[data-field="peekBase"]')) {
       syncScene()
       target?.setOptions?.({ peekBase: Number(el.value) })
+    } else if (el.matches('[data-field="peekBody"]')) {
+      target?.setOptions?.({ peekBody: el.checked })
     }
   })
 

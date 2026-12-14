@@ -525,6 +525,7 @@ const differentRoutes = [
         path: 'avatar',
         component: () => import('src/layouts/TabletLayout.vue'),
         meta: {
+          mascot: 'bottom',
           device: 'none',
           deviceButtons: true,
           effectOverContent: false,   // ← магия ПОД контентом
