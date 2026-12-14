@@ -6,7 +6,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { mountMascot3D } from './mascot-3d.js'
-import { loadMascotSelection } from './useMascotAvatar.js'
+import { loadMascotSelection, loadMascotProfile } from './useMascotAvatar.js'
 
 const route = useRoute()
 const host = ref(null)
@@ -42,16 +42,24 @@ function sync() {
     return
   }
   const selection = loadMascotSelection()
+  const rawEdge = String(conf.edge || 'left')
+  const edge = rawEdge.startsWith('bottom') ? 'bottom' : rawEdge
   const options = {
     character: conf.character || selection.character,
     hat: conf.hat || selection.hat,
     item: conf.item || selection.item,
     mask: conf.mask || selection.mask,
     size: conf.size ?? 220,
-    peek: conf.edge || 'left',
+    peek: edge,
     edgeOffset: conf.offset ?? 0,
     look: conf.look || 'page',
   }
+  const profile = loadMascotProfile(options.character)
+  options.shape = profile.shape
+  options.hatTransform = profile.hats?.[options.hat] || null
+  options.itemTransform = profile.items?.[options.item] || null
+  options.maskTransform = profile.masks?.[options.mask] || null
+  options.parts = profile.parts || {}
   if (mascot) mascot.setOptions(options)
   else mascot = mountMascot3D(host.value, options)
   const colors = userColors(options.character)

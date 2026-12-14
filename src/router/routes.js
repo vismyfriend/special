@@ -521,16 +521,29 @@ const differentRoutes = [
       { path: '',
         component: () => import('pages/rooms/room.vue')
       },
-
       {
         path: 'avatar',
-        component: () => import('src/components/mascot/AvatarPicker.vue'),
+        component: () => import('src/layouts/TabletLayout.vue'),
+        meta: {
+          device: 'none',
+          deviceButtons: true,
+          effectOverContent: false,   // ← магия ПОД контентом
+        },
+        children: [
+          {
+            path: '',
+            component: () => import('src/components/mascot/AvatarPicker.vue'),
+          },
+          {
+            path: 'dev',
+            component: () => import('src/components/mascot/AvatarLab.vue'),
+            beforeEnter: () => (import.meta.env.DEV ? true : '/'),
+          },
+        ]
       },
-      {
-        path: 'avatar/dev',
-        component: () => import('src/components/mascot/AvatarLab.vue'),
-        beforeEnter: () => (import.meta.env.DEV ? true : '/'),
-      },
+
+
+
 
 
       // { path: '',

@@ -4,9 +4,9 @@
  * настраиваемые пропорции (shape), взгляд за курсором и режим «выглядывает».
  */
 import * as THREE from './three.module.min.js'
-import { MASCOT_3D_HATS, MASCOT_3D_ITEMS, MASCOT_3D_MASKS, buildAccessory } from './accessories.js'
+import { MASCOT_3D_HATS, MASCOT_3D_ITEMS, MASCOT_3D_MASKS, MASCOT_3D_MOUTHS, buildAccessory } from './accessories.js'
 
-export { MASCOT_3D_HATS, MASCOT_3D_ITEMS, MASCOT_3D_MASKS } from './accessories.js'
+export { MASCOT_3D_HATS, MASCOT_3D_ITEMS, MASCOT_3D_MASKS, MASCOT_3D_MOUTHS } from './accessories.js'
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v)
 const lerp = (a, b, t) => a + (b - a) * t
@@ -20,8 +20,6 @@ const CSS = `
 .m3d--peek-left { left: 0; }
 .m3d--peek-right { right: 0; }
 .m3d--peek-bottom { left: 50%; transform: translateX(-50%); }
-.m3d--peek-bottom-left { left: 0; }
-.m3d--peek-bottom-right { right: 0; }
 .m3d-canvas { cursor: pointer; }
 
 .m3d-bubble {
@@ -86,11 +84,6 @@ const POKE_PHRASES = [
   'За что?!?',
   'Лучше бы слова английские тыкал!',
   'Укушу!!',
-  'Винсента потыкай',
-  'WTF!?',
-  'Stop it',
-  'OhPolich is the best!',
-  'А родители знают what you are doing тут ?',
   'Ой, погоди, у ИИ появятся руки...',
   'Ещё раз ткнёшь — и я на домашку пожалуюсь!',
   'Я не кнопка, я — личность!',
@@ -184,10 +177,19 @@ const MASK_SLOTS = {
   pig: [0, -0.14, 0.66], skeleton: [0, -0.24, 0.36], snowman: [0, -0.18, 0.46],
 }
 
+const MOUTH_SLOTS = {
+  dog: { pos: [0, -0.55, 1.16], scale: 1 },
+  cat: { pos: [0, -0.31, 0.99], scale: 0.85 },
+  human: { pos: [0, -0.3, 0.54], scale: 0.7 },
+  pig: { pos: [0, -0.34, 0.52], scale: 0.7 },
+  skeleton: { pos: [0, -0.34, 0.31], scale: 0.7 },
+  snowman: { pos: [0, -0.2, 0.42], scale: 0.75 },
+}
+
 const DEFAULT_HAT = { dog: 'fedora', cat: 'none', human: 'cap', pig: 'none', skeleton: 'none', snowman: 'winter' }
 const DEFAULT_ITEM = { dog: 'magnifier', cat: 'none', human: 'phone', pig: 'flower', skeleton: 'bone', snowman: 'none' }
 
-const PEEK_MODES = ['left', 'right', 'bottom', 'bottom-left', 'bottom-right']
+const PEEK_MODES = ['left', 'right', 'bottom']
 const isPeekMode = (peek) => PEEK_MODES.includes(peek)
 const isBottomPeek = (peek) => typeof peek === 'string' && peek.startsWith('bottom')
 
@@ -209,6 +211,7 @@ export function mountMascot3D(root, options = {}) {
     hat: null,
     item: null,
     mask: null,
+    parts: {},
     shape: {},
     hatTransform: null,
     itemTransform: null,
@@ -226,6 +229,7 @@ export function mountMascot3D(root, options = {}) {
     reducedMotion: 'auto',
     ...options,
   }
+  if (typeof opts.peek === 'string' && opts.peek.startsWith('bottom')) opts.peek = 'bottom'
   if (!opts.hat) opts.hat = DEFAULT_HAT[opts.character] || 'none'
   if (!opts.item) opts.item = DEFAULT_ITEM[opts.character] || 'none'
   if (!opts.mask) opts.mask = 'none'
@@ -413,8 +417,11 @@ export function mountMascot3D(root, options = {}) {
     torso.add(mesh(new THREE.TorusGeometry(0.085, 0.018, 8, 24), materials.brass, [-0.33, 1.2, 0.565]))
 
     const legSpread = shape.legSpread * 0.3
-    for (const side of [-1, 1]) {
-      body.add(mesh(new THREE.CapsuleGeometry(0.17, 0.16 * shape.legLength, 6, 20), materials.furDark, [side * (0.28 + legSpread), 0.2, 0.06], [1, 1, 1], 1.04))
+    const legL = new THREE.Group()
+    const legR = new THREE.Group()
+    for (const [side, legGroup] of [[-1, legL], [1, legR]]) {
+      legGroup.add(mesh(new THREE.CapsuleGeometry(0.17, 0.16 * shape.legLength, 6, 20), materials.furDark, [side * (0.28 + legSpread), 0.2, 0.06], [1, 1, 1], 1.04))
+      body.add(legGroup)
     }
 
     const spread = shape.armSpread * 0.5
@@ -424,16 +431,20 @@ export function mountMascot3D(root, options = {}) {
     let handR = v3(0.86 + spread, 1.18, 0.6).lerp(shoulderR, 1 - shape.armLength)
     handL = rotateAroundZ(handL, shoulderL, -shape.armAngle)
     handR = rotateAroundZ(handR, shoulderR, shape.armAngle)
-    body.add(limb(shoulderL.toArray(), handL.toArray(), 0.15 * shape.armThickness, materials.coat))
-    body.add(limb(shoulderR.toArray(), handR.toArray(), 0.15 * shape.armThickness, materials.coat))
-    body.add(mesh(sphere(0.18, 24), materials.fur, handL.toArray(), [1, 0.95, 1], 1.03))
-    body.add(mesh(sphere(0.19, 24), materials.fur, handR.toArray(), [1, 0.95, 1.03], 1.03))
+    const armL = new THREE.Group()
+    const armR = new THREE.Group()
+    armL.add(limb(shoulderL.toArray(), handL.toArray(), 0.15 * shape.armThickness, materials.coat))
+    armR.add(limb(shoulderR.toArray(), handR.toArray(), 0.15 * shape.armThickness, materials.coat))
+    armL.add(mesh(sphere(0.18, 24), materials.fur, handL.toArray(), [1, 0.95, 1], 1.03))
+    armR.add(mesh(sphere(0.19, 24), materials.fur, handR.toArray(), [1, 0.95, 1.03], 1.03))
+    body.add(armL, armR)
 
     head.position.set(0, 2.24, 0)
     head.add(mesh(sphere(0.95, 40), materials.fur, [0, 0, 0], [1, 0.94, 0.9], 1.03))
     head.add(mesh(sphere(0.52, 32), materials.furLight, [0, -0.38, 0.56], [1.16, 0.76, 1.2], 1.03))
-    head.add(mesh(sphere(0.21, 24), materials.nose, [0, -0.2, 1.12], [1.3, 0.95, 0.82], 1.05))
-    addMouth(head, -0.55, 1.14)
+    const nose = mesh(sphere(0.21, 24), materials.nose, [0, -0.2, 1.12], [1.3, 0.95, 0.82], 1.05)
+    head.add(nose)
+    const mouth = addMouth(head, -0.55, 1.14)
 
     const eyes = []
     const pupils = []
@@ -470,6 +481,10 @@ export function mountMascot3D(root, options = {}) {
     group.add(head)
     return {
       group, head, headY: 2.24, body, torso, eyes, pupils, ears, brows, tail: null,
+      parts: {
+        head, hair: null, body: torso, brows, ears, eyes, pupils, nose, mouth,
+        leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail: null,
+      },
       hatSlot: hatSlotAt(head, 0.7, -0.06, 0.05),
       itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.5),
     }
@@ -489,10 +504,12 @@ export function mountMascot3D(root, options = {}) {
     const nose = mesh(new THREE.ConeGeometry(0.06, 0.085, 3), materials.pink, [0, -0.22, 1.0], [1.1, 1, 0.6], 1.1)
     nose.rotation.x = Math.PI
     head.add(nose)
+    const mouth = new THREE.Group()
+    head.add(mouth)
     for (const side of [-1, 1]) {
       const arc = mesh(new THREE.TorusGeometry(0.055, 0.012, 6, 18, Math.PI * 0.9), materials.nose, [side * 0.055, -0.3, 0.98])
       arc.rotation.z = Math.PI + 0.05 * Math.PI
-      head.add(arc)
+      mouth.add(arc)
     }
 
     for (const side of [-1, 1]) {
@@ -521,8 +538,12 @@ export function mountMascot3D(root, options = {}) {
 
     // лапки и ручки
     const legSpread = shape.legSpread * 0.22
-    for (const x of [-0.34 - legSpread, 0, 0.34 + legSpread]) {
-      group.add(mesh(new THREE.CapsuleGeometry(0.16, 0.24 * shape.legLength, 6, 18), materials.furDark, [x, 0.3, 0.12], [1, 0.9, 1], 1.04))
+    const legL = new THREE.Group()
+    const legR = new THREE.Group()
+    for (const [side, legGroup] of [[-1, legL], [1, legR]]) {
+      const x = side * (0.34 + legSpread)
+      legGroup.add(mesh(new THREE.CapsuleGeometry(0.16, 0.24 * shape.legLength, 6, 18), materials.furDark, [x, 0.3, 0.12], [1, 0.9, 1], 1.04))
+      group.add(legGroup)
     }
     const spread = shape.armSpread * 0.4
     const shoulderL = v3(-0.62 - spread, 1.12, 0.32)
@@ -531,10 +552,13 @@ export function mountMascot3D(root, options = {}) {
     let handR = v3(0.66 + spread, 0.78, 0.62).lerp(shoulderR, 1 - shape.armLength)
     handL = rotateAroundZ(handL, shoulderL, -shape.armAngle)
     handR = rotateAroundZ(handR, shoulderR, shape.armAngle)
-    group.add(limb(shoulderL.toArray(), handL.toArray(), 0.12 * shape.armThickness, materials.fur))
-    group.add(limb(shoulderR.toArray(), handR.toArray(), 0.12 * shape.armThickness, materials.fur))
-    group.add(mesh(sphere(0.15, 18), materials.fur, handL.toArray(), [1, 0.9, 1], 1.03))
-    group.add(mesh(sphere(0.15, 18), materials.fur, handR.toArray(), [1, 0.9, 1], 1.03))
+    const armL = new THREE.Group()
+    const armR = new THREE.Group()
+    armL.add(limb(shoulderL.toArray(), handL.toArray(), 0.12 * shape.armThickness, materials.fur))
+    armR.add(limb(shoulderR.toArray(), handR.toArray(), 0.12 * shape.armThickness, materials.fur))
+    armL.add(mesh(sphere(0.15, 18), materials.fur, handL.toArray(), [1, 0.9, 1], 1.03))
+    armR.add(mesh(sphere(0.15, 18), materials.fur, handR.toArray(), [1, 0.9, 1], 1.03))
+    group.add(armL, armR)
 
     const tail = new THREE.Group()
     tail.position.set(0, 0.6, -0.62)
@@ -546,6 +570,10 @@ export function mountMascot3D(root, options = {}) {
 
     return {
       group, head, headY: 1.52, body: null, torso: null, eyes, pupils, ears, brows: [], tail,
+      parts: {
+        head, hair: null, body: null, brows: [], ears, eyes, pupils, nose, mouth,
+        leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail,
+      },
       hatSlot: hatSlotAt(head, 0.92, 0, 0.06),
       itemSlot: itemSlotAt(group, [handR.x, handR.y, handR.z], -0.4),
     }
@@ -567,8 +595,11 @@ export function mountMascot3D(root, options = {}) {
       torso.add(lapel)
     }
     const legSpread = shape.legSpread * 0.3
-    for (const side of [-1, 1]) {
-      body.add(mesh(new THREE.CapsuleGeometry(0.16, 0.16 * shape.legLength, 6, 20), materials.coatDark, [side * (0.26 + legSpread), 0.2, 0.05], [1, 1, 1], 1.04))
+    const legL = new THREE.Group()
+    const legR = new THREE.Group()
+    for (const [side, legGroup] of [[-1, legL], [1, legR]]) {
+      legGroup.add(mesh(new THREE.CapsuleGeometry(0.16, 0.16 * shape.legLength, 6, 20), materials.coatDark, [side * (0.26 + legSpread), 0.2, 0.05], [1, 1, 1], 1.04))
+      body.add(legGroup)
     }
     const spread = shape.armSpread * 0.5
     const shoulderL = v3(-0.58 - spread, 1.4, 0.05)
@@ -577,22 +608,30 @@ export function mountMascot3D(root, options = {}) {
     let handR = v3(0.92 + spread, 0.86, 0.2).lerp(shoulderR, 1 - shape.armLength)
     handL = rotateAroundZ(handL, shoulderL, -shape.armAngle)
     handR = rotateAroundZ(handR, shoulderR, shape.armAngle)
-    body.add(limb(shoulderL.toArray(), handL.toArray(), 0.14 * shape.armThickness, materials.coat))
-    body.add(limb(shoulderR.toArray(), handR.toArray(), 0.14 * shape.armThickness, materials.coat))
-    body.add(mesh(sphere(0.16, 20), materials.fur, handL.toArray(), [1, 0.95, 1], 1.03))
-    body.add(mesh(sphere(0.16, 20), materials.fur, handR.toArray(), [1, 0.95, 1], 1.03))
+    const armL = new THREE.Group()
+    const armR = new THREE.Group()
+    armL.add(limb(shoulderL.toArray(), handL.toArray(), 0.14 * shape.armThickness, materials.coat))
+    armR.add(limb(shoulderR.toArray(), handR.toArray(), 0.14 * shape.armThickness, materials.coat))
+    armL.add(mesh(sphere(0.16, 20), materials.fur, handL.toArray(), [1, 0.95, 1], 1.03))
+    armR.add(mesh(sphere(0.16, 20), materials.fur, handR.toArray(), [1, 0.95, 1], 1.03))
+    body.add(armL, armR)
 
     head.position.set(0, 2.15, 0)
     head.add(mesh(sphere(0.55, 32), materials.fur, [0, 0, 0], [1, 1.05, 0.95], 1.03))
-    head.add(mesh(new THREE.SphereGeometry(0.57, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.44), materials.furDark, [0, 0.09, -0.05], [1.02, 0.92, 1.02], 1.02))
-    head.add(mesh(sphere(0.1, 14), materials.fur, [0.55, 0, 0], [0.6, 1, 1], 1.04))
-    head.add(mesh(sphere(0.1, 14), materials.fur, [-0.55, 0, 0], [0.6, 1, 1], 1.04))
+    const hair = mesh(new THREE.SphereGeometry(0.57, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.44), materials.furDark, [0, 0.09, -0.05], [1.02, 0.92, 1.02], 1.02)
+    head.add(hair)
+    const ears = []
+    for (const side of [-1, 1]) {
+      const ear = mesh(sphere(0.1, 14), materials.fur, [side * 0.55, 0, 0], [0.6, 1, 1], 1.04)
+      head.add(ear)
+      ears.push(ear)
+    }
     const eyes = makeEyes({ y: 0.02, z: 0.52, gap: 0.21, angle: 0.3, white: 0.17, pupil: 0.072, flat: 0.58 })
     for (const e of eyes.eyes) head.add(e)
     const nose = mesh(new THREE.ConeGeometry(0.06, 0.13, 4), materials.nose, [0, -0.14, 0.55], [1, 1, 0.8], 1.06)
     nose.rotation.x = Math.PI / 2
     head.add(nose)
-    addMouth(head, -0.3, 0.52, 0.1, 0.7, materials.nose)
+    const mouth = addMouth(head, -0.3, 0.52, 0.1, 0.7, materials.nose)
     const browL = mesh(new THREE.CapsuleGeometry(0.02, 0.16, 4, 10), materials.furDark, [-0.2, 0.24, 0.47])
     browL.rotation.z = Math.PI / 2 - 0.1
     head.add(browL)
@@ -608,7 +647,11 @@ export function mountMascot3D(root, options = {}) {
     group.add(body)
     group.add(head)
     return {
-      group, head, headY: 2.15, body, torso, eyes: eyes.eyes, pupils: eyes.pupils, ears: [], brows, tail: null,
+      group, head, headY: 2.15, body, torso, eyes: eyes.eyes, pupils: eyes.pupils, ears, brows, tail: null,
+      parts: {
+        head, hair, body: torso, brows, ears, eyes: eyes.eyes, pupils: eyes.pupils, nose, mouth,
+        leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail: null,
+      },
       hatSlot: hatSlotAt(head, 0.5, 0, 0.03),
       itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.45),
     }
@@ -629,14 +672,20 @@ export function mountMascot3D(root, options = {}) {
     let handR = v3(0.85 + spread, 0.8, 0.3).lerp(shoulderR, 1 - shape.armLength)
     handL = rotateAroundZ(handL, shoulderL, -shape.armAngle)
     handR = rotateAroundZ(handR, shoulderR, shape.armAngle)
-    body.add(limb(shoulderL.toArray(), handL.toArray(), 0.13 * shape.armThickness, materials.fur))
-    body.add(limb(shoulderR.toArray(), handR.toArray(), 0.13 * shape.armThickness, materials.fur))
-    body.add(mesh(sphere(0.16, 18), materials.fur, handL.toArray(), [1, 0.95, 1], 1.03))
-    body.add(mesh(sphere(0.16, 18), materials.fur, handR.toArray(), [1, 0.95, 1], 1.03))
+    const armL = new THREE.Group()
+    const armR = new THREE.Group()
+    armL.add(limb(shoulderL.toArray(), handL.toArray(), 0.13 * shape.armThickness, materials.fur))
+    armR.add(limb(shoulderR.toArray(), handR.toArray(), 0.13 * shape.armThickness, materials.fur))
+    armL.add(mesh(sphere(0.16, 18), materials.fur, handL.toArray(), [1, 0.95, 1], 1.03))
+    armR.add(mesh(sphere(0.16, 18), materials.fur, handR.toArray(), [1, 0.95, 1], 1.03))
+    body.add(armL, armR)
 
     const legSpread = shape.legSpread * 0.28
-    for (const side of [-1, 1]) {
-      body.add(mesh(new THREE.CapsuleGeometry(0.17, 0.14 * shape.legLength, 6, 18), materials.furDark, [side * (0.3 + legSpread), 0.24, 0.05], [1, 1, 1], 1.04))
+    const legL = new THREE.Group()
+    const legR = new THREE.Group()
+    for (const [side, legGroup] of [[-1, legL], [1, legR]]) {
+      legGroup.add(mesh(new THREE.CapsuleGeometry(0.17, 0.14 * shape.legLength, 6, 18), materials.furDark, [side * (0.3 + legSpread), 0.24, 0.05], [1, 1, 1], 1.04))
+      body.add(legGroup)
     }
     const tail = new THREE.Group()
     tail.position.set(0, 0.75, -0.62)
@@ -648,13 +697,15 @@ export function mountMascot3D(root, options = {}) {
     head.position.set(0, 1.95, 0)
     head.add(mesh(sphere(0.6, 32), materials.fur, [0, 0, 0], [1, 0.98, 0.95], 1.03))
     // пятачок
-    head.add(mesh(sphere(0.22, 24), materials.furLight, [0, -0.12, 0.55], [1.35, 0.9, 0.7], 1.035))
+    const nose = new THREE.Group()
+    head.add(nose)
+    nose.add(mesh(sphere(0.22, 24), materials.furLight, [0, -0.12, 0.55], [1.35, 0.9, 0.7], 1.035))
     for (const side of [-1, 1]) {
-      head.add(mesh(sphere(0.045, 12), materials.nose, [side * 0.08, -0.12, 0.7], [1, 1.2, 0.6]))
+      nose.add(mesh(sphere(0.045, 12), materials.nose, [side * 0.08, -0.12, 0.7], [1, 1.2, 0.6]))
     }
     const eyes = makeEyes({ y: 0.12, z: 0.52, gap: 0.24, angle: 0.32, white: 0.17, pupil: 0.075, flat: 0.55 })
     for (const e of eyes.eyes) head.add(e)
-    addMouth(head, -0.34, 0.5, 0.1, 0.8, materials.nose)
+    const mouth = addMouth(head, -0.34, 0.5, 0.1, 0.8, materials.nose)
     const ears = []
     for (const side of [-1, 1]) {
       const ear = new THREE.Group()
@@ -669,6 +720,10 @@ export function mountMascot3D(root, options = {}) {
     group.add(head)
     return {
       group, head, headY: 1.95, body, torso, eyes: eyes.eyes, pupils: eyes.pupils, ears, brows: [], tail,
+      parts: {
+        head, hair: null, body: torso, brows: [], ears, eyes: eyes.eyes, pupils: eyes.pupils, nose, mouth,
+        leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail,
+      },
       hatSlot: hatSlotAt(head, 0.58, 0, 0.04),
       itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.45),
     }
@@ -698,21 +753,26 @@ export function mountMascot3D(root, options = {}) {
     let handR = v3(0.82 + spread, 0.95, 0.2).lerp(shoulderR, 1 - shape.armLength)
     handL = rotateAroundZ(handL, shoulderL, -shape.armAngle)
     handR = rotateAroundZ(handR, shoulderR, shape.armAngle)
-    body.add(limb(shoulderL.toArray(), handL.toArray(), 0.06 * shape.armThickness, materials.fur))
-    body.add(limb(shoulderR.toArray(), handR.toArray(), 0.06 * shape.armThickness, materials.fur))
-    for (const p of [handL, handR, shoulderL, shoulderR]) {
-      body.add(mesh(sphere(0.085, 14), materials.fur, p.toArray(), [1, 1, 1], 1.05))
-    }
+    const armL = new THREE.Group()
+    const armR = new THREE.Group()
+    armL.add(limb(shoulderL.toArray(), handL.toArray(), 0.06 * shape.armThickness, materials.fur))
+    armR.add(limb(shoulderR.toArray(), handR.toArray(), 0.06 * shape.armThickness, materials.fur))
+    for (const p of [handL, shoulderL]) armL.add(mesh(sphere(0.085, 14), materials.fur, p.toArray(), [1, 1, 1], 1.05))
+    for (const p of [handR, shoulderR]) armR.add(mesh(sphere(0.085, 14), materials.fur, p.toArray(), [1, 1, 1], 1.05))
+    body.add(armL, armR)
 
     const legSpread = shape.legSpread * 0.24
-    for (const side of [-1, 1]) {
+    const legL = new THREE.Group()
+    const legR = new THREE.Group()
+    for (const [side, legGroup] of [[-1, legL], [1, legR]]) {
       const hip = v3(side * (0.2 + legSpread), 0.72, 0)
       const foot = v3(side * (0.24 + legSpread), 0.12, 0.05)
       const knee = hip.clone().lerp(foot, 0.55)
-      body.add(limb(hip.toArray(), knee.toArray(), 0.06 * shape.armThickness, materials.fur))
-      body.add(limb(knee.toArray(), foot.toArray(), 0.055 * shape.armThickness, materials.fur))
-      body.add(mesh(sphere(0.07, 12), materials.fur, knee.toArray()))
-      body.add(mesh(sphere(0.09, 14), materials.fur, foot.toArray(), [1.2, 0.7, 1.4], 1.05))
+      legGroup.add(limb(hip.toArray(), knee.toArray(), 0.06 * shape.armThickness, materials.fur))
+      legGroup.add(limb(knee.toArray(), foot.toArray(), 0.055 * shape.armThickness, materials.fur))
+      legGroup.add(mesh(sphere(0.07, 12), materials.fur, knee.toArray()))
+      legGroup.add(mesh(sphere(0.09, 14), materials.fur, foot.toArray(), [1.2, 0.7, 1.4], 1.05))
+      body.add(legGroup)
     }
 
     head.position.set(0, 2.05, 0)
@@ -729,14 +789,20 @@ export function mountMascot3D(root, options = {}) {
     const nasal = mesh(new THREE.ConeGeometry(0.06, 0.12, 3), materials.pupil, [0, -0.12, 0.45], [1, 1, 0.6])
     nasal.rotation.x = Math.PI
     head.add(nasal)
+    const mouth = new THREE.Group()
+    head.add(mouth)
     for (let i = -1; i <= 1; i++) {
-      head.add(mesh(new THREE.BoxGeometry(0.07, 0.08, 0.04), materials.furLight, [i * 0.09, -0.34, 0.29]))
+      mouth.add(mesh(new THREE.BoxGeometry(0.07, 0.08, 0.04), materials.furLight, [i * 0.09, -0.34, 0.29]))
     }
 
     group.add(body)
     group.add(head)
     return {
       group, head, headY: 2.05, body, torso, eyes, pupils: [], ears: [], brows: [], tail: null,
+      parts: {
+        head, hair: null, body: torso, brows: [], ears: [], eyes, pupils: [], nose: nasal, mouth,
+        leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail: null,
+      },
       hatSlot: hatSlotAt(head, 0.52, 0, 0.03),
       itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.45),
     }
@@ -747,41 +813,48 @@ export function mountMascot3D(root, options = {}) {
     const body = new THREE.Group()
     const head = new THREE.Group()
 
+    // нижний шар — «третья нога»: ею управляет legLength
+    const legScale = Math.max(0.4, shape.legLength)
+    const lift = 1.8 * (legScale - 1)
+    const middleLeg = mesh(sphere(0.9, 32), materials.fur, [0, 0.9 * legScale, 0], [1, 0.98 * legScale, 0.98], 1.025)
+    body.add(middleLeg)
+
     const torso = new THREE.Group()
     body.add(torso)
-    torso.add(mesh(sphere(0.9, 32), materials.fur, [0, 0.9, 0], [1, 0.98, 0.98], 1.025))
-    torso.add(mesh(sphere(0.65, 28), materials.fur, [0, 2.0, 0], [1, 0.98, 0.98], 1.025))
+    torso.add(mesh(sphere(0.65, 28), materials.fur, [0, 2.0 + lift, 0], [1, 0.98, 0.98], 1.025))
     for (let i = 0; i < 3; i++) {
-      torso.add(mesh(sphere(0.055, 10), materials.pupil, [0, 1.75 + i * 0.22, 0.62]))
+      torso.add(mesh(sphere(0.055, 10), materials.pupil, [0, 1.75 + lift + i * 0.22, 0.62]))
     }
-    const scarf = mesh(new THREE.TorusGeometry(0.5, 0.09, 10, 32), materials.accent, [0, 2.42, 0], [1, 1, 0.9])
+    const scarf = mesh(new THREE.TorusGeometry(0.5, 0.09, 10, 32), materials.accent, [0, 2.42 + lift, 0], [1, 1, 0.9])
     scarf.rotation.x = Math.PI / 2
     torso.add(scarf)
-    const tailPiece = mesh(new THREE.BoxGeometry(0.16, 0.5, 0.1), materials.accent, [0.35, 2.2, 0.4])
+    const tailPiece = mesh(new THREE.BoxGeometry(0.16, 0.5, 0.1), materials.accent, [0.35, 2.2 + lift, 0.4])
     tailPiece.rotation.z = 0.3
     torso.add(tailPiece)
 
     const spread = shape.armSpread * 0.45
-    let handL = v3(-1.15 - spread, 2.45, 0.05)
-    let handR = v3(1.15 + spread, 2.45, 0.05)
-    const armBases = {}
+    let armL = null
+    let armR = null
+    let handL = v3(-1.15 - spread, 2.45 + lift, 0.05)
+    let handR = v3(1.15 + spread, 2.45 + lift, 0.05)
     for (const [side, tipTarget] of [[-1, handL], [1, handR]]) {
-      const base = v3(side * (0.5 + spread), 2.05, 0)
-      armBases[side] = base
-      const angle = side * shape.armAngle
+      const base = v3(side * (0.5 + spread), 2.05 + lift, 0)
+      const angle = side * shape.armAngle * 0.45
       const end = rotateAroundZ(base.clone().lerp(tipTarget, shape.armLength), base, angle)
-      const branch1 = rotateAroundZ(base.clone().lerp(v3(side * (0.95 + spread), 2.4, 0.15), shape.armLength), base, angle)
-      const branch2 = rotateAroundZ(base.clone().lerp(v3(side * (0.9 + spread), 2.15, 0.2), shape.armLength), base, angle)
-      body.add(mesh(sphere(0.07, 10), materials.furDark, base.toArray()))
-      body.add(limb(base.toArray(), end.toArray(), 0.035 * shape.armThickness, materials.furDark))
-      body.add(limb(base.toArray(), branch1.toArray(), 0.03 * shape.armThickness, materials.furDark))
-      body.add(limb(base.toArray(), branch2.toArray(), 0.03 * shape.armThickness, materials.furDark))
-      body.add(mesh(sphere(0.06, 10), materials.furDark, end.toArray()))
-      if (side === 1) handR = end
-      else handL = end
+      const branch1 = rotateAroundZ(base.clone().lerp(v3(side * (0.95 + spread), 2.4 + lift, 0.15), shape.armLength), base, angle)
+      const branch2 = rotateAroundZ(base.clone().lerp(v3(side * (0.9 + spread), 2.15 + lift, 0.2), shape.armLength), base, angle)
+      const armGroup = new THREE.Group()
+      armGroup.add(mesh(sphere(0.07, 10), materials.furDark, base.toArray()))
+      armGroup.add(limb(base.toArray(), end.toArray(), 0.035 * shape.armThickness, materials.furDark))
+      armGroup.add(limb(base.toArray(), branch1.toArray(), 0.03 * shape.armThickness, materials.furDark))
+      armGroup.add(limb(base.toArray(), branch2.toArray(), 0.03 * shape.armThickness, materials.furDark))
+      armGroup.add(mesh(sphere(0.06, 10), materials.furDark, end.toArray()))
+      body.add(armGroup)
+      if (side === 1) { handR = end; armR = armGroup }
+      else { handL = end; armL = armGroup }
     }
 
-    head.position.set(0, 2.55, 0)
+    head.position.set(0, 2.55 + lift, 0)
     head.add(mesh(sphere(0.45, 28), materials.fur, [0, 0, 0], [1, 1, 0.98], 1.03))
     const eyes = []
     for (const side of [-1, 1]) {
@@ -794,14 +867,20 @@ export function mountMascot3D(root, options = {}) {
     const carrot = mesh(new THREE.ConeGeometry(0.07, 0.32, 12), materials.nose, [0, -0.02, 0.62], [1, 1, 1], 1.05)
     carrot.rotation.x = Math.PI / 2
     head.add(carrot)
+    const mouth = new THREE.Group()
+    head.add(mouth)
     for (let i = -2; i <= 2; i++) {
-      head.add(mesh(sphere(0.035, 8), materials.pupil, [i * 0.08, -0.2 + Math.abs(i) * 0.015, 0.4]))
+      mouth.add(mesh(sphere(0.035, 8), materials.pupil, [i * 0.08, -0.2 + Math.abs(i) * 0.015, 0.4]))
     }
 
     group.add(body)
     group.add(head)
     return {
-      group, head, headY: 2.55, body, torso, eyes, pupils: [], ears: [], brows: [], tail: null,
+      group, head, headY: 2.55 + lift, body, torso, eyes, pupils: [], ears: [], brows: [], tail: null,
+      parts: {
+        head, hair: null, body: torso, brows: [], ears: [], eyes, pupils: [], nose: carrot, mouth,
+        leftArm: armL, rightArm: armR, leftLeg: null, rightLeg: null, middleLeg, tail: null,
+      },
       hatSlot: hatSlotAt(head, 0.44, 0, 0.03),
       itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.15),
     }
@@ -816,6 +895,7 @@ export function mountMascot3D(root, options = {}) {
   let hatGroup = null
   let itemGroup = null
   let maskGroup = null
+  let mouthGroup = null
   let bottomHands = null
   let leanX = 0
   let leanZ = 0
@@ -853,8 +933,8 @@ export function mountMascot3D(root, options = {}) {
     if (!rig) return
     const hd = HAT_DEFAULTS[opts.character] || {}
     const idef = ITEM_DEFAULTS[opts.character] || {}
-    const ht = { scale: hd.scale ?? 1, x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, ...(opts.hatTransform || {}) }
-    const ti = { scale: idef.scale ?? 1, x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, ...(opts.itemTransform || {}) }
+    const ht = { scale: 1, x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, ...hd, ...(opts.hatTransform || {}) }
+    const ti = { scale: 1, x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, ...idef, ...(opts.itemTransform || {}) }
     const hb = rig.hatBase
     const ib = rig.itemBase
     rig.hatSlot.scale.setScalar(ht.scale)
@@ -867,7 +947,7 @@ export function mountMascot3D(root, options = {}) {
     rig.itemTransform = ti
     if (rig.maskSlot) {
       const md = MASK_DEFAULTS[opts.character] || {}
-      const mt = { scale: md.scale ?? 1, x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, ...(opts.maskTransform || {}) }
+      const mt = { scale: 1, x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, ...md, ...(opts.maskTransform || {}) }
       const mb = rig.maskBase
       rig.maskSlot.scale.setScalar(mt.scale)
       rig.maskSlot.position.set(mb.pos.x + mt.x, mb.pos.y + mt.y, mb.pos.z + mt.z)
@@ -876,12 +956,37 @@ export function mountMascot3D(root, options = {}) {
     }
   }
 
+  function applyParts() {
+    if (!rig?.parts) return
+    const isOn = (id) => opts.parts?.[id]?.on !== false
+    const setVisible = (target, visible) => {
+      if (!target) return
+      if (Array.isArray(target)) {
+        for (const item of target) {
+          const node = item?.mesh || item
+          if (node) node.visible = visible
+        }
+        return
+      }
+      target.visible = visible
+    }
+    for (const id of ['head', 'hair', 'body', 'brows', 'ears', 'eyes', 'pupils', 'nose', 'tail',
+      'leftArm', 'rightArm', 'leftLeg', 'rightLeg', 'middleLeg']) {
+      setVisible(rig.parts[id], isOn(id))
+    }
+    const mouthOn = isOn('mouth')
+    const variant = opts.parts?.mouth?.variant || 'native'
+    setVisible(rig.parts.mouth, mouthOn && variant === 'native')
+    if (mouthGroup) mouthGroup.visible = mouthOn && variant !== 'native' && variant !== 'none'
+  }
+
   function mountCharacter() {
     if (rig) {
       sceneRoot.remove(rig.group)
       disposeGeometries(rig.group)
     }
     shape = { ...SHAPE_BASE, ...(SHAPE_DEFAULTS[opts.character] || {}), ...(opts.shape || {}) }
+    shape.armSpread = clamp(shape.armSpread ?? 0, -0.4, 0.4)
     applyPalette()
     rig = (BUILDERS[opts.character] || buildDog)()
     rig.hatBase = { pos: rig.hatSlot.position.clone(), rot: rig.hatSlot.rotation.clone() }
@@ -891,6 +996,12 @@ export function mountMascot3D(root, options = {}) {
     rig.head.add(maskSlot)
     rig.maskSlot = maskSlot
     rig.maskBase = { pos: maskSlot.position.clone(), rot: maskSlot.rotation.clone() }
+    const mouthDef = MOUTH_SLOTS[opts.character] || { pos: [0, -0.3, 0.5], scale: 1 }
+    const mouthSlot = new THREE.Group()
+    mouthSlot.position.set(...mouthDef.pos)
+    mouthSlot.scale.setScalar(mouthDef.scale)
+    rig.head.add(mouthSlot)
+    rig.mouthSlot = mouthSlot
     rig.originalScale = rig.group.scale.x
     rig.baseScale = rig.originalScale
     const accessoryCtx = { materials, mesh, sphere, outlineMat }
@@ -900,18 +1011,25 @@ export function mountMascot3D(root, options = {}) {
     rig.itemSlot.add(itemGroup)
     maskGroup = buildAccessory(MASCOT_3D_MASKS, opts.mask, accessoryCtx)
     rig.maskSlot.add(maskGroup)
+    const mouthVariant = opts.parts?.mouth?.variant || 'native'
+    mouthGroup = buildAccessory(MASCOT_3D_MOUTHS, mouthVariant === 'native' ? 'none' : mouthVariant, accessoryCtx)
+    rig.mouthSlot.add(mouthGroup)
     pokedAt = 0
     applyShape()
     applySlotTransforms()
+    applyParts()
     if (bottomHands) {
       sceneRoot.remove(bottomHands)
       disposeGeometries(bottomHands)
       bottomHands = null
     }
     if (isBottomPeek(opts.peek)) {
-      if (rig.body) rig.body.visible = false
+      // «из-за забора»: оставляем только голову (с ушами, глазами, шляпой, маской),
+      // тело и конечности скрываем — у кота они лежат прямо в group, а не в body
+      for (const child of rig.group.children) if (child !== rig.head) child.visible = false
       const headBox = new THREE.Box3().setFromObject(rig.head)
-      rig.group.position.y = 0.55 - headBox.min.y
+      const headCenter = headBox.getCenter(new THREE.Vector3())
+      rig.group.position.y = 0.95 - headCenter.y
       bottomHands = makeBottomHands(headBox)
       sceneRoot.add(bottomHands)
     }
@@ -1197,6 +1315,7 @@ export function mountMascot3D(root, options = {}) {
     getOptions() {
       return {
         ...opts,
+        parts: JSON.parse(JSON.stringify(opts.parts || {})),
         shape: { ...shape },
         hatTransform: rig?.hatTransform ? { ...rig.hatTransform } : null,
         itemTransform: rig?.itemTransform ? { ...rig.itemTransform } : null,
@@ -1210,6 +1329,7 @@ export function mountMascot3D(root, options = {}) {
     },
     setOptions(next = {}) {
       const prevCharacter = opts.character
+      if (typeof next.peek === 'string' && next.peek.startsWith('bottom')) next = { ...next, peek: 'bottom' }
       Object.assign(opts, next)
       if (next.size) applyResponsiveSize()
       if (next.edgeOffset !== undefined) root.style.setProperty('--m3d-edge-bottom', sizeCss(next.edgeOffset))
@@ -1223,7 +1343,7 @@ export function mountMascot3D(root, options = {}) {
       }
       const rebuild = (next.character && next.character !== prevCharacter) ||
         next.hat !== undefined || next.item !== undefined || next.mask !== undefined ||
-        next.shape !== undefined ||
+        next.parts !== undefined || next.shape !== undefined ||
         next.peek !== undefined
       if (rebuild) {
         blinkT = -1

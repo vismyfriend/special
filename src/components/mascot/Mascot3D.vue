@@ -15,6 +15,8 @@ const props = defineProps({
   item: { type: String, default: null },
   /** none | medical */
   mask: { type: String, default: null },
+  /** Части: { head: { on }, mouth: { on, variant } } */
+  parts: { type: Object, default: () => ({}) },
   /** Пропорции: headScale, bodyScale, armLength, armThickness, legLength, eyeScale, earScale, hatScale, itemScale, hatTilt */
   shape: { type: Object, default: () => ({}) },
   /** Размер сцены в px или CSS-длине. */
@@ -45,6 +47,7 @@ const options = () => ({
   hat: props.hat || undefined,
   item: props.item || undefined,
   mask: props.mask || undefined,
+  parts: props.parts,
   shape: props.shape,
   size: toCss(props.size),
   peek: props.peek,
@@ -72,7 +75,7 @@ onBeforeUnmount(() => {
 })
 
 watch(
-  () => [props.character, props.hat, props.item, props.mask, props.shape, props.size, props.peek, props.peekBase, props.peekOut, props.edgeOffset, props.look, props.blink],
+  () => [props.character, props.hat, props.item, props.mask, props.parts, props.shape, props.size, props.peek, props.peekBase, props.peekOut, props.edgeOffset, props.look, props.blink],
   () => api?.setOptions(options()),
 )
 

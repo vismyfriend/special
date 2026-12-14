@@ -126,12 +126,11 @@ export const MASCOT_3D_ITEMS = [
         ring.rotation.x = Math.PI / 2
         g.add(ring)
       }
-      const hook = mesh(new THREE.TorusGeometry(0.16, 0.045, 10, 24, Math.PI * 1.15), materials.shirt, [0.16, 0.5, 0], [1, 1, 1], 1.04)
-      hook.rotation.z = Math.PI
+      const hook = mesh(new THREE.TorusGeometry(0.16, 0.045, 10, 28, Math.PI), materials.shirt, [0.16, 0.5, 0], [1, 1, 1], 1.04)
       g.add(hook)
       for (let i = 0; i < 2; i++) {
-        const stripe = mesh(new THREE.TorusGeometry(0.16, 0.047, 10, 6, 0.5), materials.tie, [0.16, 0.5, 0])
-        stripe.rotation.z = Math.PI + i * 1.0
+        const stripe = mesh(new THREE.TorusGeometry(0.16, 0.047, 10, 6, 0.42), materials.tie, [0.16, 0.5, 0])
+        stripe.rotation.z = 0.35 + i * 1.15
         g.add(stripe)
       }
       return g
@@ -170,3 +169,40 @@ export function buildAccessory(list, id, ctx) {
   }
   return group
 }
+
+export const MASCOT_3D_MOUTHS = [
+  { id: 'native', label: 'Родной рот' },
+  {
+    id: 'cat', label: 'Кошачья улыбка',
+    build({ materials, mesh }) {
+      const g = new THREE.Group()
+      for (const side of [-1, 1]) {
+        const arc = mesh(new THREE.TorusGeometry(0.1, 0.022, 8, 24, Math.PI * 0.95), materials.nose, [side * 0.085, 0, 0])
+        arc.rotation.z = Math.PI + 0.05 * Math.PI
+        g.add(arc)
+      }
+      return g
+    },
+  },
+  {
+    id: 'grin', label: 'Улыбка до ушей',
+    build({ materials, mesh }) {
+      const g = new THREE.Group()
+      const arc = mesh(new THREE.TorusGeometry(0.2, 0.026, 8, 28, Math.PI * 0.86), materials.nose, [0, 0.06, 0])
+      arc.rotation.z = Math.PI + 0.07 * Math.PI
+      g.add(arc)
+      return g
+    },
+  },
+  {
+    id: 'open', label: 'Открытый рот',
+    build({ materials, mesh, sphere }) {
+      const g = new THREE.Group()
+      g.add(mesh(sphere(0.18, 24), materials.nose, [0, 0, 0], [1.15, 0.7, 0.3]))
+      g.add(mesh(sphere(0.1, 18), materials.pink, [0, -0.07, 0.06], [1, 0.55, 0.3]))
+      g.add(mesh(new THREE.BoxGeometry(0.25, 0.06, 0.05), materials.shirt, [0, 0.06, 0.05]))
+      return g
+    },
+  },
+  { id: 'none', label: 'Без рта' },
+]

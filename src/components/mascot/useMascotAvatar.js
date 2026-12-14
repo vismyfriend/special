@@ -31,6 +31,38 @@ export function saveMascotSelection(selection = {}) {
   } catch (e) { /* localStorage может быть недоступен */ }
 }
 
+let PROFILE_DEFAULTS = {}
+
+/** Позволяет зашить заводские настройки для всех пользователей (см. README). */
+export function setMascotProfileDefaults(defaults = {}) {
+  PROFILE_DEFAULTS = defaults || {}
+}
+
+export function loadMascotProfile(character) {
+  let stored = {}
+  try {
+    stored = JSON.parse(localStorage.getItem('m3d:profiles-v2') || '{}')[character] || {}
+  } catch (e) { stored = {} }
+  const base = PROFILE_DEFAULTS[character] || {}
+  const merge = (a, b) => ({ ...(a || {}), ...(b || {}) })
+  const mergeDeep = (a, b) => {
+    const out = { ...(a || {}) }
+    for (const key of Object.keys(b || {})) {
+      out[key] = (key === 'shape' || key === 'hats' || key === 'items' || key === 'masks') ? merge(a?.[key], b?.[key]) : b[key]
+    }
+    return out
+  }
+  const profile = mergeDeep(base, stored)
+  return {
+    shape: profile.shape || {},
+    hats: profile.hats || {},
+    items: profile.items || {},
+    masks: profile.masks || {},
+    parts: profile.parts || {},
+    colors: profile.colors || null,
+  }
+}
+
 export function clearMascotSelection() {
   try { localStorage.removeItem(KEY) } catch (e) { /* ignore */ }
 }
