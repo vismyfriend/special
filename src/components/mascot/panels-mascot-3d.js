@@ -71,6 +71,9 @@ const COLOR_DEFAULTS = {
   pig: { fur: '#f7b6c8', hat: '#6b6b3a', accent: '#f4623a' },
   skeleton: { fur: '#efe9dc', hat: '#3b2f4a', accent: '#f4623a' },
   snowman: { fur: '#f4f7ff', hat: '#2e3a55', accent: '#f4623a' },
+  rabbit: { fur: '#f3eee6', hat: '#6b6b3a', accent: '#5f9e6e' },
+  cow: { fur: '#ffffff', hat: '#6b6b3a', accent: '#1f6f68' },
+  panda: { fur: '#ffffff', hat: '#6b6b3a', accent: '#1f6f68' },
 }
 
 const SHAPE_FIELDS = [
@@ -140,14 +143,14 @@ function readProfiles() {
 // ────────────────────────────────────────────────────────────────────────
 // Пользовательская панель
 // ────────────────────────────────────────────────────────────────────────
-export function mountUserPanel({ target, mount = document.body, onChange = null } = {}) {
+export function mountUserPanel({ target, mount = document.body, onChange = null, visible = null } = {}) {
   ensureStyles()
   const opts = target?.getOptions?.() || {}
   let profiles = readProfiles()
   const savedColors = load(USER_COLORS_KEY, {})
   const presets = load(PRESETS_KEY, [])
 
-  const state = { character: opts.character || 'dog', hat: opts.hat || 'fedora', item: opts.item || 'magnifier', mask: opts.mask || 'none' }
+  const state = { character: opts.character || 'dog', hat: opts.hat || 'fedora', item: opts.item || 'magnifier', mask: opts.mask || 'none', visible: visible !== false }
 
   const host = document.createElement('div')
   host.className = 'm3dp'
@@ -171,6 +174,10 @@ export function mountUserPanel({ target, mount = document.body, onChange = null 
         <div class="m3dp__row">
           <span class="m3dp__label">Цвета</span>
           <div class="m3dp__colors" data-colors></div>
+        </div>
+        <div class="m3dp__row">
+          <span class="m3dp__label">Показывать аватар</span>
+          <input type="checkbox" data-visible ${state.visible ? 'checked' : ''} style="width:auto;accent-color:#f4623a" />
         </div>
         <div class="m3dp__hint">Листайте стрелками — персонаж, шляпа и предмет меняются сразу.</div>
       </div>
@@ -225,13 +232,29 @@ export function mountUserPanel({ target, mount = document.body, onChange = null 
       valueEl(key).textContent = labelOf(lists[key], state[key])
     }
     renderColors()
+    applyVisibility()
     notify()
   }
 
   function notify() {
     if (!onChange) return
-    onChange({ character: state.character, hat: state.hat, item: state.item, mask: state.mask, colors: { ...colorsFor(state.character) } })
+    onChange({
+      character: state.character, hat: state.hat, item: state.item, mask: state.mask,
+      visible: state.visible, colors: { ...colorsFor(state.character) },
+    })
   }
+
+  function applyVisibility() {
+    if (target?.element) target.element.style.visibility = state.visible ? '' : 'hidden'
+  }
+
+  host.addEventListener('change', (event) => {
+    const el = event.target.closest('[data-visible]')
+    if (!el) return
+    state.visible = el.checked
+    applyVisibility()
+    notify()
+  })
 
   host.addEventListener('click', (event) => {
     const arrow = event.target.closest('.m3dp__arrow')

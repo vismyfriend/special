@@ -40,9 +40,11 @@ onMounted(() => {
     look: 'page',
     blink: true,
   })
+  if (selection.visible === false && mascot?.element) mascot.element.style.visibility = 'hidden'
   panel = mountUserPanel({
     target: mascot,
     mount: panelHost.value,
+    visible: selection.visible !== false,
     onChange: (next) => saveMascotSelection(next),
   })
 })

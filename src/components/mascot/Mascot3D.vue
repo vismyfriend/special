@@ -7,11 +7,11 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { mountMascot3D } from './mascot-3d.js'
 
 const props = defineProps({
-  /** dog | cat | human | pig | skeleton | snowman */
+  /** dog | cat | human | pig | skeleton | snowman | rabbit | cow | panda */
   character: { type: String, default: 'dog' },
   /** fedora | cap | winter | none */
   hat: { type: String, default: null },
-  /** magnifier | phone | bone | flower | candyCane | none */
+  /** magnifier | phone | bone | flower | candyCane | carrot | none */
   item: { type: String, default: null },
   /** none | medical */
   mask: { type: String, default: null },

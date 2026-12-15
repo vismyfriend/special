@@ -9,6 +9,7 @@ export const MASCOT_SELECTION_DEFAULT = {
   hat: 'winter',
   item: 'none',
   mask: 'none',
+  visible: true,
 }
 
 export function loadMascotSelection() {
@@ -27,6 +28,7 @@ export function saveMascotSelection(selection = {}) {
       hat: selection.hat || MASCOT_SELECTION_DEFAULT.hat,
       item: selection.item || MASCOT_SELECTION_DEFAULT.item,
       mask: selection.mask || MASCOT_SELECTION_DEFAULT.mask,
+      visible: selection.visible !== false,
     }))
   } catch (e) { /* localStorage может быть недоступен */ }
 }

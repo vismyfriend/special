@@ -396,6 +396,8 @@ const differentRoutes = [
                 path: 'tablet',
                 component: () => import('src/layouts/TabletLayout.vue'),
                 meta: {
+                  mascot: 'bottom',
+
                   // cursor: { type: 'magic', preset: 'forest' },
                   cursor: 'ring',
                   device: 'tablet', deviceButtons: false

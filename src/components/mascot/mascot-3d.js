@@ -48,20 +48,14 @@ const CSS = `
 .m3d--peek-bottom .m3d-bubble {
   left: -10px;
   right: auto;
-  top: 64%;
-  transform: translate(-100%, -50%);
+  top: auto;
+  bottom: 22%;
+  transform: translateX(-100%);
   width: max-content;
-  max-width: min(320px, calc(50vw - 70px));
+  max-width: min(380px, calc(50vw - 70px));
   box-sizing: border-box;
 }
-.m3d--peek-bottom .m3d-bubble.is-visible {
-  transform: translate(-100%, -50%);
-  display: -webkit-box !important;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  max-height: 58px;
-}
+.m3d--peek-bottom .m3d-bubble.is-visible { transform: translateX(-100%); }
 .m3d--peek-bottom .m3d-bubble::after {
   left: auto;
   right: -8px;
@@ -101,35 +95,44 @@ export const MASCOT_3D_CHARACTERS = [
   { id: 'pig', label: 'Свинка' },
   { id: 'skeleton', label: 'Скелет' },
   { id: 'snowman', label: 'Снеговик' },
+  { id: 'rabbit', label: 'Зайчик' },
+  { id: 'cow', label: 'Коровка' },
+  { id: 'panda', label: 'Панда' },
 ]
 
 const POKE_PHRASES = [
   'За что?!?',
-  'Лучше бы слова английские тыкал!',
+  'Лучше слова английские понажимай!',
   'Укушу!!',
-  'Ой, погоди, у ИИ появятся руки...',
-  'Ещё раз ткнёшь — и я на домашку пожалуюсь!',
+  'Ну, погоди! у ИИ появятся руки...',
+  'Ну, погоди! ...',
+  'Ещё раз ткнёшь — и я тебя домашкой напугаю!',
+  'Я Винсенту расскажу!',
   'Я не кнопка, я — личность!',
   'Тыкай в словарик, а не в меня!',
   'Мне щекотно, между прочим!',
-  'Ты уверен, что это карта?!',
-  'Ай! Я же просил аккуратно!',
-  'Сейчас запишу тебя в блокнотик...',
-  'Не тыкай в агента, он на задании!',
-  'Это не игра в «тыкни маскота»!',
-  'Ещё один тык — и я расскажу, где ты ошибся в Past Simple.',
+  'Ты уверен, что это так можно вообще?!',
+  'Я же просил аккуратнее!',
+  'Ай!',
+  'Ауч!',
+  'Оу... ещё разок, please!',
+  'Да, вот сюда, чуть ниже...',
+  'Сейчас запишу тебя в черную тетрадь!',
+  'Как ты меня увидел?!',
+  'Промазал!',
+  'Ещё раз не попадёшь!',
+  'Это не игра!',
+  'Ещё один тык и Past Simple будешь объяснять',
   'Ты меня с кем-то перепутал!',
   'Я тут не для этого, вообще-то!',
-  'Ой-ой, тонкие настройки!',
+  'Ой-ой, ой ёй!',
   'Пальцем тыкать невежливо!',
-  'Хватит, я уже сбился с мысли!',
-  'Я запомнил. Придётся с тобой поговорить.',
-  'Тыкай в правильный ответ!',
-  'Ай, моя цифровая гордость!',
-  'Ладно, это была последняя капля...',
-  'Я не виноват, что ты промахнулся мимо кнопки!',
-  'Хочешь поиграть? Найди пару, а не тыкай в меня!',
-  'Агент на связи... но не в таком смысле!',
+  'Блин, я сбился с мысли!',
+  'Я тебя запомнил!',
+  'А твои родственники в курсе?!',
+  '@ohpolich инстаграм зацени мой',
+  'Это была последняя капля...',
+  'А я чё!? А я ничо!',
 ]
 
 const PALETTES = {
@@ -169,6 +172,24 @@ const PALETTES = {
     coat: 0xf4f7ff, coatDark: 0xdfe6f7, shirt: 0xffffff, tie: 0xf4623a,
     accent: 0xf4623a, brass: 0xf0b45a, eye: 0x14141a, pupil: 0x14141a, outline: 0x8a93b8,
   },
+  rabbit: {
+    fur: 0xf3eee6, furLight: 0xffffff, furDark: 0xd8ccbd, pink: 0xf6a5b7,
+    nose: 0xc96d80, hat: 0x6b6b3a, hatDark: 0x56582e, band: 0x3f3722,
+    coat: 0xf3eee6, coatDark: 0xd8ccbd, shirt: 0xffffff, tie: 0xf4623a,
+    accent: 0x5f9e6e, brass: 0xf0b45a, eye: 0xfffaf0, pupil: 0x3a2530, outline: 0x6b5a50,
+  },
+  cow: {
+    fur: 0xffffff, furLight: 0xffffff, furDark: 0x241f20, pink: 0xf4a6b6,
+    nose: 0x6e4550, hat: 0x6b6b3a, hatDark: 0x56582e, band: 0x3f3722,
+    coat: 0xffffff, coatDark: 0x241f20, shirt: 0xffffff, tie: 0xf4623a,
+    accent: 0x1f6f68, brass: 0xf0b45a, eye: 0xfffaf0, pupil: 0x241a18, outline: 0x2a1b10,
+  },
+  panda: {
+    fur: 0xffffff, furLight: 0xffffff, furDark: 0x1e1e22, pink: 0xf3a6b0,
+    nose: 0x17171a, hat: 0x6b6b3a, hatDark: 0x56582e, band: 0x3f3722,
+    coat: 0xffffff, coatDark: 0x1e1e22, shirt: 0xffffff, tie: 0xf4623a,
+    accent: 0x1f6f68, brass: 0xf0b45a, eye: 0xfffaf0, pupil: 0x18181c, outline: 0x2a1b10,
+  },
 }
 
 const SHAPE_BASE = {
@@ -194,21 +215,25 @@ const PART_DEFAULTS = {
 const HAT_DEFAULTS = {
   dog: { scale: 1, x: 0, y: 0, z: 0, rx: -0.1, ry: 0, rz: 0 }, cat: { scale: 0.9 }, human: { scale: 0.9 },
   pig: { scale: 0.9 }, skeleton: { scale: 0.82 }, snowman: { scale: 0.68 },
+  rabbit: { scale: 0.85 }, cow: { scale: 0.9 }, panda: { scale: 0.9 },
 }
 
 const ITEM_DEFAULTS = {
   dog: { scale: 1 }, cat: { scale: 0.9 }, human: { scale: 1 },
   pig: { scale: 1 }, skeleton: { scale: 0.95 }, snowman: { scale: 0.85 },
+  rabbit: { scale: 1 }, cow: { scale: 1 }, panda: { scale: 1 },
 }
 
 const MASK_DEFAULTS = {
   dog: { scale: 1 }, cat: { scale: 0.95 }, human: { scale: 1 },
   pig: { scale: 0.9 }, skeleton: { scale: 0.9 }, snowman: { scale: 0.82 },
+  rabbit: { scale: 0.95 }, cow: { scale: 0.95 }, panda: { scale: 0.9 },
 }
 
 const MASK_SLOTS = {
   dog: [0, -0.42, 1.18], cat: [0, -0.32, 0.98], human: [0, -0.22, 0.54],
   pig: [0, -0.14, 0.66], skeleton: [0, -0.24, 0.36], snowman: [0, -0.18, 0.46],
+  rabbit: [0, -0.38, 0.7], cow: [0, -0.38, 0.78], panda: [0, -0.27, 0.68],
 }
 
 const MOUTH_SLOTS = {
@@ -218,26 +243,35 @@ const MOUTH_SLOTS = {
   pig: { pos: [0, -0.34, 0.52], scale: 0.7 },
   skeleton: { pos: [0, -0.34, 0.31], scale: 0.7 },
   snowman: { pos: [0, -0.2, 0.42], scale: 0.75 },
+  rabbit: { pos: [0, -0.34, 0.72], scale: 0.78 },
+  cow: { pos: [0, -0.4, 0.82], scale: 0.8 },
+  panda: { pos: [0, -0.3, 0.7], scale: 0.72 },
 }
 
-const DEFAULT_HAT = { dog: 'fedora', cat: 'none', human: 'cap', pig: 'none', skeleton: 'none', snowman: 'winter' }
-const DEFAULT_ITEM = { dog: 'candyCane', cat: 'none', human: 'phone', pig: 'flower', skeleton: 'bone', snowman: 'none' }
+const DEFAULT_HAT = {
+  dog: 'fedora', cat: 'none', human: 'cap', pig: 'none', skeleton: 'none', snowman: 'winter',
+  rabbit: 'none', cow: 'none', panda: 'none',
+}
+const DEFAULT_ITEM = {
+  dog: 'candyCane', cat: 'none', human: 'phone', pig: 'flower', skeleton: 'bone', snowman: 'none',
+  rabbit: 'carrot', cow: 'none', panda: 'none',
+}
 
 export const MASCOT_3D_PART_SOURCES = {
-  head: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman'],
+  head: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman', 'rabbit', 'cow', 'panda'],
   hair: ['human'],
-  body: ['dog', 'human', 'pig', 'skeleton', 'snowman'],
+  body: ['dog', 'human', 'pig', 'skeleton', 'snowman', 'rabbit', 'cow', 'panda'],
   brows: ['dog', 'human'],
-  ears: ['dog', 'cat', 'human', 'pig'],
-  eyes: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman'],
-  pupils: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman'],
-  nose: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman'],
-  leftArm: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman'],
-  rightArm: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman'],
-  leftLeg: ['dog', 'cat', 'human', 'pig', 'skeleton'],
-  rightLeg: ['dog', 'cat', 'human', 'pig', 'skeleton'],
+  ears: ['dog', 'cat', 'human', 'pig', 'rabbit', 'cow', 'panda'],
+  eyes: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman', 'rabbit', 'cow', 'panda'],
+  pupils: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman', 'rabbit', 'cow', 'panda'],
+  nose: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman', 'rabbit', 'cow', 'panda'],
+  leftArm: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman', 'rabbit', 'cow', 'panda'],
+  rightArm: ['dog', 'cat', 'human', 'pig', 'skeleton', 'snowman', 'rabbit', 'cow', 'panda'],
+  leftLeg: ['dog', 'cat', 'human', 'pig', 'skeleton', 'rabbit', 'cow', 'panda'],
+  rightLeg: ['dog', 'cat', 'human', 'pig', 'skeleton', 'rabbit', 'cow', 'panda'],
   middleLeg: ['snowman'],
-  tail: ['cat', 'pig'],
+  tail: ['cat', 'pig', 'rabbit', 'cow', 'panda'],
 }
 
 const HEAD_PART_IDS = new Set(['head', 'hair', 'brows', 'ears', 'eyes', 'pupils', 'nose', 'mouth'])
@@ -599,6 +633,12 @@ export function mountMascot3D(root, options = {}) {
       const arc = mesh(new THREE.TorusGeometry(0.055, 0.012, 6, 18, Math.PI * 0.9), materials.nose, [side * 0.055, -0.3, 0.98])
       arc.rotation.z = Math.PI + 0.05 * Math.PI
       mouth.add(arc)
+    }
+    // три длинных тонких уса с каждой стороны
+    for (const side of [-1, 1]) {
+      for (const [ey, ez, ex] of [[-0.34, 0.86, 0.98], [-0.27, 0.84, 1.04], [-0.18, 0.82, 0.96]]) {
+        head.add(limb([side * 0.22, ey, 0.92], [side * ex, ey - 0.035, 0.82], 0.007, materials.nose, 0))
+      }
     }
 
     for (const side of [-1, 1]) {
@@ -988,7 +1028,254 @@ export function mountMascot3D(root, options = {}) {
     }
   }
 
-  const BUILDERS = { dog: buildDog, cat: buildCat, human: buildHuman, pig: buildPig, skeleton: buildSkeleton, snowman: buildSnowman }
+
+  function buildRabbit() {
+    const group = new THREE.Group()
+    const body = new THREE.Group()
+    const head = new THREE.Group()
+    const torso = new THREE.Group()
+    body.add(torso)
+    torso.add(mesh(new THREE.CapsuleGeometry(0.46, 0.38, 8, 28), materials.fur, [0, 0.98, 0], [1, 1, 0.88], 1.03))
+    torso.add(mesh(new THREE.BoxGeometry(0.2, 0.2, 0.06), materials.tie, [0, 1.18, 0.45], [1, 1, 1], 1.03))
+
+    const spread = shape.armSpread * 0.45
+    const shoulderL = v3(-0.5 - spread, 1.22, 0.08)
+    const shoulderR = v3(0.5 + spread, 1.22, 0.08)
+    let handL = v3(-0.82 - spread, 0.78, 0.25).lerp(shoulderL, 1 - shape.armLength)
+    let handR = v3(0.82 + spread, 0.78, 0.25).lerp(shoulderR, 1 - shape.armLength)
+    handL = rotateAroundZ(handL, shoulderL, -shape.armAngle)
+    handR = rotateAroundZ(handR, shoulderR, shape.armAngle)
+    const armL = new THREE.Group()
+    const armR = new THREE.Group()
+    armL.add(limb(shoulderL.toArray(), handL.toArray(), 0.12 * shape.armThickness, materials.fur))
+    armR.add(limb(shoulderR.toArray(), handR.toArray(), 0.12 * shape.armThickness, materials.fur))
+    armL.add(mesh(sphere(0.15, 18), materials.fur, handL.toArray(), [1, 0.95, 1], 1.03))
+    armR.add(mesh(sphere(0.15, 18), materials.fur, handR.toArray(), [1, 0.95, 1], 1.03))
+    body.add(armL, armR)
+
+    const legSpread = shape.legSpread * 0.26
+    const legL = new THREE.Group()
+    const legR = new THREE.Group()
+    for (const [side, legGroup] of [[-1, legL], [1, legR]]) {
+      legGroup.add(mesh(new THREE.CapsuleGeometry(0.16, 0.16 * shape.legLength, 6, 20), materials.furDark, [side * (0.25 + legSpread), 0.22, 0.05], [1, 1, 1], 1.04))
+      body.add(legGroup)
+    }
+
+    head.position.set(0, 2.0, 0)
+    const headSkin = new THREE.Group()
+    head.add(headSkin)
+    headSkin.add(mesh(sphere(0.62, 36), materials.fur, [0, 0, 0], [1, 1, 0.96], 1.03))
+    headSkin.add(mesh(sphere(0.28, 24), materials.furLight, [0, -0.3, 0.52], [1.16, 0.78, 0.95], 1.03))
+    const nose = mesh(sphere(0.09, 16), materials.pink, [0, -0.22, 0.78], [1.2, 0.85, 0.8], 1.04)
+    head.add(nose)
+
+    const eyes = makeEyes({ y: 0.12, z: 0.52, gap: 0.2, angle: 0.3, white: 0.17, pupil: 0.075, flat: 0.55 })
+    for (const e of eyes.eyes) head.add(e)
+    const mouth = new THREE.Group()
+    head.add(mouth)
+    addMouth(mouth, -0.33, 0.67, 0.085, 0.8, materials.nose)
+    for (const side of [-1, 1]) {
+      mouth.add(mesh(new THREE.BoxGeometry(0.09, 0.19, 0.06), materials.shirt, [side * 0.055, -0.5, 0.66], [1, 1, 1], 1.03))
+    }
+    const brows = []
+
+    const ears = []
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Group()
+      ear.position.set(side * 0.3, 0.42, 0)
+      ear.rotation.z = side * 0.12
+      ear.add(mesh(new THREE.CapsuleGeometry(0.16, 0.82, 6, 22), materials.fur, [0, 0.62, 0], [1, 1, 0.65], 1.03))
+      ear.add(mesh(new THREE.CapsuleGeometry(0.09, 0.64, 6, 18), materials.pink, [0, 0.62, 0.1], [1, 1, 0.4]))
+      head.add(ear)
+      ears.push(ear)
+    }
+
+    const tail = new THREE.Group()
+    tail.position.set(0, 0.7, -0.5)
+    tail.add(mesh(sphere(0.16, 18), materials.furLight, [0, 0, 0], [1, 1, 0.85], 1.03))
+    body.add(tail)
+
+    group.add(body)
+    group.add(head)
+    return {
+      group, head, headY: 2.0, body, torso, eyes: eyes.eyes, pupils: eyes.pupils, ears, brows, tail,
+      parts: {
+        head: headSkin, hair: null, body: torso, brows, ears, eyes: eyes.eyes, pupils: eyes.pupils, nose, mouth,
+        leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail,
+      },
+      hatSlot: hatSlotAt(head, 0.5, 0, 0.03),
+      itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.45),
+      itemLeftSlot: itemSlotAt(body, [handL.x, handL.y, handL.z], 0.45),
+    }
+  }
+
+  function buildCow() {
+    const group = new THREE.Group()
+    const body = new THREE.Group()
+    const head = new THREE.Group()
+    const torso = new THREE.Group()
+    body.add(torso)
+    torso.add(mesh(new THREE.CapsuleGeometry(0.56, 0.5, 8, 30), materials.fur, [0, 1.0, 0], [1, 1, 0.88], 1.03))
+    // чёрные пятна
+    torso.add(mesh(sphere(0.22, 20), materials.furDark, [0.28, 1.14, 0.4], [1, 1.2, 0.16], 1.0))
+    torso.add(mesh(sphere(0.19, 20), materials.furDark, [-0.25, 0.86, 0.44], [1, 1, 0.16], 1.0))
+    torso.add(mesh(sphere(0.25, 20), materials.furDark, [-0.3, 1.18, -0.4], [1, 1.1, 0.2], 1.0))
+
+    const spread = shape.armSpread * 0.45
+    const shoulderL = v3(-0.6 - spread, 1.28, 0.06)
+    const shoulderR = v3(0.6 + spread, 1.28, 0.06)
+    let handL = v3(-0.9 - spread, 0.82, 0.22).lerp(shoulderL, 1 - shape.armLength)
+    let handR = v3(0.9 + spread, 0.82, 0.22).lerp(shoulderR, 1 - shape.armLength)
+    handL = rotateAroundZ(handL, shoulderL, -shape.armAngle)
+    handR = rotateAroundZ(handR, shoulderR, shape.armAngle)
+    const armL = new THREE.Group()
+    const armR = new THREE.Group()
+    armL.add(limb(shoulderL.toArray(), handL.toArray(), 0.13 * shape.armThickness, materials.fur))
+    armR.add(limb(shoulderR.toArray(), handR.toArray(), 0.13 * shape.armThickness, materials.fur))
+    armL.add(mesh(sphere(0.17, 18), materials.furDark, [handL.x, handL.y - 0.04, handL.z], [1, 0.8, 1], 1.03))
+    armR.add(mesh(sphere(0.17, 18), materials.furDark, [handR.x, handR.y - 0.04, handR.z], [1, 0.8, 1], 1.03))
+    body.add(armL, armR)
+
+    const legSpread = shape.legSpread * 0.28
+    const legL = new THREE.Group()
+    const legR = new THREE.Group()
+    for (const [side, legGroup] of [[-1, legL], [1, legR]]) {
+      const x = side * (0.3 + legSpread)
+      legGroup.add(mesh(new THREE.CapsuleGeometry(0.17, 0.16 * shape.legLength, 6, 20), materials.fur, [x, 0.24, 0.05], [1, 1, 1], 1.04))
+      legGroup.add(mesh(sphere(0.18, 16), materials.furDark, [x, 0.1, 0.08], [1, 0.75, 1.15], 1.03))
+      body.add(legGroup)
+    }
+
+    head.position.set(0, 2.0, 0)
+    const headSkin = new THREE.Group()
+    head.add(headSkin)
+    headSkin.add(mesh(sphere(0.62, 36), materials.fur, [0, 0, 0], [1, 1, 0.95], 1.03))
+    headSkin.add(mesh(sphere(0.27, 20), materials.furDark, [0.3, 0.22, 0.3], [0.8, 0.9, 0.16], 1.0))
+    headSkin.add(mesh(sphere(0.22, 20), materials.furDark, [-0.3, 0.32, -0.15], [0.9, 0.8, 0.18], 1.0))
+    // рога
+    for (const side of [-1, 1]) {
+      const horn = mesh(new THREE.ConeGeometry(0.09, 0.3, 12), materials.furLight, [side * 0.36, 0.56, 0.02], [1, 1, 0.9], 1.03)
+      horn.rotation.z = side * -0.15
+      head.add(horn)
+    }
+    const ears = []
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Group()
+      ear.position.set(side * 0.66, 0.14, 0)
+      ear.rotation.z = side * 0.3
+      ear.add(mesh(sphere(0.19, 18), materials.fur, [0, 0, 0], [1.2, 0.7, 0.55], 1.03))
+      ear.add(mesh(sphere(0.1, 14), materials.pink, [0, 0, 0.06], [1.2, 0.55, 0.35]))
+      head.add(ear)
+      ears.push(ear)
+    }
+    const eyes = makeEyes({ y: 0.12, z: 0.52, gap: 0.23, angle: 0.32, white: 0.18, pupil: 0.08, flat: 0.55 })
+    for (const e of eyes.eyes) head.add(e)
+
+    const nose = new THREE.Group()
+    head.add(nose)
+    nose.add(mesh(sphere(0.3, 24), materials.furLight, [0, -0.32, 0.58], [1.15, 0.75, 0.8], 1.03))
+    for (const side of [-1, 1]) {
+      nose.add(mesh(sphere(0.045, 12), materials.nose, [side * 0.1, -0.32, 0.8], [1, 1.2, 0.6]))
+    }
+    const mouth = addMouth(head, -0.42, 0.82, 0.09, 0.7, materials.nose)
+    const brows = []
+
+    const tail = new THREE.Group()
+    tail.position.set(0, 0.78, -0.52)
+    tail.add(mesh(new THREE.CylinderGeometry(0.028, 0.035, 0.6, 8), materials.furDark, [0, -0.25, 0], [1, 1, 1], 1.03))
+    tail.add(mesh(sphere(0.12, 14), materials.furDark, [0, -0.58, 0], [1, 0.8, 1], 1.03))
+    body.add(tail)
+
+    group.add(body)
+    group.add(head)
+    return {
+      group, head, headY: 2.0, body, torso, eyes: eyes.eyes, pupils: eyes.pupils, ears, brows, tail,
+      parts: {
+        head: headSkin, hair: null, body: torso, brows, ears, eyes: eyes.eyes, pupils: eyes.pupils, nose, mouth,
+        leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail,
+      },
+      hatSlot: hatSlotAt(head, 0.52, 0, 0.03),
+      itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.45),
+      itemLeftSlot: itemSlotAt(body, [handL.x, handL.y, handL.z], 0.45),
+    }
+  }
+
+  function buildPanda() {
+    const group = new THREE.Group()
+    const body = new THREE.Group()
+    const head = new THREE.Group()
+    const torso = new THREE.Group()
+    body.add(torso)
+    torso.add(mesh(new THREE.CapsuleGeometry(0.52, 0.45, 8, 28), materials.fur, [0, 1.0, 0], [1, 1, 0.86], 1.03))
+    torso.add(mesh(sphere(0.54, 28), materials.furDark, [0, 1.28, 0], [1, 0.5, 0.84], 1.02))
+
+    const spread = shape.armSpread * 0.45
+    const shoulderL = v3(-0.62 - spread, 1.26, 0.05)
+    const shoulderR = v3(0.62 + spread, 1.26, 0.05)
+    let handL = v3(-0.92 - spread, 0.82, 0.22).lerp(shoulderL, 1 - shape.armLength)
+    let handR = v3(0.92 + spread, 0.82, 0.22).lerp(shoulderR, 1 - shape.armLength)
+    handL = rotateAroundZ(handL, shoulderL, -shape.armAngle)
+    handR = rotateAroundZ(handR, shoulderR, shape.armAngle)
+    const armL = new THREE.Group()
+    const armR = new THREE.Group()
+    armL.add(limb(shoulderL.toArray(), handL.toArray(), 0.14 * shape.armThickness, materials.furDark))
+    armR.add(limb(shoulderR.toArray(), handR.toArray(), 0.14 * shape.armThickness, materials.furDark))
+    armL.add(mesh(sphere(0.17, 18), materials.furDark, handL.toArray(), [1, 0.95, 1], 1.03))
+    armR.add(mesh(sphere(0.17, 18), materials.furDark, handR.toArray(), [1, 0.95, 1], 1.03))
+    body.add(armL, armR)
+
+    const legSpread = shape.legSpread * 0.28
+    const legL = new THREE.Group()
+    const legR = new THREE.Group()
+    for (const [side, legGroup] of [[-1, legL], [1, legR]]) {
+      const x = side * (0.29 + legSpread)
+      legGroup.add(mesh(new THREE.CapsuleGeometry(0.17, 0.14 * shape.legLength, 6, 18), materials.furDark, [x, 0.24, 0.05], [1, 1, 1], 1.04))
+      body.add(legGroup)
+    }
+
+    head.position.set(0, 2.05, 0)
+    const headSkin = new THREE.Group()
+    head.add(headSkin)
+    headSkin.add(mesh(sphere(0.66, 36), materials.fur, [0, 0, 0], [1, 1, 0.96], 1.03))
+    headSkin.add(mesh(sphere(0.3, 22), materials.fur, [0, -0.27, 0.5], [1.15, 0.7, 0.7], 1.02))
+    for (const side of [-1, 1]) {
+      headSkin.add(mesh(sphere(0.24, 20), materials.furDark, [side * 0.26, 0.14, 0.47], [0.72, 0.9, 0.16], 1.0))
+    }
+    const ears = []
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Group()
+      ear.position.set(side * 0.5, 0.55, 0)
+      ear.add(mesh(sphere(0.24, 22), materials.furDark, [0, 0, 0], [1, 1.05, 0.55], 1.03))
+      head.add(ear)
+      ears.push(ear)
+    }
+    const eyes = makeEyes({ y: 0.14, z: 0.55, gap: 0.26, angle: 0.3, white: 0.18, pupil: 0.085, flat: 0.55 })
+    for (const e of eyes.eyes) head.add(e)
+    const nose = mesh(sphere(0.1, 16), materials.nose, [0, -0.13, 0.68], [1.15, 0.85, 0.8], 1.05)
+    head.add(nose)
+    const mouth = addMouth(head, -0.3, 0.65, 0.09, 0.75, materials.nose)
+    const brows = []
+
+    const tail = new THREE.Group()
+    tail.position.set(0, 0.72, -0.5)
+    tail.add(mesh(sphere(0.17, 18), materials.fur, [0, 0, 0], [1, 0.9, 1], 1.03))
+    body.add(tail)
+
+    group.add(body)
+    group.add(head)
+    return {
+      group, head, headY: 2.05, body, torso, eyes: eyes.eyes, pupils: eyes.pupils, ears, brows, tail,
+      parts: {
+        head: headSkin, hair: null, body: torso, brows, ears, eyes: eyes.eyes, pupils: eyes.pupils, nose, mouth,
+        leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, middleLeg: null, tail,
+      },
+      hatSlot: hatSlotAt(head, 0.52, 0, 0.03),
+      itemSlot: itemSlotAt(body, [handR.x, handR.y, handR.z], -0.45),
+      itemLeftSlot: itemSlotAt(body, [handL.x, handL.y, handL.z], 0.45),
+    }
+  }
+
+  const BUILDERS = { dog: buildDog, cat: buildCat, human: buildHuman, pig: buildPig, skeleton: buildSkeleton, snowman: buildSnowman, rabbit: buildRabbit, cow: buildCow, panda: buildPanda }
 
   const sceneRoot = new THREE.Group()
   scene.add(sceneRoot)

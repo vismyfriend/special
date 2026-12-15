@@ -36,12 +36,16 @@ function destroy() {
 }
 
 function sync() {
+  const selection = loadMascotSelection()
+  if (selection.visible === false) {
+    destroy()
+    return
+  }
   const conf = config()
   if (!conf || conf.edge === 'off' || conf.edge === 'none') {
     destroy()
     return
   }
-  const selection = loadMascotSelection()
   const rawEdge = String(conf.edge || 'left')
   const edge = rawEdge.startsWith('bottom') ? 'bottom' : rawEdge
   const options = {

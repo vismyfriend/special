@@ -136,6 +136,19 @@ export const MASCOT_3D_ITEMS = [
       return g
     },
   },
+  {
+    id: 'carrot', label: 'Морковка',
+    build({ materials, mesh }) {
+      const g = new THREE.Group()
+      g.add(mesh(new THREE.CylinderGeometry(0.04, 0.14, 0.55, 16), materials.tie, [0, 0.3, 0], [1, 1, 1], 1.04))
+      for (const a of [-0.35, 0, 0.35]) {
+        const leaf = mesh(new THREE.ConeGeometry(0.05, 0.26, 8), materials.accent, [Math.sin(a) * 0.08, 0.68, 0], [1, 1, 1], 1.02)
+        leaf.rotation.z = a
+        g.add(leaf)
+      }
+      return g
+    },
+  },
   { id: 'none', label: 'Пустые руки' },
 ]
 
