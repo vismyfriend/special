@@ -781,7 +781,7 @@ export const homeworkData = {
         usefulWords: 'let me - позвольте мне, share with you - поделиться с вами',
         taskPicture: new URL("../assets/images/confusedGirl.png", import.meta.url).href,
         taskAudio: new URL('../assets/audio/songs/hello_how_are_you.mp3', import.meta.url).href,
-        articleScript: `Hello [friends[spoiler']]! Let me (share with you) a few [words['bold']] about my [favorite card game!['spoiler','strikethrough']] The first game is (anyIsOkay). But the second game (is) called 'Twenty One'.`
+        articleScript: `Hello [friends['spoiler']]! Let me (share with you) a few [words['bold']] about my [favorite card game!['spoiler','strikethrough']] The first game is (anyIsOkay). But the second game (is) called 'Twenty One'.`
       }
     ]
   },

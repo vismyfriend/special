@@ -10,7 +10,8 @@
     <!-- Сворачиваемое меню -->
     <div class="top-menu-wrapper" :class="{ collapsed: isMenuCollapsed }">
       <div class="top-menu-bar">
-        <button class="menu-button" @click="showAboutGame">⚙️</button>
+<!--        <button class="menu-button" @click="showAboutGame">⚙️</button>-->
+        <button class="menu-button" @click="fullScreenMode">⛶️</button>
         <button class="menu-button" @click="otherGames">Задание</button>
         <button class="menu-button" @click="restartGame">Обновить</button>
         <button class="menu-button" @click="changeSet">Миссии</button>
@@ -176,6 +177,18 @@ const isRolling = ref(false);
 const currentDiceNumber = ref(null);
 const showResult = ref(false);
 const diceResult = ref(1);
+
+const fullScreenMode = async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (error) {
+    console.error('Fullscreen error:', error);
+  }
+};
 
 const isBackendAvailable = ref(true);
 

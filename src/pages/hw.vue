@@ -21,13 +21,20 @@
                 title="Проверить">
           ✅
         </button>
-        <button class="print-button pdf-button" @click="printPDF" title="Скачать PDF">
-          🖨️
-        </button>
+<!--        <button class="print-button pdf-button" @click="printPDF" title="Скачать PDF">-->
+<!--          🖨️-->
+<!--        </button>-->
         <button class="print-button"
                 @click="openClearConfirmModal"
                 title="Очистить">
           🧹
+        </button>
+        <button
+          class="print-button"
+          @click="isFullNotebook = !isFullNotebook"
+          :title="isFullNotebook ? 'Вернуть внутреннюю прокрутку' : 'Показать всю тетрадь'"
+        >
+          {{ isFullNotebook ? '📜' : '↕️' }}
         </button>
         <button class="print-button" @click="openMissionsList" title="Список заданий">
           📚
@@ -55,7 +62,11 @@
       </div>
     </div>
 
-    <div class="notebook-wrapper" :style="{ height: notebookHeight + 'px' }">
+    <div
+      class="notebook-wrapper"
+      :class="{ 'notebook-full': isFullNotebook }"
+      :style="{ height: isFullNotebook ? 'auto' : notebookHeight + 'px' }"
+    >
       <div class="notebook-cover">
         <div class="notebook-page">
           <div class="notebook-grid"></div>
@@ -72,6 +83,13 @@
                   class="task-block"
                   :class="{ 'task-block--locked': isTaskBlurred(index) }"
                 >
+                  <div
+                    v-if="getTaskStamp(index)"
+                    class="task-stamp"
+                    :class="`task-stamp--${getTaskStamp(index).type}`"
+                  >
+                    {{ getTaskStamp(index).text }}
+                  </div>
                   <h3 v-if="task.title" class="task-title">{{ task.title }}</h3>
 
                   <div class="question-text">
@@ -482,7 +500,8 @@ const { usualCheck } = useSpellingCheck()
 const currentMission = ref(null)
 const answers = ref([])
 const contentRef = ref(null)
-const notebookHeight = ref(600)
+const notebookHeight = ref(700)
+const isFullNotebook = ref(false)
 const isChecking = ref(false)
 const showResults = ref(false)
 const taskResults = ref([])
@@ -599,6 +618,49 @@ const displayUserName = computed(() => {
   }
   return name
 })
+
+const containsManualReview = (value) => {
+  if (value === 'manual') return true
+
+  if (Array.isArray(value)) {
+    return value.some(item => containsManualReview(item))
+  }
+
+  if (value && typeof value === 'object') {
+    return Object.values(value).some(item => containsManualReview(item))
+  }
+
+  return false
+}
+
+const getTaskStamp = (index) => {
+  const result = taskResults.value[index]
+
+  // Задание ещё не проверялось
+  if (!result) return null
+
+  // Есть ошибки — печати нет
+  if (result.isCorrect !== true) return null
+
+  // Проверяем, есть ли ответы для ручной проверки
+  const needsManualReview =
+    containsManualReview(result.fields) ||
+    containsManualReview(result.results) ||
+    containsManualReview(result.cells) ||
+    result.message?.toLowerCase().includes('скриншот')
+
+  if (needsManualReview) {
+    return {
+      type: 'blue',
+      text: 'SEND A SCREENSHOT TO YOUR TEACHER'
+    }
+  }
+
+  return {
+    type: 'red',
+    text: 'PASSED!'
+  }
+}
 
 // ================================================================
 // ЦЕПОЧКА
@@ -763,7 +825,7 @@ const fillTaskWithCorrect = (index) => {
     answers.value[index] = task.answers[0]
     return
   }
-  answers.value[index] = '666 seconds'
+  answers.value[index] = 'any nswer is okay here, the teacher will check it later'
 }
 
 const devFillCorrect = () => {
@@ -1465,11 +1527,20 @@ const getInputClass = (index) => {
 const getDoTheMagicClass = (taskIndex, fieldKey) => {
   if (!showResults.value) return ''
   if (!taskResults.value[taskIndex]?.fields) return ''
+
   const ok = taskResults.value[taskIndex].fields[fieldKey]
+
+  // Только свободный ответ всегда синий
   if (fieldKey === 'answer') {
-    return ok ? 'doTheMagic-correct' : 'doTheMagic-blue'
+    return 'doTheMagic-blue'
   }
-  return ok ? 'doTheMagic-correct' : 'doTheMagic-incorrect'
+
+  // Утверждение, отрицание, вопрос и открытый вопрос:
+  // зелёный — совпал с эталоном
+  // оранжевый — не совпал или остался пустым
+  return ok === true
+    ? 'doTheMagic-correct'
+    : 'doTheMagic-incorrect'
 }
 
 const getDoTheMagicPlaceholder = (key, taskIndex) => {
@@ -1619,34 +1690,49 @@ const checkSingleAnswer = (task, answer) => {
 
   if (task.type === 'doTheMagic') {
     const results = {}
-    let allCorrect = true
-    let filledCount = 0
-    if (task.correct) {
-      Object.keys(task.correct).forEach(key => {
-        const userAnswer = (answer[key] || '').trim()
-        if (userAnswer.length > 0) filledCount++
+    let allRequiredFilled = true
 
-        let isFieldCorrect
+    // Проверяем все поля, которые отображаются в задании
+    Object.keys(task.labels || {}).forEach(key => {
+      const userAnswer = String(answer?.[key] ?? '').trim()
+
+      // Ответ необязательный — всегда ручная проверка
+      if (key === 'answer') {
+        results[key] = 'manual'
+        return
+      }
+
+      // Все остальные поля обязательны
+      if (!userAnswer) {
+        allRequiredFilled = false
+        results[key] = false
+        return
+      }
+
+      // Определяем совпадение с эталоном только для цвета
+      const correctAnswers = task.correct?.[key] || []
+
+      let isFieldCorrect = false
+
+      if (correctAnswers.length > 0) {
         if (key === 'openQuestion') {
           isFieldCorrect = checkOpenQuestion(userAnswer, task)
         } else {
-          isFieldCorrect = usualCheck(userAnswer, task.correct[key])
+          isFieldCorrect = usualCheck(userAnswer, correctAnswers)
         }
-        results[key] = isFieldCorrect
+      }
 
-        const isOptional = key === 'answer'
-        if (isOptional) {
-          if (userAnswer.length > 0 && !isFieldCorrect) allCorrect = false
-        } else {
-          if (!isFieldCorrect) allCorrect = false
-        }
-      })
-    }
+      results[key] = isFieldCorrect
+    })
+
     return {
-      isCorrect: allCorrect && filledCount > 0,
-      message: allCorrect && filledCount > 0
-        ? '✅ Отлично! Все формы верны'
-        : '⚠️ Проверь ещё раз — не все формы совпали',
+      // Задание завершено, только если заполнены ВСЕ обязательные поля
+      isCorrect: allRequiredFilled,
+
+      message: allRequiredFilled
+        ? '✅ Задание выполнено'
+        : '⚠️ Заполни все обязательные поля',
+
       fields: results
     }
   }
@@ -1745,7 +1831,8 @@ const openMissionsList = () => {
 const closeMissionsModal = () => { showMissionsModal.value = false }
 const goToMission = (missionId) => {
   closeMissionsModal()
-  router.push(`/hw/${missionId}`)
+  // router.push(`/hw/${missionId}`)
+  router.push(`/MixOfLayouts/specialHeader/${missionId}/hw/`)
 }
 
 // ================================================================
@@ -1773,14 +1860,14 @@ const loadUserFromBackend = async () => {
   }
 }
 
-const adjustNotebookHeight = async () => { notebookHeight.value = 600 }
+const adjustNotebookHeight = async () => { notebookHeight.value = 700 }
 
 // ================================================================
 // WATCH & MOUNT
 // ================================================================
 watch(() => route.params.missionName, () => {
   loadMission()
-  nextTick(() => { notebookHeight.value = 600 })
+  nextTick(() => { notebookHeight.value = 700 })
 })
 
 onMounted(async () => {
@@ -1799,9 +1886,6 @@ onBeforeUnmount(() => {
 @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap');
 
 .container {
-  width: 100vw;
-  min-height: 100vh;
-  background: #000;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1920,10 +2004,29 @@ onBeforeUnmount(() => {
 
 .notebook-wrapper {
   position: relative;
-  width: 800px;
-  height: 600px;
+  width: 920px;
+  height: 700px;
   perspective: 1000px;
   flex-shrink: 0;
+}
+/* Полноразмерная тетрадь без внутренней прокрутки */
+.notebook-wrapper.notebook-full {
+  height: auto !important;
+}
+
+.notebook-full .notebook-cover {
+  height: auto;
+}
+
+.notebook-full .notebook-page {
+  height: auto;
+  overflow: visible;
+  min-height: 600px;
+}
+
+.notebook-full .notebook-content {
+  height: auto;
+  overflow: visible;
 }
 
 .notebook-cover {
@@ -2436,8 +2539,17 @@ onBeforeUnmount(() => {
   }
   &::placeholder { color: #95a5a6; opacity: 0.6; font-style: italic; font-size: 14px; }
   &:focus { background: rgba(255, 255, 255, 0.3); box-shadow: inset 0 -1px 0 0 #207cca; }
-  &.doTheMagic-correct { background: rgba(46, 204, 113, 0.08); }
-  &.doTheMagic-incorrect { background: rgba(243, 156, 18, 0.08); }
+  &.doTheMagic-correct {
+    background: rgba(46, 204, 113, 0.08);
+  }
+
+  &.doTheMagic-incorrect {
+    background: rgba(243, 156, 18, 0.08);
+  }
+
+  &.doTheMagic-blue {
+    background: rgba(32, 124, 202, 0.10);
+  }
 }
 
 /* ==================== FILL IN THE BLANKS ==================== */
@@ -2851,6 +2963,52 @@ onBeforeUnmount(() => {
   user-select: none;
 }
 
+
+.task-block {
+  position: relative;
+}
+
+.task-stamp {
+  position: absolute;
+  right: 10px;
+  top: 0;
+
+  padding: 5px 12px;
+  border: 3px solid currentColor;
+  border-radius: 3px;
+
+  font-family: 'Special_f1', sans-serif;
+  font-size: 17px;
+  font-weight: bold;
+  letter-spacing: 1px;
+
+  text-align: center;
+  text-transform: uppercase;
+
+  transform: rotate(-5deg);
+  opacity: 0.9;
+
+  z-index: 5;
+  pointer-events: none;
+
+  max-width: 190px;
+  line-height: 1.3;
+}
+
+.task-stamp--red {
+  color: #d32f2f;
+  box-shadow: inset 0 0 0 1px rgba(211, 47, 47, 0.2),
+  0 0 0 1px rgba(211, 47, 47, 0.15);
+}
+
+.task-stamp--blue {
+  color: #1976b9;
+  font-size: 11px;
+  max-width: 200px;
+  box-shadow: inset 0 0 0 1px rgba(25, 118, 185, 0.2),
+  0 0 0 1px rgba(25, 118, 185, 0.15);
+}
+
 /* Стили для печати */
 @media print {
   @page {
@@ -3124,5 +3282,19 @@ onBeforeUnmount(() => {
   .fill-blank-input { font-size: 14px; }
 
   .table-fill-block { margin-left: 0; }
+
+  .article-text, .fill-blank-text,  .gray-font {
+    font-size: 12px;
+
+  }
+  .gray-font, .task-title, .message-input-text, .question-text {
+    font-size: 13px;
+
+  }
+  .table-cell-text {
+    font-size: 11px;
+
+  }
 }
+
 </style>

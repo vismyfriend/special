@@ -12,9 +12,33 @@ export const allGamesAndSetsOfWordsList =
     },
     {
       type: "hardcodedLink",
+      path: "/MixOfLayouts/specialHeader/tablet/songSnowmanSia/lyr",
+      missionVisibleName: "Song Snowman",
+      missionDescription: "Snowman Sia",
+      id: 1001,
+      active: true,
+    },
+    {
+      type: "hardcodedLink",
+      path: "/MixOfLayouts/specialHeader/tablet/americanPoolBilliard/find-pairs-easy",
+      missionVisibleName: "бильярд",
+      missionDescription: "pool",
+      id: 1001,
+      active: true,
+    },
+    {
+      type: "hardcodedLink",
       path: "/MixOfLayouts/specialHeader/tablet/songSkaterBoy/lyr",
       missionVisibleName: "songSkaterBoy",
       missionDescription: "Sk8ter boi",
+      id: 1001,
+      active: true,
+    },
+    {
+      type: "hardcodedLink",
+      path: "/MixOfLayouts/specialHeader/tablet/songTwelveDaysOfChristmas/lyr",
+      missionVisibleName: "songTwelveDaysOfChristmas",
+      missionDescription: "songTwelveDaysOfChristmas",
       id: 1001,
       active: true,
     },
@@ -300,6 +324,14 @@ export const allGamesAndSetsOfWordsList =
       active: true,
     },
     {
+      type: "hardcodedLink", //  тип для идентификации - захардкодена ссылка на конкретное задание
+      path: "/see-all-sets-of-words/NewYearChristmasJeopardyKids/find-pairs-easy",
+      missionVisibleName: "X-mas words",
+      missionDescription: "New Year Words",
+      id: 1001,
+      active: true,
+    },
+    {
       type: "hardcodedLink", //  не менять - тип для идентификации - захардкодена ссылка вутри проекта
       path: "/see-all-sets-of-words/examY4V1/tests-and-exams",
       missionVisibleName: "Mr. compostello",
@@ -320,6 +352,14 @@ export const allGamesAndSetsOfWordsList =
       path: "/see-all-sets-of-words/MyFirstJeopardy/jeopardy",
       missionVisibleName: "jeopardy",
       missionDescription: "джЭ пэди",
+      id: 1001,
+      active: true,
+    },
+    {
+      type: "hardcodedLink", //  тип для идентификации - захардкодена ссылка на конкретное задание
+      path: "/see-all-sets-of-words/NewYearChristmasJeopardy/jeopardy",
+      missionVisibleName: "x-mas",
+      missionDescription: "christmas",
       id: 1001,
       active: true,
     },

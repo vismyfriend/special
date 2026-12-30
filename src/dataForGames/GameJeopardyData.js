@@ -1490,7 +1490,234 @@ const gameJeopardyData = {
       // ... данные для B1
     ]
   },
-
+  NewYearChristmasJeopardy: {
+    mainDescription: "New Year & Christmas Jeopardy! 🎄",
+    extraDescription: "Выбирай категорию и сложность вопроса",
+    level: "",
+    categories: [
+      {
+        name: "Vocabulary 🎁",
+        questions: [
+          {
+            value: 100,
+            question: "What is the name of the object that people bring to their homes and decorate with lights and toys in December?",
+            answer: "a Christmas tree (or a New Year tree)",
+          },
+          {
+            value: 200,
+            question: "Name at least 6 things you can put on a Christmas tree. (90 seconds limit, you can use a dictionary)",
+            answer: "baubles (balls), tinsel (мишура), lights (garlands), a star, an angel, stockings, wreaths, candles, candy canes, snowflakes",
+          },
+          {
+            value: 300,
+            question: "Explain the words without translating! 'a stocking', 'a sleigh' and 'a chimney'. (no time limit, you can use google)",
+            answer: "'A stocking' is a large sock hung up for small presents. 'A sleigh' is a snow vehicle pulled by reindeer. 'A chimney' is the pipe on the roof that Santa climbs down.",
+          },
+          {
+            value: 400,
+            question: "Describe an ideal winter holiday gift from someone to you. What would it look like, what would it do, and why would you love it? Use at least 5 adjectives.",
+            answer: "any personal answer with 5+ adjectives (e.g. a shiny, compact, modern, super-fast, useful gadget)",
+          },
+          {
+            value: 500,
+            question: "Tell a short funny or magical winter holiday story, speak for 3 minutes without stops. Where? Who? How? When? etc. (Other people can ask you extra questions about it.",
+            answer: "any coherent story using 4+ of the given words",
+          },
+        ],
+      },
+      {
+        name: "Around the World 🌍",
+        questions: [
+          {
+            value: 100,
+            question: "On which date is Christmas celebrated in the UK, the USA, and most European countries?",
+            answer: "on the 25th of December",
+          },
+          {
+            value: 200,
+            question: "In the UK, there is a day celebrated after Christmas it is called 'Boxing Day',December 26th. Give ideas what it is and why it is... Do you know?",
+            answer: "It is not connected with the sports. It is a day when people used to give gifts and presents to poor people or to servants. Presents were in the boxes",
+          },
+          {
+            value: 300,
+            question: "How is New Year's Eve celebrated in your country? What do people usually eat, watch, and do at midnight?",
+            answer: "any personal answer (e.g. in Russia people eat Olivier salad and tangerines, watch 'The Irony of Fate', listen to the chimes, and make a wish)",
+          },
+          {
+            value: 400,
+            question: "Name 3 different countries that has this unique tradition for NY: " +
+              "1 - eating 12 grapes at midnight, " +
+              "2 - eating KFC for Christmas " +
+              "3 - Ded Moroz and Snegurochka come "
+            ,
+            answer: "Spain (1), Japan (2), Russia (3)",
+          },
+          {
+            value: 500,
+            question: "In which country is Santa Claus called 'Joulupukki' / йелопуки / ?",
+            answer: "Finland (or Finnish Lapland)",
+          },
+        ],
+      },
+      {
+        name: "X-mas Grammar & Words 📝",
+        questions: [
+          {
+            value: 100,
+            question: "Put the words in the correct order: 'is / wrapping / she / red / a / present / big'.",
+            answer: "She is wrapping a big red present.",
+          },
+          {
+            value: 200,
+            question: "Translate into English: Я люблю дарить подарки и мне нравится получать подарки",
+            answer: "I like giving and getting presents",
+          },
+          {
+            value: 300,
+            question: "Find and correct 3 mistakes: 'Yesterday my family and me buyed a big tree. It was more taller than our ceiling!'",
+            answer: "Yesterday my family and I bought a big tree. It was taller than our ceiling!",
+          },
+          {
+            value: 400,
+            question: "What are your plans for NY holidays? use: Present Simple, Present Continuous, and 'going to'",
+            answer: "e.g. We decorate the tree every December. / It is snowing outside right now. / I am going to visit my grandparents next week.",
+          },
+          {
+            value: 500,
+            question: "Name any 3 irregular verbs and make a sentence about New Year with every one of them!",
+            answer: "I always make presents with my own hands! I made a New Year's resolution. / I have made a super presentfor my friend!",
+          },
+        ],
+      },
+      {
+        name: "Movies, Songs & Characters 🎬",
+        questions: [
+          {
+            value: 100,
+            question: "Name 5 famous winter holiday characters from movies, cartoons, or folklore in English.",
+            answer: "Santa Claus, Rudolph the Red-Nosed Reindeer, the Grinch, Jack Frost, Frosty the Snowman, Ebenezer Scrooge, Kevin McCallister, Ded Moroz",
+          },
+          {
+            value: 200,
+            question: "In the famous movie 'Home Alone', what is the name of the boy who is accidentally left behind when his family flies to Paris?",
+            answer: "Kevin (Kevin McCallister)",
+          },
+          {
+            value: 300,
+            question: "Describe your favourite New Year or Christmas movie (or song): what is it about, and why does it give you a festive mood?",
+            answer: "any personal answer with a short description",
+          },
+          {
+            value: 400,
+            question: "Which green, grumpy creature tries to steal Christmas from the town of Whoville, and what makes him change his mind at the end?",
+            answer: "the Grinch; he realizes Christmas isn't about presents when he hears the Whos singing together without their gifts",
+          },
+          {
+            value: 500,
+            question: "1) Do you know what NewYear Resolution is? 2) Are New Year's resolutions useful or a waste of time? Explain why - give at least 2 arguments",
+            answer: "for: motivation to start fresh, clear goals; against: people give up by February, unrealistic expectations",
+          },
+        ],
+      },
+      {
+        name: "Holiday Fun & Facts ❄️",
+        questions: [
+          {
+            value: 100,
+            question: "What are the three traditional Christmas colours? Do you have any of them on you now?",
+            answer: "red, green, and gold (or white)",
+          },
+          {
+            value: 200,
+            question: "Name 4 traditional Christmas or New Year foods and drinks in your family.",
+            answer: "roast turkey, gingerbread, mince pies, eggnog, mulled wine, candy canes, tangerines, Christmas pudding",
+          },
+          {
+            value: 300,
+            question: "What do people traditionally leave out for Santa Claus and his reindeer on Christmas Eve in the UK and the USA?",
+            answer: "milk and cookies (or mince pies) for Santa, and carrots for the reindeer",
+          },
+          {
+            value: 400,
+            question: "Guess the number: in the song 'The Twelve Days of Christmas', how many gifts are given in total if you add up every single verse — 78, 144, or 364?",
+            answer: "364 gifts (one for almost every day of the year)",
+          },
+          {
+            value: 500,
+            question: "You are organising a New Year party for your friends or class. You have unlimited budget! Tell us your plan: the theme, the food, the music, and 2 games.",
+            answer: "any detailed plan with 6+ festive words (e.g. fairy lights, fireworks, Secret Santa, playlist, gingerbread, sparklers, countdown)",
+          },
+        ],
+      },
+    ],
+  },
+  NewYearChristmasJeopardyKids: {
+    mainDescription: "New Year & Christmas Jeopardy! 🎄",
+    extraDescription: "Выбирай категорию и сложность вопроса",
+    level: "",
+    categories: [
+      {
+        name: "Слова 🎁 in English",
+        questions: [
+          {
+            value: 100,
+            question: "/ уот из дэ Инглиш фо / \n снеговик, снежинки, сосулька ? \n what is the English for ... ?",
+            answer: "a snowman, snowflakes, icicles \n / э сноумэн, сноуфлэйкс, эн айсикл /",
+          },
+          {
+            value: 100,
+            question: "/ уот из дэ Инглиш фо / \n санки, коньки, лыжи ? \n what is the English for ... ?",
+            answer: "a sledge, skates, skis \n / э слэдж, скэйтс, скиз /",
+          },
+          {
+            value: 100,
+            question: "/ уот из дэ Инглиш фо / \n варежки, шарф, шапка ? \n what is the English for ... ?",
+            answer: "mittens, a scarf, a hat \n / митнз, э скаф, э хэт /",
+          },
+          {
+            value: 100,
+            question: "/ уот из дэ Инглиш фо / \n подарок, открытка, свеча ? \n what is the English for ... ?",
+            answer: "a present, a card, a candle \n / э презнт, э кад, э кэндл /",
+          },
+          {
+            value: 100,
+            question: "/ уот из дэ Инглиш фо / \n лед, мороз, метель ? \n what is the English for ... ?",
+            answer: "ice, frost, a snowstorm \n / айс, фрост, э сноустом /",
+          },
+        ],
+      },
+      {
+        name: "Words 🎁 ин Рашн",
+        questions: [
+          {
+            value: 100,
+            question: "/ уот из дэ Рашн фо / \n fireworks, a sparkler, a cracker ? \n / файэуокс, э спаклэ, э крэкэ / \n what is the Russian for ... ?",
+            answer: "фейерверк, бенгальский огонь, хлопушка",
+          },
+          {
+            value: 100,
+            question: "/ уот из дэ Рашн фо / \n a reindeer, an elf, gingerbread ? \n / э рэйндиэ, эн элф, джинджэбрэд / \n what is the Russian for ... ?",
+            answer: "олень, эльф, имбирный пряник",
+          },
+          {
+            value: 100,
+            question: "/ уот из дэ Рашн фо / \n a fireplace, a chimney, a stocking ? \n / э файэплэйс, э чимни, э стокин / \n what is the Russian for ... ?",
+            answer: "камин, дымоход, носок для подарков",
+          },
+          {
+            value: 100,
+            question: "/ уот из дэ Рашн фо / \n a snowball, a snowdrift, snowfall ? \n / э сноубол, э сноудрифт, сноуфол / \n what is the Russian for ... ?",
+            answer: "снежок, сугроб, снегопад",
+          },
+          {
+            value: 100,
+            question: "/ уот из дэ Рашн фо / \n midnight, make a wish, a countdown ? \n / миднайт, ту мэйк э уиш, э каунтдаун / \n what is the Russian for ... ?",
+            answer: "полночь, загадай желание, обратный отсчет",
+          },
+        ],
+      },
+    ],
+  },
   B2Jeopardy: {
     mainDescription: "Advanced English Jeopardy",
     level: "B2",

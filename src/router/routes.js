@@ -384,6 +384,14 @@ const differentRoutes = [
                     path: 'lockPicking1',
                     component: () => import('src/components/GamePickLock.vue'),
                   },
+                  {
+                    path: 'hw',
+                    component: () => import('src/pages/hw.vue'),
+                    meta: {
+                      effectOverContent: false,   // ← магия ПОД контентом
+                    },
+                  },
+
                 ]
               },
               // Редактор — БЕЗ планшета (на всю ширину)
@@ -430,6 +438,7 @@ const differentRoutes = [
                     path: 'desk1',
                     component: () => import('src/pages/intros/specialDesk1.vue')
                   },
+
                   {
                     path: ':missionName',
                     children: [
@@ -478,6 +487,7 @@ const differentRoutes = [
                           deviceButtons: true
                         },
                       },
+
                       // здесь редирект на короткую ссылку для пользователя вместо длинной
                       // localhost:9000/#/MixOfLayouts/specialHeader/tablet/devSet/spell-ten
                       // будет короткая
@@ -659,6 +669,7 @@ const differentRoutes = [
                 path: 'find-pairs-easy',
                 component: () => import('src/components/GameFindPairsWires.vue')
               },
+
               {
                 path: 'find-pairs-white',
                 component: () => import('src/components/GameFindPairsWhite.vue')
